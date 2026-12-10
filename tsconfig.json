@@ -1,0 +1,31 @@
+{
+  // Kit 3 writes its generated config into node_modules as `$app/tsconfig`
+  // (kit 2: ./.svelte-kit/tsconfig.json) and no longer supplies `include`, so
+  // the list below is ours: kit's own example plus tests/, which kit 2's
+  // generated include covered.
+  "extends": "$app/tsconfig",
+  "include": ["src", "tests", "*"],
+  "exclude": ["src/service-worker"],
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": true,
+    "moduleResolution": "bundler",
+    // netlify/edge-functions/ runs on Deno, which requires the extension on a
+    // relative import — and Netlify's bundler refuses the extensionless form
+    // ("Could not find file"). Type-checking only; nothing here emits.
+    "allowImportingTsExtensions": true,
+    "plugins": [
+      {
+        "name": "typescript-svelte-plugin"
+      }
+    ]
+  }
+  // Path aliases are handled by `alias` in sveltekit.config.js (deprecated in
+  // kit 3 in favour of package.json subpath imports).
+}
