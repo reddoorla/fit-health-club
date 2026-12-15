@@ -1,0 +1,27 @@
+{
+  "ref": "https://www.tbpfit.com",
+  "cand": "http://localhost:4173",
+  "matrix": [
+    1440,
+    900,
+    834,
+    390
+  ],
+  "threshold": 0.1,
+  "maxHeightDelta": 0.05,
+  "scrollPageTime": 250,
+  "refMark": "",
+  "candMark": "_app/immutable",
+  "selfHosts": [],
+  "pages": {
+    "home": {
+      "uid": "home",
+      "ref": "/",
+      "cand": "/dev/match/home",
+      "published": "/",
+      "anchors": [],
+      "spec": "home",
+      "group": "nav"
+    }
+  }
+}
