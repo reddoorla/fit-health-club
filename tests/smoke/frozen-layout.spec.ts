@@ -313,6 +313,29 @@ test(
   },
 );
 
+test("a link reached by Tab is on screen, as live's", { tag: "@smoke" }, async ({ page }) => {
+  // Live scrolls instantly; a smooth focus scroll was cut short when the
+  // header became fixed, leaving the focused link below the fold.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const width of [1280, 900]) {
+    await open(page, "home", width);
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Tab");
+      const text = await page.evaluate(() => document.activeElement?.textContent?.trim());
+      if (text === "Sign Up") break;
+    }
+    expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe("Sign Up");
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const r = document.activeElement!.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= innerHeight;
+        }),
+      )
+      .toBe(true);
+  }
+});
+
 test(
   "the location picker opened by its URL traps Tab and closes on Escape",
   { tag: "@smoke" },
@@ -344,6 +367,11 @@ test(
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     expect(await page.evaluate(() => window.scrollY)).toBe(y);
+    // Opened by a hash navigation, Back closes it, as it does without JS.
+    await page.evaluate(() => (location.hash = "#rd-locations"));
+    await expect(dialog).toBeVisible();
+    await page.goBack();
+    await expect(dialog).toBeHidden();
   },
 );
 
@@ -504,11 +532,18 @@ test("home's location tabs choose the slide, as live's do", { tag: "@smoke" }, a
     const h = await page
       .locator("#page-block-3")
       .evaluate((el) => (el as HTMLElement).offsetHeight);
-    await tabs.nth(2).click();
-    await page.waitForTimeout(250);
     const band = () =>
       page.locator("#page-block-3").evaluate((el) => (el as HTMLElement).offsetHeight);
-    expect(await band()).toBe(h);
+    // The band holds as the slide starts: click and read in one task, with
+    // both slides placed for the move.
+    expect(
+      await page.evaluate(() => {
+        document
+          .querySelectorAll<HTMLElement>("#page-block-2 a.buttons2, #page-block-2 a.buttons3")[2]!
+          .click();
+        return document.querySelector<HTMLElement>("#page-block-3")!.offsetHeight;
+      }),
+    ).toBe(h);
     // A second click while a slide is still moving, then back to the slide it
     // interrupted: the track kept that slide absolute and fell to 1px (review
     // round 2).
@@ -557,7 +592,7 @@ test("a coach's Read More opens the bio in place", { tag: "@smoke" }, async ({ p
 
 for (const uid of LOCATION_UIDS) {
   test(
-    `${uid}: each coach's Contact link mails the address live's feed fills in`,
+    `${uid}: each coach's Contact link mails a real address, not live's raw {{email}}`,
     { tag: "@smoke" },
     async ({ page }) => {
       await open(page, uid, 1280);

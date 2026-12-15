@@ -150,8 +150,13 @@
     const overlay = document.getElementById(LOCATIONS_OVERLAY_ID);
     if (overlay) {
       let opener: HTMLElement | null = null;
+      const target = `#${LOCATIONS_OVERLAY_ID}`;
       const close = () => {
         overlay.classList.remove("rd-open");
+        // Opened by its URL: the hash goes with it, in place, so a reload
+        // does not reopen it.
+        if (location.hash === target)
+          history.replaceState(history.state, "", location.pathname + location.search);
         opener?.focus({ preventScroll: true });
         opener = null;
       };
@@ -190,10 +195,16 @@
       };
       // Opened by its URL (a shared link, the back button, or a click before
       // hydration set the hash natively): take it over as a click would, so
-      // the Tab trap and Escape hold, and drop the hash so closing sticks.
-      const adopt = () => {
-        if (location.hash !== `#${LOCATIONS_OVERLAY_ID}`) return;
-        history.replaceState(history.state, "", location.pathname + location.search);
+      // the Tab trap and Escape hold. The hash stays while it is open, so Back
+      // closes it as it did without JS (review round 3: dropping the hash at
+      // once left Back doing nothing). Closing sticks because of `rd-js`
+      // (enhance.ts), which leaves the open class alone showing it.
+      const onHash = () => {
+        if (location.hash !== target) {
+          if (overlay.classList.contains("rd-open")) close();
+          return;
+        }
+        if (overlay.classList.contains("rd-open")) return;
         // Focus goes back to a Join Now the visitor can see, without moving the
         // page; with none in view it goes nowhere (round 3: the first one on
         // the page pulled the view up 1,700px).
@@ -208,14 +219,14 @@
         overlay.querySelector<HTMLElement>(".rd-overlay-close")?.focus();
       };
       overlay.classList.add("rd-js");
-      adopt();
+      onHash();
       document.addEventListener("click", onClick);
       document.addEventListener("keydown", onKey);
-      window.addEventListener("hashchange", adopt);
+      window.addEventListener("hashchange", onHash);
       cleanups.push(() => {
         document.removeEventListener("click", onClick);
         document.removeEventListener("keydown", onKey);
-        window.removeEventListener("hashchange", adopt);
+        window.removeEventListener("hashchange", onHash);
       });
     }
 

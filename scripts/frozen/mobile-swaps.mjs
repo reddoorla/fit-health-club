@@ -1,10 +1,10 @@
-// Live's home slider shows a second, portrait photograph on each slide at
-// 600px and narrower (the builder's `data-swaps-600-*` attributes, read by its
+// Live's home slider shows a second, portrait photograph on each slide
+// below 600px (the builder's `data-swaps-600-*` attributes, read by its
 // script). The freeze keeps only the wide photograph, so at 390 the slides
 // showed the wide one cropped, with its baked-in title cut off. This carries
 // each swap as an image slot of its own:
 // - in the template, the slide's style gains `--rd-swap-600:url(⟦i:m.iN⟧)`
-//   ahead of its own background, which FROZEN_ENHANCE_CSS swaps in at 600px;
+//   ahead of its own background, which FROZEN_ENHANCE_CSS swaps in below 600px;
 // - in the freeze manifest, slot `m.iN` names the portrait file, so the seed
 //   uploads it and binds it like any other image.
 // Re-runnable: a template or manifest that has the swaps is left unchanged.

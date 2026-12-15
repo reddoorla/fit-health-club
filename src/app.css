@@ -399,7 +399,7 @@ main > section.hero-band:first-child {
    decisions/2026-12-15-2032-p1-145-fit-health-club-morning-stop.md, (f)), as for
    the Pinnacle: Source Serif 4, SIL OFL 1.1, from @fontsource-variable/source-serif-4
    5.3.2, the file with the optical-size axis. At the frozen pages' 40px its
-   display cut is 4% wider than FreightText at 400 (the kit's one face, `n4`);
+   display cut is 3.5% wider than FreightText at 400 (the kit's one face, `n4`);
    `size-adjust: 96%` brings the width level, and with it all 15 page heights
    (5 pages at 1280, 900 and 390) match live's to the pixel, measured 12-15.
    The static 500 cut the Pinnacle uses ran 16% wider: one extra line per page. */

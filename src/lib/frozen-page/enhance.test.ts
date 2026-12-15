@@ -57,7 +57,7 @@ describe("enhanceFrozenHtml + css", () => {
     expect(FROZEN_ENHANCE_CSS).toContain(".rd-fx-wait");
     expect(FROZEN_ENHANCE_CSS).toContain(".rd-fx-run");
     expect(FROZEN_ENHANCE_CSS).toContain("scroll-margin-top");
-    expect(FROZEN_ENHANCE_CSS).toContain("prefers-reduced-motion");
+    expect(FROZEN_ENHANCE_CSS).toContain("html{scroll-behavior:auto}");
   });
 
   it("puts the frozen page's browser defaults back over Tailwind's preflight", () => {

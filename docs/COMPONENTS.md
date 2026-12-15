@@ -61,7 +61,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`feeds.ts`](../src/lib/frozen-page/feeds.ts) | `CLOSED`, `OPEN`, `EXPAND_MS`, `READ_LESS`, `hydrateReadMore` | — | The location pages' coaches. Each bio is cut at 180px; live's script makes the coach's "Read More" open it in place (max-height 180px to 2000px, 250ms) and become "Read Less", and close it again. Without a script the link stays as live's would be without one: a link to `#`. LEDGER "[patch] Read More" |
 | [`form-client.ts`](../src/lib/frozen-page/form-client.ts) | `hydrateContactForm` | — |  |
 | [`form.ts`](../src/lib/frozen-page/form.ts) | `HONEYPOT`, `FIELD_NAMES`, `FORM_ERROR_ID`, `errorMarkup`, `wireContactForm`, `FORM_CSS` | 11 | The home page's contact form, rewired from the site builder's `/__post` to this site's own action (`src/routes/[[preview=preview]]/+page.server.ts`), which forwards through `@reddoorla/maintenance/forms` to the central ingest. The frozen template keeps live's markup; these repairs run on every render, after token substitution. LEDGER "[patch] form" |
-| [`from-doc.ts`](../src/lib/frozen-page/from-doc.ts) | `frozenSlotsFromDoc` | 3 |  |
+| [`from-doc.ts`](../src/lib/frozen-page/from-doc.ts) | `frozenSlotsFromDoc` | 5 |  |
 | [`frozen-page-doc.ts`](../src/lib/frozen-page/frozen-page-doc.ts) | `FROZEN_PAGE_TYPE`, `getFrozenPageDoc` | 3 |  |
 | [`indexing.ts`](../src/lib/frozen-page/indexing.ts) | `NOINDEX_UIDS`, `isNoindexUid` | — | Which frozen pages search engines are asked to leave out. Live's `/pinnacle` carries `noindex, follow` and is outside live's sitemap (the native brief), and stays that way here: the page answers, says `noindex` (follow is the default), and the sitemap skips it |
 | [`load.ts`](../src/lib/frozen-page/load.ts) | `buildFrozenData`, `resolveFrozen` | 6 |  |
@@ -92,4 +92,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`richTextHeadings.ts`](../src/lib/utils/richTextHeadings.ts) | `RT_HEADING_CTX`, `defaultLevel`, `buildHeadingLevelMap` | 9 | Editors author arbitrary heading levels inside Prismic rich-text bodies (heading1–6 are all enabled in the slice models). Rendered verbatim, those break the page's heading-order — e.g. a page <h1> title followed by an editor <h3>, or an editor who skips from <h3> to <h5>. axe/Lighthouse flag both |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-71 modules, 515 tests behind them.
+71 modules, 517 tests behind them.
