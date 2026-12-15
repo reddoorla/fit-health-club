@@ -41,11 +41,12 @@ export function hydrateStickyOverNav(): () => void {
   const aim = () => {
     // A malformed fragment (`#%`) must not throw from here: this runs in
     // onMount, and a throw there replaces the page with the error page.
-    let id = "";
+    const raw = location.hash.slice(1);
+    let id: string;
     try {
-      id = decodeURIComponent(location.hash.slice(1));
+      id = decodeURIComponent(raw);
     } catch {
-      id = location.hash.slice(1);
+      id = raw;
     }
     jump = id && document.getElementById(id) ? { id, at: performance.now() } : null;
   };
