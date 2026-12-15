@@ -24,7 +24,7 @@ The form on `/` (Name, Email, Phone Number, Subject, Regarding, Message) posted 
 
 ## Questions for the client
 
-1. **Who should the contact form go to?** The live form posts to Blux, which does not say where it forwards. The location pages' "E-mail Us" links decode to `rguess@aagfitness.com` (and the Pointe's also to `thepointe@lifestart.net`), which is a lead, not an answer.
+1. **Who should the contact form go to?** The live form posts to Blux, which does not say where it forwards. The location pages' "E-mail Us" links decode to `rguess@aagfitness.com`, and the coaches' records name `thepointe@lifestart.net`; both are leads, not an answer.
 2. **The Pointe's zip code.** The footer on every page and the Pointe's own page say "Burbank, CA 92505". Burbank is 91505 (the Tower's, on the same street, is 91505); 92505 is Riverside. Carried as live has it.
 3. **Every footer phone link dials a different number from the one it shows.** Carried as live has them (the shown number is a Prismic slot, the dialled one is in the template):
 
