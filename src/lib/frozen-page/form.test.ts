@@ -52,6 +52,17 @@ describe("the home page's contact form, rewired", () => {
     expect(f.querySelector(".cf-turnstile[data-rd-turnstile]")).not.toBeNull();
   });
 
+  it("marks its sends as tests only when asked (the local fixture route)", () => {
+    expect(form(wireContactForm(home)).querySelector('[name="testMode"]')).toBeNull();
+    const marked = form(wireContactForm(home, { testMode: true }));
+    expect(marked.querySelector<HTMLInputElement>('input[name="testMode"]')?.value).toBe("true");
+  });
+
+  it("shows an error message as written", () => {
+    const f = form(wireContactForm(home, { state: { error: "Costs $& and $'" } }));
+    expect(f.querySelector(`#${FORM_ERROR_ID}`)?.textContent).toBe("Costs $& and $'");
+  });
+
   it("submits with a real submit button", () => {
     expect(form(wireContactForm(home)).querySelector('button[type="submit"]')).not.toBeNull();
   });

@@ -56,8 +56,10 @@ export function hydrateContactForm(siteKey: string | undefined): () => void {
 
   const { destroy } = enhance(form, () => {
     if (button) button.disabled = true;
+    form.setAttribute("aria-busy", "true");
     return async ({ result }) => {
       if (button) button.disabled = false;
+      form.removeAttribute("aria-busy");
       if (
         result.type === "success" &&
         (result.data as { success?: boolean } | undefined)?.success

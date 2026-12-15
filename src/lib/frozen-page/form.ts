@@ -31,6 +31,12 @@ export interface ContactFormOptions {
   formTs?: number | undefined;
   /** The action's result, on the render that answers a native POST. */
   state?: ContactFormState;
+  /**
+   * Mark every submission as a test (`testMode=true`), so central ingest routes
+   * it away from every real sink. The local fixture route sets it: its form
+   * posts to the real `/` action.
+   */
+  testMode?: boolean;
 }
 
 /** The id the injected error message carries. */
@@ -67,7 +73,8 @@ export function wireContactForm(html: string, opts: ContactFormOptions = {}): st
   let out = html.replace(
     FORM_OPEN_RE,
     `<form class="forms0-form" data-class="forms0" action="/#page-block-12" method="post" id="form4" style="position: relative;"${ok ? ' data-rd-sent="1"' : ""}>` +
-      `<input type="hidden" name="ts" value="${escapeHtml(String(ts))}">`,
+      `<input type="hidden" name="ts" value="${escapeHtml(String(ts))}">` +
+      (opts.testMode ? '<input type="hidden" name="testMode" value="true">' : ""),
   );
 
   // The honeypot's box: hidden from assistive technology, its field out of the
@@ -111,7 +118,7 @@ export function wireContactForm(html: string, opts: ContactFormOptions = {}): st
     '<button type="submit" class="ib middle base-button buttons1">',
   );
 
-  if (err) out = out.replace(/(<div class="form-tbl-table)/, `${errorMarkup(err)}$1`);
+  if (err) out = out.replace(/<div class="form-tbl-table/, (m) => errorMarkup(err) + m);
   return out;
 }
 

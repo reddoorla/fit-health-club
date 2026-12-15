@@ -39,7 +39,14 @@ export function hydrateStickyOverNav(): () => void {
   // the jump lands that far past its band. A flip during a jump re-aims it once.
   let jump: { id: string; at: number } | null = null;
   const aim = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    // A malformed fragment (`#%`) must not throw from here: this runs in
+    // onMount, and a throw there replaces the page with the error page.
+    let id = "";
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      id = location.hash.slice(1);
+    }
     jump = id && document.getElementById(id) ? { id, at: performance.now() } : null;
   };
   const update = () => {

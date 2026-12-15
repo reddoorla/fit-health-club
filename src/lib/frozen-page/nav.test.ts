@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldStick, STICK_AFTER } from "./nav";
+import { hydrateStickyOverNav, shouldStick, STICK_AFTER } from "./nav";
 
 // Live's script (custom_0021441c): fixed once the page has scrolled 80px past
 // the first band, back in the flow once the scroll is above the band again.
@@ -20,5 +20,22 @@ describe("shouldStick", () => {
 
   it("leaves a nav in the flow in the flow between the two lines", () => {
     expect(shouldStick(false, band + 40, band)).toBe(false);
+  });
+});
+
+describe("hydrateStickyOverNav", () => {
+  // aim() runs in onMount: a throw there replaces the page with the error page.
+  it.each(["#%", "#a%zz"])("survives a malformed fragment (%s)", (hash) => {
+    document.body.innerHTML =
+      '<section id="page-block-0" style="height:700px"></section>' +
+      '<nav id="navigation0" data-type="sticky-over"></nav>';
+    window.history.replaceState(null, "", hash);
+    let cleanup: () => void = () => {};
+    expect(() => {
+      cleanup = hydrateStickyOverNav();
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    }).not.toThrow();
+    cleanup();
+    window.history.replaceState(null, "", "#");
   });
 });

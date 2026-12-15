@@ -32,9 +32,16 @@ test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, as
   await open(page, "home", 1280);
   const got = await page.evaluate(() => {
     const html = getComputedStyle(document.documentElement);
-    return { gutter: html.scrollbarGutter, lineHeight: html.lineHeight };
+    return {
+      gutter: html.scrollbarGutter,
+      lineHeight: html.lineHeight,
+      // Tailwind's preflight sets `*{box-sizing:border-box}`; live's boxes are
+      // the browser's content-box (measured 12-15), and every width the
+      // builder set inline assumes it.
+      boxSizing: getComputedStyle(document.querySelector("#page-content div")!).boxSizing,
+    };
   });
-  expect(got).toEqual({ gutter: "auto", lineHeight: "normal" });
+  expect(got).toEqual({ gutter: "auto", lineHeight: "normal", boxSizing: "content-box" });
 });
 
 for (const uid of ["home", LOCATION_UIDS[0]!]) {
@@ -232,9 +239,76 @@ test(
     const dialog = page.getByRole("dialog", { name: /location/i });
     await expect(dialog).toBeVisible();
     await expect(page.locator(".rd-overlay-close")).toBeFocused();
+    // aria-modal: Tab and Shift+Tab stay inside the dialog.
+    for (const key of ["Tab", "Tab", "Tab", "Shift+Tab", "Shift+Tab"]) {
+      await page.keyboard.press(key);
+      expect(
+        await page.evaluate(() => !!document.activeElement?.closest("#rd-locations")),
+        key,
+      ).toBe(true);
+    }
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(join).toBeFocused();
+  },
+);
+
+for (const uid of LOCATION_UIDS) {
+  test(
+    `${uid}: the footer's and body's section links go to home's bands, as live's /#N do`,
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await open(page, uid, 1280);
+      const hrefs = await page.evaluate(() =>
+        [...document.querySelectorAll("a[href]")]
+          .map((a) => a.getAttribute("href")!)
+          .filter((h) => h.includes("page-block-")),
+      );
+      expect(hrefs.length).toBeGreaterThan(0);
+      expect(hrefs.filter((h) => !h.startsWith("/#page-block-"))).toEqual([]);
+    },
+  );
+}
+
+test("home's own section links stay on home", { tag: "@smoke" }, async ({ page }) => {
+  await open(page, "home", 1280);
+  const footer = await page.evaluate(() =>
+    [...document.querySelectorAll("#page-content a[href]")]
+      .map((a) => a.getAttribute("href")!)
+      .filter((h) => h === "#page-block-12"),
+  );
+  expect(footer.length).toBeGreaterThan(0);
+});
+
+test("a malformed fragment does not break the page", { tag: "@smoke" }, async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${frozenPath("home")}#%`);
+  await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
+  await expect(page.locator("#navigation0")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test(
+  "home's slider shows its portrait photographs at 600px and under, as live's does",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    const shown = async () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('[style*="--rd-swap-600:"]')].map((el) => ({
+          bg: getComputedStyle(el).backgroundImage,
+          swap: el.style.getPropertyValue("--rd-swap-600").trim(),
+        })),
+      );
+    await open(page, "home", 390);
+    const narrow = await shown();
+    expect(narrow.length).toBeGreaterThan(0);
+    for (const { bg, swap } of narrow)
+      expect(bg).toBe(swap.replace(/^url\((?!")(.*)\)$/, 'url("$1")'));
+    await open(page, "home", 1280);
+    for (const { bg, swap } of await shown())
+      expect(bg).not.toBe(swap.replace(/^url\((?!")(.*)\)$/, 'url("$1")'));
   },
 );
 
@@ -250,3 +324,60 @@ test(
     await context.close();
   },
 );
+
+// The form's browser half (form-client.ts). The action is intercepted, so
+// nothing reaches a form ingest: the response is what SvelteKit's `enhance`
+// would get from the `/` action.
+for (const outcome of ["success", "failure"] as const) {
+  test(
+    `with scripts, the contact form sends in place and shows its ${outcome}`,
+    { tag: "@smoke" },
+    async ({ page }) => {
+      let release!: () => void;
+      const held = new Promise<void>((r) => (release = r));
+      let posted: string | null = null;
+      await page.route(
+        (url) =>
+          new URL(url).pathname === new URL(frozenPath("home"), "http://x").pathname ||
+          new URL(url).pathname === "/",
+        async (route) => {
+          if (route.request().method() !== "POST") return route.fallback();
+          posted = route.request().postData();
+          await held;
+          await route.fulfill({
+            contentType: "application/json",
+            body: JSON.stringify(
+              outcome === "success"
+                ? { type: "success", status: 200, data: '[{"success":1},true]' }
+                : {
+                    type: "failure",
+                    status: 400,
+                    data: '[{"error":1},"Please check your email address."]',
+                  },
+            ),
+          });
+        },
+      );
+      await open(page, "home", 1280);
+      const form = page.locator("form.forms0-form");
+      await form.locator('[name="name"]').fill("Test");
+      await form.locator('[name="email"]').fill("test@example.com");
+      await form.locator('[name="message"]').fill("Hello");
+      const url = page.url();
+      await form.locator('button[type="submit"]').click();
+      await expect(form).toHaveAttribute("aria-busy", "true");
+      await expect(form.locator('button[type="submit"]')).toBeDisabled();
+      release();
+      await expect(form).not.toHaveAttribute("aria-busy", "true");
+      expect(page.url()).toBe(url);
+      expect(posted).toContain("test@example.com");
+      if (outcome === "success") {
+        await expect(form).toHaveAttribute("data-rd-sent", "1");
+        await expect(form.locator("[data-form-submit-message]")).toBeFocused();
+      } else {
+        await expect(form.getByRole("alert")).toContainText("Please check your email address.");
+        await expect(form.locator('button[type="submit"]')).toBeEnabled();
+      }
+    },
+  );
+}

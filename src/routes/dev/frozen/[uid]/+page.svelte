@@ -12,5 +12,7 @@
     styleCss={data.styleCss}
     slots={data.slots}
     formTs={data.uid === "home" ? data.formTs : undefined}
+    home={data.uid === "home"}
+    testMode
   />
 {/key}

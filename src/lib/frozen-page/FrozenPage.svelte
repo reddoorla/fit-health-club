@@ -35,6 +35,8 @@
     slots,
     formTs,
     form,
+    home = true,
+    testMode = false,
   }: {
     /** Tokenized `<body>` inner HTML from the freeze (repo build artifact). */
     template: string;
@@ -46,6 +48,10 @@
     formTs?: number | undefined;
     /** The form action's result, on the render that answers a native POST. */
     form?: ContactFormState;
+    /** False on a location page: its in-page links go to home's bands. */
+    home?: boolean;
+    /** Mark form submissions as tests (the local fixture route only). */
+    testMode?: boolean;
   } = $props();
 
   const values = $derived(
@@ -57,10 +63,15 @@
   // shows later results in place (form-client.ts), so a new result must not
   // rebuild the page under the visitor.
   const html = $derived(
-    enhanceFrozenHtml(substitute(prepareFrozenTemplate(template), values), {
-      formTs,
-      state: untrack(() => form),
-    }),
+    enhanceFrozenHtml(
+      substitute(prepareFrozenTemplate(template), values),
+      {
+        formTs,
+        state: untrack(() => form),
+        testMode,
+      },
+      { home },
+    ),
   );
 
   // Progressive enhancement on the frozen markup (the bare frozen route owns
@@ -152,7 +163,24 @@
         }
       };
       const onKey = (e: KeyboardEvent) => {
-        if (e.key === "Escape" && overlay.classList.contains("rd-open")) close();
+        if (!overlay.classList.contains("rd-open")) return;
+        if (e.key === "Escape") return close();
+        // aria-modal: Tab and Shift+Tab cycle inside the dialog.
+        if (e.key !== "Tab") return;
+        const stops = [
+          ...overlay.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea"),
+        ].filter((el) => el.offsetParent !== null || el === document.activeElement);
+        if (!stops.length) return;
+        const first = stops[0]!;
+        const last = stops[stops.length - 1]!;
+        const inside = overlay.contains(document.activeElement);
+        if (e.shiftKey && (!inside || document.activeElement === first)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (!inside || document.activeElement === last)) {
+          e.preventDefault();
+          first.focus();
+        }
       };
       document.addEventListener("click", onClick);
       document.addEventListener("keydown", onKey);

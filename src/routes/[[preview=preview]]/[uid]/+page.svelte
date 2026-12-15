@@ -13,7 +13,7 @@
        route, and only a fresh FrozenPage re-runs its onMount hydration
        (sliders, strips, nav) on the new page's markup. -->
   {#key data.template}
-    <FrozenPage template={data.template} styleCss={data.styleCss} slots={data.slots} />
+    <FrozenPage template={data.template} styleCss={data.styleCss} slots={data.slots} home={false} />
   {/key}
 {:else if "page" in data}
   <SliceZone slices={data.page.data.slices} {components} />

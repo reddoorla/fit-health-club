@@ -107,7 +107,10 @@ export function placeStickyOverNav(html: string): string {
         MENU_RULES +
         "</div>",
     );
-  return html.replace(nav, "").replace(next, placed.replace(HASH_LINK_RE, 'href="/#$1"') + next);
+  // Replacer functions throughout: the nav holds editor text, and a `$&` or
+  // `$'` in a replacement STRING would be expanded by `replace`.
+  const moved = placed.replace(HASH_LINK_RE, 'href="/#$1"');
+  return html.replace(nav, () => "").replace(next, () => moved + next);
 }
 
 /** The id of the "Pick A Location" overlay. */
@@ -139,7 +142,7 @@ export function wireLocationsOverlay(html: string): string {
     '<svg xmlns="http://www.w3.org/2000/svg" style="width: 24px; height: 24px;" aria-hidden="true"><use xlink:href="#site-icon-close" fill="black"></use></svg></a></div>' +
     "</div></div>";
   return html
-    .replace(section[0], overlay)
+    .replace(section[0], () => overlay)
     .replace(/href="#"( data-expand-item-ref="\d+")/g, `href="#${LOCATIONS_OVERLAY_ID}"$1`);
 }
 
@@ -164,6 +167,26 @@ export function darkenOrangeText(css: string): string {
   );
 }
 
+/**
+ * On a location page every in-page link (`#page-block-N`) is live's `/#N`, a
+ * link to one of home's bands (the footer's Rates & Packages, Classes,
+ * Locations and Contact Us, and the "Locations" button): the freeze kept them
+ * as same-page links, which land on the location page's own band N. Only the
+ * home page keeps them as they are. LEDGER "[patch] nav anchors".
+ */
+export function pointAnchorsHome(html: string): string {
+  return html.replace(HASH_LINK_RE, 'href="/#$1"');
+}
+
+/**
+ * The form's required-field asterisks carry live's orange inline
+ * (`style="color: rgb(253, 128, 44);"`), which `darkenOrangeText` cannot reach
+ * from the stylesheet: the same AA shade. LEDGER "[a11y] orange text".
+ */
+export function darkenInlineOrange(html: string): string {
+  return html.replace(/style="color: rgb\(253, 128, 44\);"/g, `style="color: ${TEXT_ORANGE};"`);
+}
+
 /** All render-time markup repairs, applied after token substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   fixMenuButton,
@@ -171,14 +194,17 @@ const REPAIRS: ReadonlyArray<(html: string) => string> = [
   nameMenuToggle,
   wireLocationsOverlay,
   markMainLandmark,
+  darkenInlineOrange,
 ];
 
 /** All repairs, then the contact form's wiring (form.ts) on the page that has it. */
-export function enhanceFrozenHtml(html: string, form: ContactFormOptions = {}): string {
-  return wireContactForm(
-    REPAIRS.reduce((out, repair) => repair(out), html),
-    form,
-  );
+export function enhanceFrozenHtml(
+  html: string,
+  form: ContactFormOptions = {},
+  page: { home?: boolean } = {},
+): string {
+  const repaired = REPAIRS.reduce((out, repair) => repair(out), html);
+  return wireContactForm(page.home === false ? pointAnchorsHome(repaired) : repaired, form);
 }
 
 /**

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   addPrivacyLink,
+  darkenInlineOrange,
   darkenOrangeText,
   TEXT_ORANGE,
   TEXT_ORANGE_ON_SLATE,
@@ -11,6 +12,7 @@ import {
   markMainLandmark,
   nameMenuToggle,
   placeStickyOverNav,
+  pointAnchorsHome,
   prepareFrozenTemplate,
   wireLocationsOverlay,
 } from "./enhance";
@@ -173,6 +175,8 @@ describe("the repairs leave other markup alone", () => {
     ["addPrivacyLink", addPrivacyLink],
     ["wireLocationsOverlay", wireLocationsOverlay],
     ["placeStickyOverNav", placeStickyOverNav],
+    ["pointAnchorsHome", pointAnchorsHome],
+    ["darkenInlineOrange", darkenInlineOrange],
   ] as const)("%s", (_, repair) => {
     expect(repair("<div>x</div>")).toBe("<div>x</div>");
   });
@@ -221,5 +225,56 @@ describe("darkenOrangeText", () => {
     const css = readFileSync(`src/lib/frozen-page/frozen/${uid}.style.css`, "utf8");
     expect(css).toMatch(/[{;]color:#fd802c[;}]/i);
     expect(darkenOrangeText(css)).not.toMatch(/[{;]color:#fd802c[;}]/i);
+  });
+});
+
+describe("a location page's section links", () => {
+  const hrefs = (html: string) =>
+    [...html.matchAll(/href="([^"]*page-block-\d+)"/g)].map((m) => m[1]!);
+  const page = (uid: string, home: boolean) =>
+    enhanceFrozenHtml(
+      substitute(prepareFrozenTemplate(frozenArtifacts[uid]!.template), new Map()),
+      {},
+      { home },
+    );
+
+  // Live's location pages link `/#8`, `/#10`, `/#2`, `/#12` (home's bands) from
+  // the nav, the footer and the "Locations" button; the freeze kept them as
+  // same-page links (matching/spec/capture/pages/<uid>/index.html).
+  it.each(UIDS.filter((u) => u !== "home"))("%s: every one goes to home's band", (uid) => {
+    const all = hrefs(page(uid, false));
+    expect(all.length).toBeGreaterThanOrEqual(9);
+    expect(all.filter((h) => !h.startsWith("/#page-block-"))).toEqual([]);
+  });
+
+  it("home keeps its footer's links on its own bands", () => {
+    expect(hrefs(page("home", true))).toContain("#page-block-12");
+  });
+});
+
+describe("editor text is inserted as written", () => {
+  // `replace` expands `$&`, `$'` and `$$` in a replacement STRING; the repairs
+  // that move markup holding editor text use replacer functions.
+  it.each(["Save $$ today", "A$'B", "x$&y", "$1 and $`"])("%s", (text) => {
+    const values = new Map([
+      ["h.t1", { text }],
+      ["s8.t0", { text }],
+    ]);
+    const plain = enhanceFrozenHtml(
+      substitute(prepareFrozenTemplate(frozenArtifacts.home!.template), new Map()),
+    );
+    const out = enhanceFrozenHtml(
+      substitute(prepareFrozenTemplate(frozenArtifacts.home!.template), values),
+    );
+    expect(out.split(text).length - 1).toBe(2);
+    expect(out.length).toBe(plain.length + 2 * text.length);
+  });
+});
+
+describe("the form's inline orange asterisks", () => {
+  it("take the AA shade, as the stylesheet's orange text does", () => {
+    const html = render("home").body.innerHTML;
+    expect(html).not.toContain("rgb(253, 128, 44)");
+    expect(html.split(`style="color: ${TEXT_ORANGE};"`).length - 1).toBe(3);
   });
 });
