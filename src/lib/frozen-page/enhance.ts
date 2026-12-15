@@ -143,6 +143,27 @@ export function wireLocationsOverlay(html: string): string {
     .replace(/href="#"( data-expand-item-ref="\d+")/g, `href="#${LOCATIONS_OVERLAY_ID}"$1`);
 }
 
+/** Live's orange, as text: 2.52:1 on white and 3.14:1 on the slate ground. */
+export const LIVE_ORANGE = "#fd802c";
+/** The same hue at the lightness that clears 4.5:1 on white (4.53:1). */
+export const TEXT_ORANGE = "#c85102";
+/** The same hue at the lightness that clears 4.5:1 on slate `#3E526E` (4.54:1). */
+export const TEXT_ORANGE_ON_SLATE = "#feb381";
+
+/**
+ * Live's orange text (buttons, links, a hover) fails AA wherever it stands:
+ * axe's serious `color-contrast` on every page (12-15). Only `color`
+ * declarations change, in place, so the stylesheet's cascade is live's; the
+ * borders and underlines keep live's orange. On the slate bands (`.blocks1`)
+ * the links take a light orange instead. LEDGER "[a11y] orange text".
+ */
+export function darkenOrangeText(css: string): string {
+  return (
+    css.replace(/([{;])color:#fd802c(?=[;}])/gi, `$1color:${TEXT_ORANGE}`) +
+    `.blocks1 a{color:${TEXT_ORANGE_ON_SLATE}}`
+  );
+}
+
 /** All render-time markup repairs, applied after token substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   fixMenuButton,
@@ -184,7 +205,7 @@ export const FROZEN_ENHANCE_CSS = [
   // its menu, so it leaves the tab order instead of being an invisible stop;
   // below, its focus rings the menu button.
   "@media not all and (max-width:800px){#navigation0-menuicon{display:none}}",
-  "#navigation0-menuicon:focus-visible~.navigation0-menu .navigation0-menuiconholder{outline:2px solid #fd802c;outline-offset:6px}",
+  "#navigation0-menuicon:focus-visible~.navigation0-menu .navigation0-menuiconholder{outline:2px solid #c85102;outline-offset:6px}",
   // The sticky-over nav (nav.ts, placeStickyOverNav). Open, live's script
   // fixes it over the whole screen, stops the page scrolling and moves the
   // close button to the top corner (measured on live 12-15 at 390 and 1280:

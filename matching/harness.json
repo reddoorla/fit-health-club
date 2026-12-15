@@ -10,17 +10,28 @@
   "threshold": 0.1,
   "maxHeightDelta": 0.05,
   "scrollPageTime": 250,
-  "refMark": "",
+  "refMark": "c6f022b3-ea38-41d6-8c9e-b9a5bfc58863",
   "candMark": "_app/immutable",
-  "selfHosts": [],
+  "selfHosts": [
+    "fit-health-club.netlify.app"
+  ],
   "pages": {
     "home": {
       "uid": "home",
       "ref": "/",
-      "cand": "/dev/match/home",
+      "cand": "/dev/frozen/home",
       "published": "/",
       "anchors": [],
       "spec": "home",
+      "group": "nav"
+    },
+    "the-pointe": {
+      "uid": "the-pointe",
+      "ref": "/the-pointe",
+      "cand": "/dev/frozen/the-pointe",
+      "published": "/the-pointe",
+      "anchors": [],
+      "spec": "the-pointe",
       "group": "nav"
     }
   }

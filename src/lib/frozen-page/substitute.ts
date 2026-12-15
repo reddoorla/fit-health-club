@@ -60,13 +60,32 @@ const BG_TAG_RE =
 export function annotateAlts(template: string, values: Map<string, SlotValue>): string {
   return template.replace(
     BG_TAG_RE,
-    (tag, name: string, attrs: string, key: string, rest: string) => {
+    (tag, name: string, attrs: string, key: string, rest: string, at: number, whole: string) => {
       const media = MEDIA_RE.exec(tag)?.[1];
       const alt = media && DECORATIVE_MEDIA.has(media) ? "" : values.get(key)?.alt?.trim();
       if (!alt || /\brole=/.test(tag)) return tag;
-      return `<${name}${attrs}${rest} role="img" aria-label="${escapeAttr(alt)}">`;
+      // An image is presentational inside, so `role="img"` on an element that
+      // holds a link would hide that link (axe `nested-interactive`, the home
+      // slider's slides). There the alt labels a group instead.
+      const role = CONTROL_RE.test(innerOf(whole, at + tag.length, name)) ? "group" : "img";
+      return `<${name}${attrs}${rest} role="${role}" aria-label="${escapeAttr(alt)}">`;
     },
   );
+}
+
+const CONTROL_RE = /<(?:a|button|input|select|textarea)\b/i;
+
+/** The markup inside the element whose opening tag ends at `from`, found by
+ *  counting that tag name's opens and closes (the templates are well formed). */
+export function innerOf(html: string, from: number, name: string): string {
+  const re = new RegExp(`<(/?)${name}\\b[^>]*>`, "gi");
+  re.lastIndex = from;
+  let depth = 1;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return html.slice(from, m.index);
+  }
+  return html.slice(from);
 }
 
 /** Only an http(s) or root-relative URL reaches the markup. A slot's

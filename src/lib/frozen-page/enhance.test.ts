@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
   addPrivacyLink,
+  darkenOrangeText,
+  TEXT_ORANGE,
+  TEXT_ORANGE_ON_SLATE,
   enhanceFrozenHtml,
   FROZEN_ENHANCE_CSS,
   fixMenuButton,
@@ -201,5 +204,22 @@ describe("the home page's Join Now overlay", () => {
 
   it("opens by :target without JavaScript", () => {
     expect(FROZEN_ENHANCE_CSS).toContain(".rd-overlay:target,.rd-overlay.rd-open{display:block}");
+  });
+});
+
+describe("darkenOrangeText", () => {
+  it("changes only live's orange `color` declarations, in place", () => {
+    const css =
+      ".buttons0,a{color:#fd802c}.buttons4{border:.5px solid #fd802c;color:#fd802c;border-top:0}.x{background-color:#fd802c}";
+    expect(darkenOrangeText(css)).toBe(
+      `.buttons0,a{color:${TEXT_ORANGE}}.buttons4{border:.5px solid #fd802c;color:${TEXT_ORANGE};border-top:0}.x{background-color:#fd802c}` +
+        `.blocks1 a{color:${TEXT_ORANGE_ON_SLATE}}`,
+    );
+  });
+
+  it.each(UIDS)("leaves no orange text on %s's stylesheet", (uid) => {
+    const css = readFileSync(`src/lib/frozen-page/frozen/${uid}.style.css`, "utf8");
+    expect(css).toMatch(/[{;]color:#fd802c[;}]/i);
+    expect(darkenOrangeText(css)).not.toMatch(/[{;]color:#fd802c[;}]/i);
   });
 });

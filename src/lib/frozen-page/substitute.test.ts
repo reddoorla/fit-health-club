@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { substitute, styleTag, ANY_TOKEN_RE, DECORATIVE_MEDIA, type SlotValue } from "./substitute";
+import {
+  substitute,
+  styleTag,
+  ANY_TOKEN_RE,
+  DECORATIVE_MEDIA,
+  innerOf,
+  type SlotValue,
+} from "./substitute";
 
 const vals = (o: Record<string, SlotValue>) => new Map(Object.entries(o));
 
@@ -153,37 +160,34 @@ describe("substitute — decorative images", () => {
     expect(out).toContain('role="img" aria-label="The Tower"');
   });
 });
-describe("substitute — decorative images", () => {
-  const altText = JSON.parse(readFileSync("scripts/seed/alt-text.json", "utf8")) as Record<
-    string,
-    { decorative: boolean }
-  >;
 
-  it("is alt-text.json's decorative set", () => {
-    const decorative = Object.entries(altText)
-      .filter(([, v]) => v.decorative)
-      .map(([k]) => k);
-    expect([...DECORATIVE_MEDIA].sort()).toEqual(decorative.sort());
+describe("substitute — an image behind links", () => {
+  // The home slider's slides: a photograph as the background of a block that
+  // holds two links. `role="img"` there would make the links presentational.
+  const slide =
+    '<div id="slide" style="background-image:url(⟦i:s3.i0⟧)"><div class="block-holder"><div><a href="/the-tower">Center Information</a></div></div></div>' +
+    '<div id="photo" style="background-image:url(⟦i:s5.i0⟧)"><div class="mediaRatio"></div></div>';
+  const out = substitute(
+    slide,
+    new Map<string, SlotValue>([
+      ["s3.i0", { url: "https://x/a.jpg", alt: "The Tower: lounge" }],
+      ["s5.i0", { url: "https://x/b.jpg", alt: "Two people planking" }],
+    ]),
+  );
+  const doc = new DOMParser().parseFromString(out, "text/html");
+
+  it("labels a group with the alt when the element holds a link", () => {
+    const el = doc.getElementById("slide")!;
+    expect(el.getAttribute("role")).toBe("group");
+    expect(el.getAttribute("aria-label")).toBe("The Tower: lounge");
   });
 
-  it("never names an image placed as decoration, whatever its alt", () => {
-    const tpl =
-      '<div class="ib" data-media="68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg" style="background-image: url(⟦i:s4.i0⟧);"></div>';
-    const out = substitute(
-      tpl,
-      new Map<string, SlotValue>([["s4.i0", { url: "https://x/fair.jpg", alt: "A health fair" }]]),
-    );
-    expect(out).not.toContain("aria-label");
-    expect(out).not.toContain('role="img"');
+  it("keeps role=img for an image that holds no control", () => {
+    expect(doc.getElementById("photo")!.getAttribute("role")).toBe("img");
   });
 
-  it("names any other placed image by its alt", () => {
-    const tpl =
-      '<div class="ib" data-media="25b9c008-2bae-4f30-bd5e-9a16e9540775.jpg" style="background-image: url(⟦i:s1.i0⟧);"></div>';
-    const out = substitute(
-      tpl,
-      new Map<string, SlotValue>([["s1.i0", { url: "https://x/t.jpg", alt: "The Tower" }]]),
-    );
-    expect(out).toContain('role="img" aria-label="The Tower"');
+  it("innerOf reads to the element's own close, past nested ones", () => {
+    const html = "<div a><div><div></div></div><a></a></div><div>after</div>";
+    expect(innerOf(html, "<div a>".length, "div")).toBe("<div><div></div></div><a></a>");
   });
 });

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isPlaceholderRepo } from "./routes";
 
 // The built output must not carry the template's brand or the stock CDN hosts
 // the client's own copy was pulled from. This reads what `pnpm build` wrote:
@@ -70,9 +71,13 @@ const hits = (files: string[], pattern: RegExp) =>
 
 test("the build wrote a site: build/ holds html and js", { tag: "@smoke" }, () => {
   const files = walk(BUILD);
-  expect(files.filter((f) => f.endsWith(".html")).length, "html files in build/").toBeGreaterThan(
-    0,
-  );
+  // The prerendered pages are the four location pages (`/` posts its form, so
+  // it renders per request). A placeholder repo, the local-only hatch that
+  // throws under CI (routes.ts), has no documents and so prerenders none.
+  if (!isPlaceholderRepo)
+    expect(files.filter((f) => f.endsWith(".html")).length, "html files in build/").toBeGreaterThan(
+      0,
+    );
   expect(files.filter((f) => f.endsWith(".js")).length, "js files in build/").toBeGreaterThan(0);
   expect(walk(KIT_OUTPUT).length, ".svelte-kit/output holds files").toBeGreaterThan(0);
 });

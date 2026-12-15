@@ -1,4 +1,4 @@
-// The home page's contact form, rewired from Blux's `/__post` to this site's
+// The home page's contact form, rewired from the site builder's `/__post` to this site's
 // own action (`src/routes/[[preview=preview]]/+page.server.ts`), which forwards
 // through `@reddoorla/maintenance/forms` to the central ingest. The frozen
 // template keeps live's markup; these repairs run on every render, after token

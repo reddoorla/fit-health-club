@@ -2,6 +2,7 @@
   import { onMount, untrack } from "svelte";
 
   import {
+    darkenOrangeText,
     enhanceFrozenHtml,
     FROZEN_ENHANCE_CSS,
     prepareFrozenTemplate,
@@ -169,7 +170,7 @@
 
 <svelte:head>
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze-emitted style block (build-time, no user input) -->
-  {@html styleTag(styleCss + FROZEN_ENHANCE_CSS)}
+  {@html styleTag(darkenOrangeText(styleCss) + FROZEN_ENHANCE_CSS)}
 </svelte:head>
 
 <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze template; tokens substituted for CMS content -->

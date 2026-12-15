@@ -17,7 +17,7 @@
 # timeout. The check step has a shorter timeout of its own, so a hang there is
 # a warning too.
 #
-# It checks /contact and /privacy, the two routes a placeholder build renders,
+# It checks / and /privacy, the two routes the site renders,
 # plus every route in package.json#reddoor.a11yRoutes. The command exits 1 when
 # a page failed a rule, 2 when a page could not be measured (a 404, the browser
 # not launching), never a pass, and 64 on a usage error (e.g. an a11yRoutes
@@ -59,7 +59,7 @@ jobs:
         run: |
           nohup pnpm exec vite preview --port 4173 --strictPort > preview.log 2>&1 &
           for _ in $(seq 1 60); do
-            curl -fsS -o /dev/null http://localhost:4173/contact && exit 0
+            curl -fsS -o /dev/null http://localhost:4173/ && exit 0
             sleep 1
           done
           cat preview.log

@@ -1,5 +1,5 @@
 /**
- * Live's header is a Blux "sticky-over" nav moved by a custom script on every
+ * Live's header is the site builder's "sticky-over" nav moved by a custom script on every
  * page (custom_0021441c, read from matching/spec/capture/pages/index.html):
  *
  * - at load it sits in the page's flow, after the first band, 5px below it;
