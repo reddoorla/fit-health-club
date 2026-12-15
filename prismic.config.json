@@ -1,5 +1,5 @@
 {
-  "repositoryName": "your-prismic-repo-name",
+  "repositoryName": "fit-health-club",
   "libraries": ["./src/lib/slices"],
   "routes": []
 }
