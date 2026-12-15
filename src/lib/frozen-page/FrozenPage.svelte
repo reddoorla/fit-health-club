@@ -152,7 +152,7 @@
       let opener: HTMLElement | null = null;
       const close = () => {
         overlay.classList.remove("rd-open");
-        opener?.focus();
+        opener?.focus({ preventScroll: true });
         opener = null;
       };
       const onClick = (e: MouseEvent) => {
@@ -194,7 +194,16 @@
       const adopt = () => {
         if (location.hash !== `#${LOCATIONS_OVERLAY_ID}`) return;
         history.replaceState(history.state, "", location.pathname + location.search);
-        opener = document.querySelector<HTMLElement>(`a[href="#${LOCATIONS_OVERLAY_ID}"]`);
+        // Focus goes back to a Join Now the visitor can see, without moving the
+        // page; with none in view it goes nowhere (round 3: the first one on
+        // the page pulled the view up 1,700px).
+        opener =
+          [...document.querySelectorAll<HTMLElement>(`a[href="#${LOCATIONS_OVERLAY_ID}"]`)].find(
+            (a) => {
+              const r = a.getBoundingClientRect();
+              return r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+            },
+          ) ?? null;
         overlay.classList.add("rd-open");
         overlay.querySelector<HTMLElement>(".rd-overlay-close")?.focus();
       };

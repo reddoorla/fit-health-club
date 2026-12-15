@@ -47,4 +47,16 @@ describe("frozenSlotsFromDoc", () => {
     expect(blank.text).toBe("&nbsp;");
     expect(spaces.text).toBe("&nbsp;");
   });
+
+  it("escapes a quote, since a coach's address slot fills an href", () => {
+    const [slot] = frozenSlotsFromDoc([
+      { key: "e.1", kind: "text", text: [{ type: "paragraph", text: 'a"b@c.com', spans: [] }] },
+    ]);
+    expect(slot!.text).toBe("a&quot;b@c.com");
+  });
+
+  it("renders a cleared coach address as nothing, not &nbsp;", () => {
+    const [slot] = frozenSlotsFromDoc([{ key: "e.2", kind: "text", text: [] }]);
+    expect(slot!.text).toBe("");
+  });
 });

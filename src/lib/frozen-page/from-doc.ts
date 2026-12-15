@@ -24,6 +24,9 @@ export interface FrozenRenderSlot {
   alt?: string;
 }
 
+/** A coach's Contact address slot (scripts/frozen/clean-template.mjs). */
+const COACH_EMAIL_KEY = /^e\.\d+$/;
+
 const escapeHtml = (s: string): string =>
   s
     .replace(/&/g, "&amp;")
@@ -42,6 +45,8 @@ export function frozenSlotsFromDoc(slots: FrozenDocSlot[]): FrozenRenderSlot[] {
     // is blank (the spacer line between the two leasing agents, `h.t10`): an
     // empty string would collapse that line.
     const text: string = asText(s.text as never) ?? "";
-    return { key: s.key, kind: "text", text: text.trim() ? escapeHtml(text) : "&nbsp;" };
+    if (text.trim()) return { key: s.key, kind: "text", text: escapeHtml(text) };
+    // A coach's address (`e.N`) fills an href, where `&nbsp;` is no address.
+    return { key: s.key, kind: "text", text: COACH_EMAIL_KEY.test(s.key) ? "" : "&nbsp;" };
   });
 }

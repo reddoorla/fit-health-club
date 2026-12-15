@@ -334,6 +334,16 @@ test(
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     expect(new URL(page.url()).hash).toBe("");
+    // A hash set after hydration (a pasted link, history) is taken over too,
+    // and closing hands focus back without moving the page.
+    await page.locator('a[href="#rd-locations"]').last().scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => window.scrollY);
+    await page.evaluate(() => (location.hash = "#rd-locations"));
+    await expect(dialog).toBeVisible();
+    await expect(page.locator(".rd-overlay-close")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    expect(await page.evaluate(() => window.scrollY)).toBe(y);
   },
 );
 
