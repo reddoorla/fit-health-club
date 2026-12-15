@@ -1,0 +1,674 @@
+{
+  "ref": "https://www.tbpfit.com",
+  "host": "blux",
+  "bluxSiteId": "c6f022b3-ea38-41d6-8c9e-b9a5bfc58863",
+  "capturedAt": "2026-12-15T18:11:37.360Z",
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "bytes": 127433,
+      "sha256": "efbdc9d4ea1489ab084de305aae9e15c112580974d4f7ea49d84ec8d01c3bd66",
+      "savedSha256": "efbdc9d4ea1489ab084de305aae9e15c112580974d4f7ea49d84ec8d01c3bd66",
+      "keysRedacted": 0,
+      "title": "FIT Health Club - FIT Health Club",
+      "media": [
+        "01d0fc4f-71e4-4ae2-97da-c765b9d7fcfc.png",
+        "62b0591c-eb75-4742-8425-ac3461461cf5.jpg",
+        "65e571f7-4503-42b3-b247-a0708317f275.png",
+        "25b9c008-2bae-4f30-bd5e-9a16e9540775.jpg",
+        "dbf5d21b-cff4-40e4-9ce4-29d8dd68b6d0.jpg",
+        "60240545-3081-436e-bad6-35ff2b426b21.jpg",
+        "49d56707-b66e-4558-bf95-08090aa86077.jpg",
+        "4cb8b4fb-2f4d-40a4-8dea-67fe40431dc6.jpg",
+        "a08e43de-e2ea-4939-bd45-93da4761a69a.jpg",
+        "800c3def-4dc1-4ea4-8789-bbcdb1c5257b.jpg"
+      ],
+      "mediaSite": {},
+      "video": []
+    },
+    {
+      "path": "/the-pointe",
+      "status": 200,
+      "bytes": 137722,
+      "sha256": "cb9094a8c45bd69a947e37463ab220edf7ec2e28000eae9cf80af7f2a98f2935",
+      "savedSha256": "cb9094a8c45bd69a947e37463ab220edf7ec2e28000eae9cf80af7f2a98f2935",
+      "keysRedacted": 0,
+      "title": "The Pointe - FIT Health Club",
+      "media": [
+        "01d0fc4f-71e4-4ae2-97da-c765b9d7fcfc.png",
+        "dbf5d21b-cff4-40e4-9ce4-29d8dd68b6d0.jpg",
+        "ac0d41ff-2eac-4ab8-b9e5-863110021862.jpg",
+        "bd3a1d1d-ab04-4bcb-8562-a536fd5b9d64.jpg",
+        "10c49074-04c6-48e5-b3a8-103b7fb3e7aa.jpg",
+        "3b4731bc-84e4-4ca5-b3d2-23079813882e.jpg",
+        "d54e5719-274c-475e-96cb-b206135e7097.jpg",
+        "627ab049-72b3-4468-80e9-e2351e4c11b8.jpg",
+        "68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg",
+        "89f89987-6282-4a2f-bab4-db72ef0893af.jpg",
+        "54b55eb4-be8a-4841-88c9-a19db3a2dbda.jpg",
+        "cae3b78c-5d56-4f89-96e5-eeba9abbd9b4.jpg",
+        "819c49e0-214a-479a-b8c3-c8ed61514a4d.jpg",
+        "3f8faf6e-3d9f-448b-b46d-f1d1652cab85.jpg",
+        "bed5c43e-3096-4ee3-8bbd-bc5c09434a7e.jpg",
+        "a6517ca0-f6a3-4294-877d-f07c91964027.jpg",
+        "78ed86d7-5f2a-4394-bdf5-b2cf368e486a.jpg",
+        "82a49f95-234d-4702-8ddf-ab48ae5fe43f.png",
+        "43672a4b-095c-401c-9133-32de2758853c.jpg",
+        "dde8a74c-c87d-4951-8217-826e340da7b8.jpg"
+      ],
+      "mediaSite": {},
+      "video": []
+    },
+    {
+      "path": "/the-tower",
+      "status": 200,
+      "bytes": 137731,
+      "sha256": "5e1309c8a133ec24d3f1807d4eff5248834b261fc153a91bca424789762e92ec",
+      "savedSha256": "5e1309c8a133ec24d3f1807d4eff5248834b261fc153a91bca424789762e92ec",
+      "keysRedacted": 0,
+      "title": "The Tower - FIT Health Club",
+      "media": [
+        "01d0fc4f-71e4-4ae2-97da-c765b9d7fcfc.png",
+        "25b9c008-2bae-4f30-bd5e-9a16e9540775.jpg",
+        "7e12feda-d295-444b-99bf-56a0d3981754.jpg",
+        "bd3a1d1d-ab04-4bcb-8562-a536fd5b9d64.jpg",
+        "22ba0def-abcc-40b9-9266-0c2c2943abab.jpg",
+        "0f025051-543e-4078-9134-3326a9a2b459.jpg",
+        "7f142257-7d77-4357-9066-285e314dd02c.jpg",
+        "228c2701-c206-43e8-8a85-b5e3f6d2726b.jpg",
+        "68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg",
+        "89f89987-6282-4a2f-bab4-db72ef0893af.jpg",
+        "54b55eb4-be8a-4841-88c9-a19db3a2dbda.jpg",
+        "cae3b78c-5d56-4f89-96e5-eeba9abbd9b4.jpg",
+        "10c49074-04c6-48e5-b3a8-103b7fb3e7aa.jpg",
+        "819c49e0-214a-479a-b8c3-c8ed61514a4d.jpg",
+        "3f8faf6e-3d9f-448b-b46d-f1d1652cab85.jpg",
+        "bed5c43e-3096-4ee3-8bbd-bc5c09434a7e.jpg",
+        "a6517ca0-f6a3-4294-877d-f07c91964027.jpg",
+        "d54e5719-274c-475e-96cb-b206135e7097.jpg",
+        "ac0d41ff-2eac-4ab8-b9e5-863110021862.jpg",
+        "78ed86d7-5f2a-4394-bdf5-b2cf368e486a.jpg",
+        "82a49f95-234d-4702-8ddf-ab48ae5fe43f.png",
+        "43672a4b-095c-401c-9133-32de2758853c.jpg",
+        "dde8a74c-c87d-4951-8217-826e340da7b8.jpg"
+      ],
+      "mediaSite": {},
+      "video": []
+    },
+    {
+      "path": "/media-studios",
+      "status": 200,
+      "bytes": 139275,
+      "sha256": "b9b49242f54a72397f38ef72abf1f61b9165962e03a2b5edad7c7040ad2c0720",
+      "savedSha256": "b9b49242f54a72397f38ef72abf1f61b9165962e03a2b5edad7c7040ad2c0720",
+      "keysRedacted": 0,
+      "title": "Media Studios - FIT Health Club",
+      "media": [
+        "01d0fc4f-71e4-4ae2-97da-c765b9d7fcfc.png",
+        "60240545-3081-436e-bad6-35ff2b426b21.jpg",
+        "d1965235-dc24-4f54-9344-2751b409416b.jpg",
+        "bd3a1d1d-ab04-4bcb-8562-a536fd5b9d64.jpg",
+        "406d938a-60f5-483b-8ced-c9f9b19f0d84.jpg",
+        "0e282749-cd2b-4d64-9b2a-b07daa3d1034.jpg",
+        "ad8c4bc6-b950-459d-ad60-543ab0b074c0.jpg",
+        "a9b87d67-d50a-4b4a-a8de-55326b356069.jpg",
+        "30791cc3-cfbc-4611-ba1a-8c1b392907ce.jpg",
+        "5928b0b1-12c5-4159-a36f-b9e2c5bb6898.jpg",
+        "68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg",
+        "89f89987-6282-4a2f-bab4-db72ef0893af.jpg",
+        "54b55eb4-be8a-4841-88c9-a19db3a2dbda.jpg",
+        "cae3b78c-5d56-4f89-96e5-eeba9abbd9b4.jpg",
+        "10c49074-04c6-48e5-b3a8-103b7fb3e7aa.jpg",
+        "819c49e0-214a-479a-b8c3-c8ed61514a4d.jpg",
+        "3f8faf6e-3d9f-448b-b46d-f1d1652cab85.jpg",
+        "bed5c43e-3096-4ee3-8bbd-bc5c09434a7e.jpg",
+        "a6517ca0-f6a3-4294-877d-f07c91964027.jpg",
+        "d54e5719-274c-475e-96cb-b206135e7097.jpg",
+        "ac0d41ff-2eac-4ab8-b9e5-863110021862.jpg",
+        "78ed86d7-5f2a-4394-bdf5-b2cf368e486a.jpg",
+        "82a49f95-234d-4702-8ddf-ab48ae5fe43f.png",
+        "43672a4b-095c-401c-9133-32de2758853c.jpg",
+        "dde8a74c-c87d-4951-8217-826e340da7b8.jpg"
+      ],
+      "mediaSite": {},
+      "video": []
+    },
+    {
+      "path": "/pinnacle",
+      "status": 200,
+      "bytes": 138979,
+      "sha256": "d02e2efaa2c3fbda8f7ee6d37e31bfbf5373d654e848cd4780471f20b17a25b5",
+      "savedSha256": "d02e2efaa2c3fbda8f7ee6d37e31bfbf5373d654e848cd4780471f20b17a25b5",
+      "keysRedacted": 0,
+      "title": "Pinnacle - FIT Health Club",
+      "media": [
+        "01d0fc4f-71e4-4ae2-97da-c765b9d7fcfc.png",
+        "49d56707-b66e-4558-bf95-08090aa86077.jpg",
+        "0ed244f0-f504-4751-9648-284c44241de9.jpg",
+        "bd3a1d1d-ab04-4bcb-8562-a536fd5b9d64.jpg",
+        "7db6e8b7-e072-4d19-b383-42d4177eefb2.jpg",
+        "c27649bf-a712-4856-bccf-1b19e1f25f9b.jpg",
+        "8d6bab1d-209e-4ef2-8550-99d1bfabdf62.jpg",
+        "97136b61-2635-45cb-80d5-10697517cfda.jpg",
+        "125a219b-2d63-44cb-a398-904871fe171f.jpg",
+        "d6c204d4-e5ed-4a2c-9beb-add6d998a23e.jpg",
+        "68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg",
+        "89f89987-6282-4a2f-bab4-db72ef0893af.jpg",
+        "54b55eb4-be8a-4841-88c9-a19db3a2dbda.jpg",
+        "cae3b78c-5d56-4f89-96e5-eeba9abbd9b4.jpg",
+        "10c49074-04c6-48e5-b3a8-103b7fb3e7aa.jpg",
+        "819c49e0-214a-479a-b8c3-c8ed61514a4d.jpg",
+        "3f8faf6e-3d9f-448b-b46d-f1d1652cab85.jpg",
+        "bed5c43e-3096-4ee3-8bbd-bc5c09434a7e.jpg",
+        "a6517ca0-f6a3-4294-877d-f07c91964027.jpg",
+        "d54e5719-274c-475e-96cb-b206135e7097.jpg",
+        "ac0d41ff-2eac-4ab8-b9e5-863110021862.jpg",
+        "78ed86d7-5f2a-4394-bdf5-b2cf368e486a.jpg",
+        "82a49f95-234d-4702-8ddf-ab48ae5fe43f.png",
+        "43672a4b-095c-401c-9133-32de2758853c.jpg",
+        "dde8a74c-c87d-4951-8217-826e340da7b8.jpg"
+      ],
+      "mediaSite": {},
+      "video": []
+    }
+  ],
+  "kml": [],
+  "fonts": [
+    {
+      "family": "lstb",
+      "weight": "400",
+      "style": "normal",
+      "url": "https://use.typekit.net/af/a9e142/00000000000000007735d61f/31/l?subset_id=2&fvd=n4&v=3"
+    }
+  ],
+  "files": [
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/01d0fc4f-71e4-4ae2-97da-c765b9d7fcfc.png",
+      "notCommitted": true,
+      "bytes": 3214,
+      "sha256": "a5b48ad314f0b00ff6ecc2629d37ada98ce10b4f8785824ae07178c4dcf6957f",
+      "type": "image/png",
+      "title": "TBP-FIT-Logo Horizontal@600px.png"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/62b0591c-eb75-4742-8425-ac3461461cf5.jpg",
+      "notCommitted": true,
+      "bytes": 157489686,
+      "sha256": "02e506a68ff431ff19155175b4c40037cb2cafc64c414b9dc0f39c7aea937d32",
+      "type": "image/jpeg",
+      "title": "GettyImages-743698381-RGB_CS.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/65e571f7-4503-42b3-b247-a0708317f275.png",
+      "notCommitted": true,
+      "bytes": 29687,
+      "sha256": "60d021bbf233c2291a538101355aa6972fa4feb849228ccf979d875500364512",
+      "type": "image/png",
+      "title": "TBP-FIT-Logo-stacked-white2x.png"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/25b9c008-2bae-4f30-bd5e-9a16e9540775.jpg",
+      "notCommitted": true,
+      "bytes": 5728277,
+      "sha256": "78ac227c1835285dde792b3bd83f16daa4ba3f4baf040986fac6d69b0b4ff9e5",
+      "type": "image/jpeg",
+      "title": "TBP-FIT-Tower-Text-1.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/dbf5d21b-cff4-40e4-9ce4-29d8dd68b6d0.jpg",
+      "notCommitted": true,
+      "bytes": 4869347,
+      "sha256": "d307f939eeae2ba31323c449db4c30d68e55a9d2a04745d09d9ff99b7d539fc3",
+      "type": "image/jpeg",
+      "title": "TBP-Fit-The Pointe.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/60240545-3081-436e-bad6-35ff2b426b21.jpg",
+      "notCommitted": true,
+      "bytes": 2790285,
+      "sha256": "d7dd4ad42954b359c5840098447d44520a9d600e070584b9dcdd9353d0c316db",
+      "type": "image/jpeg",
+      "title": "TBP-Media Studios.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/49d56707-b66e-4558-bf95-08090aa86077.jpg",
+      "notCommitted": true,
+      "bytes": 3329130,
+      "sha256": "716c6a2edfb31e3e3f52a080816fdaac6ae81ffdef0af8443291bf14922692e5",
+      "type": "image/jpeg",
+      "title": "TBP-Pinnacle.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/4cb8b4fb-2f4d-40a4-8dea-67fe40431dc6.jpg",
+      "notCommitted": true,
+      "bytes": 389394,
+      "sha256": "cb088a130f23c497aa6d939af7cde3c642d9f2bb9f6ae24abd4570f20cedf3a3",
+      "type": "image/jpeg",
+      "title": "iStock-498334509-medium.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/a08e43de-e2ea-4939-bd45-93da4761a69a.jpg",
+      "notCommitted": true,
+      "bytes": 6629987,
+      "sha256": "f8e523219d7f7f4687f8989904d3979241fb736a91c68aa0d624308cf73fab83",
+      "type": "image/jpeg",
+      "title": "TBP-Fit-Member Benefits.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/800c3def-4dc1-4ea4-8789-bbcdb1c5257b.jpg",
+      "notCommitted": true,
+      "bytes": 5180013,
+      "sha256": "49e4c77a806a315c1547e28f1a85ee2eeeb8e291583a5e5be025a393530fa410",
+      "type": "image/jpeg",
+      "title": "TBP-Fit-Push Your Limits.jpg"
+    },
+    {
+      "url": "https://d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:96/from:jpg/6e30575c-92cb-4c6b-91c4-355b435861e0.png",
+      "path": "files/d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:96/from:jpg/6e30575c-92cb-4c6b-91c4-355b435861e0.png",
+      "bytes": 13612,
+      "sha256": "fee18c81e943a8ac9be31ccc9d4b1c2a7d4e70dc25ed0a307d078b33613603c2",
+      "type": "image/png"
+    },
+    {
+      "url": "https://d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:192/from:jpg/6e30575c-92cb-4c6b-91c4-355b435861e0.png",
+      "path": "files/d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:192/from:jpg/6e30575c-92cb-4c6b-91c4-355b435861e0.png",
+      "bytes": 13612,
+      "sha256": "fee18c81e943a8ac9be31ccc9d4b1c2a7d4e70dc25ed0a307d078b33613603c2",
+      "type": "image/png"
+    },
+    {
+      "url": "https://fonts.googleapis.com/css?family=Montserrat:regular,200,500&display=swap",
+      "path": "files/fonts.googleapis.com/css.q10675d77",
+      "bytes": 5748,
+      "sha256": "5167d5c611afa4d6e4ffc6002f1f7441012f79b7e785c93de6408b3ba4e37956",
+      "type": "text/css; charset=utf-8"
+    },
+    {
+      "url": "https://www.tbpfit.com/__analytics.js",
+      "notCommitted": true,
+      "bytes": 52310,
+      "sha256": "f1a61277e3f902f50ab42015d8b07218db9b7601bb0967e54a52bfdcb4fa7e81",
+      "type": "text/javascript"
+    },
+    {
+      "url": "https://use.typekit.net/ik/gjvbPbPW56w0wjUnLN9Ko7lL8SUDyprMDB7O0X2YbP3feT6gfOew5sJu5QwuF2SDWh4CiWyLSh8XZmNRFcj3wR4Kwku8jQwtOQbUZ2jl5ewoZPuK5AIujcZRFQ6tFRw-bkG0jcUupfoRdhXCHKoCdhFydeyzSabCjcUupfoRdhXCdeNRjAUGdaFXOYsKSeZTifoRdhXCiaiaO1sKSeZTifoRdhXKgeUDieJ7fbKj-sMMeMb6MTMgUwzOxM9.js",
+      "path": "files/use.typekit.net/2949d77245c8b7fc.js",
+      "bytes": 16374,
+      "sha256": "9f69eb2c7b828bde7496cd8a621aa2e6af63762fa8db6c4671323892e11c5377",
+      "type": "text/javascript;charset=utf-8"
+    },
+    {
+      "url": "https://d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/62b0591c-eb75-4742-8425-ac3461461cf5.jpg",
+      "path": "files/d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/62b0591c-eb75-4742-8425-ac3461461cf5.jpg",
+      "bytes": 36526,
+      "sha256": "2c59784a5336fa99e681a6a5e4de0cdf60f79ffaf074f796d1f394f734a60fe6",
+      "type": "image/jpeg",
+      "title": "GettyImages-743698381-RGB_CS.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/ac0d41ff-2eac-4ab8-b9e5-863110021862.jpg",
+      "notCommitted": true,
+      "bytes": 529077,
+      "sha256": "dc3c6396702a3621f9c24ea731e5324e144e5d77ffbc2bb6fcbd41317e575cdd",
+      "type": "image/jpeg",
+      "title": "Cardio Equipment.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/bd3a1d1d-ab04-4bcb-8562-a536fd5b9d64.jpg",
+      "notCommitted": true,
+      "bytes": 4038753,
+      "sha256": "a650d7a818ca7ff02f495edd400ba1e5c9c484e027bc6d4fcda7b17f89590bd3",
+      "type": "image/jpeg",
+      "title": "TBP FIT-Reach Your Goals-2.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/10c49074-04c6-48e5-b3a8-103b7fb3e7aa.jpg",
+      "notCommitted": true,
+      "bytes": 258290,
+      "sha256": "a65db9142bb5532c70bb4afc9fa273e9cb2f326a2ba7e152510b03354ae2af73",
+      "type": "image/jpeg",
+      "title": "Locker Room.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/3b4731bc-84e4-4ca5-b3d2-23079813882e.jpg",
+      "notCommitted": true,
+      "bytes": 560714,
+      "sha256": "51b4e2f72582ec5ff6509d46c99682c88aa9b6bf42089fdda2051e6f1ad46d86",
+      "type": "image/jpeg",
+      "title": "Precor Elliptical Equipment.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/d54e5719-274c-475e-96cb-b206135e7097.jpg",
+      "notCommitted": true,
+      "bytes": 855676,
+      "sha256": "caafb143272676b59eaf67ffda5830f5ec1bd0d8979a0e1426a8b9c99a320606",
+      "type": "image/jpeg",
+      "title": "Strength and Selectorized Equipment.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/627ab049-72b3-4468-80e9-e2351e4c11b8.jpg",
+      "notCommitted": true,
+      "bytes": 255956,
+      "sha256": "c464af0800ebdd96e417c1f87e332be9e78661eb04fe38d86b0591e9d64ed6a4",
+      "type": "image/jpeg",
+      "title": "Lounge and Table Tennis.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg",
+      "notCommitted": true,
+      "bytes": 481716,
+      "sha256": "4d026137c10bc65f6295410a024533693b4e8ff8a765d1b74b76f88b5a5044e7",
+      "type": "image/jpeg",
+      "title": "Health Fairs"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/89f89987-6282-4a2f-bab4-db72ef0893af.jpg",
+      "notCommitted": true,
+      "bytes": 373172,
+      "sha256": "c6477962086d3b8ef124c7204511a6c0e8bfbaa2a935e4f5e692462418a97a18",
+      "type": "image/jpeg",
+      "title": "Flu Shot"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/54b55eb4-be8a-4841-88c9-a19db3a2dbda.jpg",
+      "notCommitted": true,
+      "bytes": 11213479,
+      "sha256": "ae88ed5b095ad98d13aa3beddecc1835c9c020f5a728c68a37f1ada2610c2dfd",
+      "type": "image/jpeg",
+      "title": "_CWF4826.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/cae3b78c-5d56-4f89-96e5-eeba9abbd9b4.jpg",
+      "notCommitted": true,
+      "bytes": 16924,
+      "sha256": "ca47c70a4acbb2c8cca2e77503830bbf6d778b56bc8fe479a2eecd8720bb0166",
+      "type": "image/jpeg",
+      "title": "Online Health Possibilities Questionnaire.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/819c49e0-214a-479a-b8c3-c8ed61514a4d.jpg",
+      "notCommitted": true,
+      "bytes": 25591,
+      "sha256": "b7df20803aa06ddf5d6b2c6b2ffa4f2b0b94a715e4961126205f39b522e2bea3",
+      "type": "image/jpeg",
+      "title": "Personal Training.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/3f8faf6e-3d9f-448b-b46d-f1d1652cab85.jpg",
+      "notCommitted": true,
+      "bytes": 21089,
+      "sha256": "07b88cc04b20f63dda73d2bfbfa8b2c989106b3b2738d7c9bcfa3b45ccf22403",
+      "type": "image/jpeg",
+      "title": "Towel Service.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/bed5c43e-3096-4ee3-8bbd-bc5c09434a7e.jpg",
+      "notCommitted": true,
+      "bytes": 711247,
+      "sha256": "2598b18f8ec8d8a26b6a93ddd2e9837f45453a33f44dae0bed08df7498f1d269",
+      "type": "image/jpeg",
+      "title": "Spin Studio and Group Exercise.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/a6517ca0-f6a3-4294-877d-f07c91964027.jpg",
+      "notCommitted": true,
+      "bytes": 15643799,
+      "sha256": "1504ca0cbdf2367d33e9f2d9454939b7e06597b2fb1d075f09ea79b026123bae",
+      "type": "image/jpeg",
+      "title": "_CWF4924.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/78ed86d7-5f2a-4394-bdf5-b2cf368e486a.jpg",
+      "notCommitted": true,
+      "bytes": 65002,
+      "sha256": "71a9957ed1918fe847f75204a6240b6930271b403ff1b068c7fbb9f2627e82d1",
+      "type": "image/jpeg",
+      "title": "Samantha Bland.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/82a49f95-234d-4702-8ddf-ab48ae5fe43f.png",
+      "notCommitted": true,
+      "bytes": 1378692,
+      "sha256": "d7720d6bee4c720b16a3ddf4634e6a3a63e26e852e32069ce81134f10640b3e7",
+      "type": "image/png",
+      "title": "thetower@lifestart.net.png"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/43672a4b-095c-401c-9133-32de2758853c.jpg",
+      "notCommitted": true,
+      "bytes": 159989,
+      "sha256": "8be661db2cf2e552df9d658937f0ef0ff21f3a341fa269a1d091b356b6f8c272",
+      "type": "image/jpeg",
+      "title": "Joeseph Bio Pic.jpeg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/dde8a74c-c87d-4951-8217-826e340da7b8.jpg",
+      "notCommitted": true,
+      "bytes": 433104,
+      "sha256": "a27de7580ca843845f4717bc10d2e4da4a83dfebb49a8e0123afc5405a6a75fb",
+      "type": "image/jpeg",
+      "title": "20240717_102513.jpg"
+    },
+    {
+      "url": "https://d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/dbf5d21b-cff4-40e4-9ce4-29d8dd68b6d0.jpg",
+      "path": "files/d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/dbf5d21b-cff4-40e4-9ce4-29d8dd68b6d0.jpg",
+      "bytes": 38196,
+      "sha256": "23babe3cd95b45480d8d09937902df4953cdd35aeefa8eb0a7c92a88bd7bbc51",
+      "type": "image/jpeg",
+      "title": "TBP-Fit-The Pointe.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/7e12feda-d295-444b-99bf-56a0d3981754.jpg",
+      "notCommitted": true,
+      "bytes": 6760961,
+      "sha256": "eb9e42685fa4faa8b2aa05e69a2d5c98013fb4e7b81a2ec7376592e3bba7020a",
+      "type": "image/jpeg",
+      "title": "_13A1517-Tower.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/22ba0def-abcc-40b9-9266-0c2c2943abab.jpg",
+      "notCommitted": true,
+      "bytes": 7399944,
+      "sha256": "bd69b8a01f5001f8a9514e439c2dc88569db720cecae940a0d6c1ac0b9fc3f31",
+      "type": "image/jpeg",
+      "title": "_13A1540-2-Tower.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/0f025051-543e-4078-9134-3326a9a2b459.jpg",
+      "notCommitted": true,
+      "bytes": 1316983,
+      "sha256": "c90762fe3a71e22e676c60e7fe641a62e5a44b78fe29f6e67ba22db7fe3c6b7d",
+      "type": "image/jpeg",
+      "title": "_13A5741-Tower.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/7f142257-7d77-4357-9066-285e314dd02c.jpg",
+      "notCommitted": true,
+      "bytes": 1338896,
+      "sha256": "fb411ab51c3630e8c2870f4a710aabfd9f0d7a3fb1caace8ae3bd8461470d214",
+      "type": "image/jpeg",
+      "title": "_13A5706-Tower.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/228c2701-c206-43e8-8a85-b5e3f6d2726b.jpg",
+      "notCommitted": true,
+      "bytes": 1204166,
+      "sha256": "f05a24fa612f6d76d2bb3bb1c9a09305795675b2ac9bc85aada7268ad69ca687",
+      "type": "image/jpeg",
+      "title": "_13A5796-Tower.jpg"
+    },
+    {
+      "url": "https://d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/25b9c008-2bae-4f30-bd5e-9a16e9540775.jpg",
+      "path": "files/d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/25b9c008-2bae-4f30-bd5e-9a16e9540775.jpg",
+      "bytes": 55453,
+      "sha256": "acafddd8c45f022925acff86ecd297072e96f53fde192ea929f95550fab3c08a",
+      "type": "image/jpeg",
+      "title": "TBP-FIT-Tower-Text-1.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/d1965235-dc24-4f54-9344-2751b409416b.jpg",
+      "notCommitted": true,
+      "bytes": 1625333,
+      "sha256": "12f33d04d0fe454ccfcc75884f5dc48e701c05d5c4eb42f2e443f61a59b24297",
+      "type": "image/jpeg",
+      "title": "Media Studios-FHC-2.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/406d938a-60f5-483b-8ced-c9f9b19f0d84.jpg",
+      "notCommitted": true,
+      "bytes": 1317814,
+      "sha256": "32c02efe2dee0a6ee055317b3f5cecb4ca45e1adbfcf100c9ba5a70294436e74",
+      "type": "image/jpeg",
+      "title": "Media Studios-FHC-6.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/0e282749-cd2b-4d64-9b2a-b07daa3d1034.jpg",
+      "notCommitted": true,
+      "bytes": 1409183,
+      "sha256": "28a037d4112e44b7d0c7b5186be0db77d966324f26d68cef114e761777e09986",
+      "type": "image/jpeg",
+      "title": "Media Studios-FHC-7.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/ad8c4bc6-b950-459d-ad60-543ab0b074c0.jpg",
+      "notCommitted": true,
+      "bytes": 1600512,
+      "sha256": "d9a0ee3b65c4b8b79dd2c5af9c3edcd23db5041ad6448a9682572c0a582bfb76",
+      "type": "image/jpeg",
+      "title": "Media Studios-FHC-3.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/a9b87d67-d50a-4b4a-a8de-55326b356069.jpg",
+      "notCommitted": true,
+      "bytes": 1435784,
+      "sha256": "13968f4265f14b96e41c6bbeec599b410dca4a08f98ae880d82c2691e1702ed5",
+      "type": "image/jpeg",
+      "title": "Media Studios-FHC-8.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/30791cc3-cfbc-4611-ba1a-8c1b392907ce.jpg",
+      "notCommitted": true,
+      "bytes": 1095041,
+      "sha256": "a5436e8db8e41a5d52251689c35fa854b1710bd606ed5cb77f1151e5c3720dbd",
+      "type": "image/jpeg",
+      "title": "Media Studios-FHC-5.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/5928b0b1-12c5-4159-a36f-b9e2c5bb6898.jpg",
+      "notCommitted": true,
+      "bytes": 1085721,
+      "sha256": "5fbd7cb5d439b18329eb54fb823c9b1413ccc1357f6f3ede97b3e09bb2f15d57",
+      "type": "image/jpeg",
+      "title": "Media Studios-FHC-4.jpg"
+    },
+    {
+      "url": "https://d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/60240545-3081-436e-bad6-35ff2b426b21.jpg",
+      "path": "files/d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/60240545-3081-436e-bad6-35ff2b426b21.jpg",
+      "bytes": 58589,
+      "sha256": "5508a166b18b706f0d9e7135e3687accd6607eda2c6acfcb4e4913ad6fce7698",
+      "type": "image/jpeg",
+      "title": "TBP-Media Studios.jpg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/0ed244f0-f504-4751-9648-284c44241de9.jpg",
+      "notCommitted": true,
+      "bytes": 2096276,
+      "sha256": "c0bafbdaf68d356a183daf59a34126a85c8d7e5ce71f28fb4c1d631e0e96efc6",
+      "type": "image/jpeg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/7db6e8b7-e072-4d19-b383-42d4177eefb2.jpg",
+      "notCommitted": true,
+      "bytes": 1294159,
+      "sha256": "41df46dd4e64657030f2fc256eddb536df52b0c9ab52b54a43f9b60c7d8bbcb8",
+      "type": "image/jpeg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/c27649bf-a712-4856-bccf-1b19e1f25f9b.jpg",
+      "notCommitted": true,
+      "bytes": 1438610,
+      "sha256": "d67377fbb8178a77155cc58a53450f80b4b78304af29aeb962bb54323f933d12",
+      "type": "image/jpeg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/8d6bab1d-209e-4ef2-8550-99d1bfabdf62.jpg",
+      "notCommitted": true,
+      "bytes": 1312320,
+      "sha256": "eb77135f23a0d8cce5d54f9fc9da9a17e1aa89b1c0965e9f9ba2040d8957ec6c",
+      "type": "image/jpeg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/97136b61-2635-45cb-80d5-10697517cfda.jpg",
+      "notCommitted": true,
+      "bytes": 1476989,
+      "sha256": "aebfdf9181e6b15d28c739482ad756ae2f1fd92d53dc44f50586e256a6ca286e",
+      "type": "image/jpeg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/125a219b-2d63-44cb-a398-904871fe171f.jpg",
+      "notCommitted": true,
+      "bytes": 2270588,
+      "sha256": "7aee45dcd26e6e1c9a597520cbb0be1f422fd3124845aa5b8c86b16551deb85b",
+      "type": "image/jpeg"
+    },
+    {
+      "url": "https://dv4tl7yyk1zlp.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/d6c204d4-e5ed-4a2c-9beb-add6d998a23e.jpg",
+      "notCommitted": true,
+      "bytes": 1735503,
+      "sha256": "062cf9e69b3a04a7c9dc997812802b717426361fd6b4323bd05fed2fa9e1cd52",
+      "type": "image/jpeg"
+    },
+    {
+      "url": "https://d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/49d56707-b66e-4558-bf95-08090aa86077.jpg",
+      "path": "files/d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/49d56707-b66e-4558-bf95-08090aa86077.jpg",
+      "bytes": 55676,
+      "sha256": "a43c29d74316a894d2dd68983a5862453fd0bb2e08d953c24c05d267a12edf0d",
+      "type": "image/jpeg",
+      "title": "TBP-Pinnacle.jpg"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WRhyyTh89ZNpQ.woff2",
+      "path": "files/fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WRhyyTh89ZNpQ.woff2",
+      "bytes": 24072,
+      "sha256": "744830a0e77dd14dd543a4230d6e3ce67ca961634074b5d536ebafc66c732301",
+      "type": "font/woff2"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459W1hyyTh89ZNpQ.woff2",
+      "path": "files/fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459W1hyyTh89ZNpQ.woff2",
+      "bytes": 21492,
+      "sha256": "0b00fbd6edcc84cd5f77364bbeb06b75ed263c740061eba34511f1e2ac1a82d3",
+      "type": "font/woff2"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WZhyyTh89ZNpQ.woff2",
+      "path": "files/fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WZhyyTh89ZNpQ.woff2",
+      "bytes": 10620,
+      "sha256": "9e2672d100bc36a37073fb250abfaa7394f5151bf5dda3f4d5fc281345eb391b",
+      "type": "font/woff2"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WdhyyTh89ZNpQ.woff2",
+      "path": "files/fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WdhyyTh89ZNpQ.woff2",
+      "bytes": 68224,
+      "sha256": "920711de9ae96c18970fa4faca73cd302b93ac5ed57ebeb6bfec2ddeff930082",
+      "type": "font/woff2"
+    },
+    {
+      "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WlhyyTh89Y.woff2",
+      "path": "files/fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WlhyyTh89Y.woff2",
+      "bytes": 35508,
+      "sha256": "6438d7b8ea9c7c3992d5e2fd2afdb1ff948570a3ef0bedae76247b51632960ba",
+      "type": "font/woff2"
+    },
+    {
+      "url": "https://use.typekit.net/af/a9e142/00000000000000007735d61f/31/l?subset_id=2&fvd=n4&v=3",
+      "path": "files/use.typekit.net/af/a9e142/00000000000000007735d61f/31/l.q55a0d541",
+      "bytes": 16380,
+      "sha256": "e8527c82484e3878d13098412c785cbf6d183f21b9f1ef43bde0cab3eaba13d8",
+      "type": "application/font-woff2"
+    }
+  ],
+  "failed": []
+}

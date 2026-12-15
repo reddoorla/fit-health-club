@@ -1,0 +1,301 @@
+{
+  "b367b5b9-f2e3-41f9-9594-24ed32a328d8.png": {
+    "title": "FIT Health Club logo",
+    "alt": "FIT Health Club",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Horizontal logo; appears twice on every page (header slot h.i0 and slot h.i1). One entry covers both."
+  },
+  "62b0591c-eb75-4742-8425-ac3461461cf5.jpg": {
+    "title": "62b0591c-eb75-4742-8425-ac3461461cf5.jpg",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Home hero background, blue-toned photo of a woman's muscular back with hands on hips; decorative behind the hero headline."
+  },
+  "65e571f7-4503-42b3-b247-a0708317f275.png": {
+    "title": "FIT Health Club, The Burbank Portfolio logo",
+    "alt": "FIT Health Club, The Burbank Portfolio",
+    "decorative": false,
+    "clientReview": true,
+    "note": "White stacked logo on a transparent background: invisible on white, so it must sit on a dark background. Text lives only in the image: \"The Burbank Portfolio\"."
+  },
+  "25b9c008-2bae-4f30-bd5e-9a16e9540775.jpg": {
+    "title": "The Tower",
+    "alt": "The Tower: lounge with a colourful mural and table tennis table, gym floor beyond",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Text lives only in the image: \"The Tower\". Used as the home page location card and as The Tower page hero."
+  },
+  "dbf5d21b-cff4-40e4-9ce4-29d8dd68b6d0.jpg": {
+    "title": "The Pointe",
+    "alt": "The Pointe: lounge with white armchairs, coffee table and a table tennis table",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Text lives only in the image: \"The Pointe\". Used as the home page location card and as The Pointe page hero."
+  },
+  "60240545-3081-436e-bad6-35ff2b426b21.jpg": {
+    "title": "Media Studios",
+    "alt": "Media Studios: members on treadmills and ellipticals in a bright cardio room",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Text lives only in the image: \"Media Studios\". Used as the home page location card and as the Media Studios page hero. Same photo as a9b87d67 without the overlay."
+  },
+  "49d56707-b66e-4558-bf95-08090aa86077.jpg": {
+    "title": "Pinnacle",
+    "alt": "Pinnacle: rows of indoor cycling bikes in a bright studio with a large bike mural",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Text lives only in the image: \"Pinnacle\". Used as the home page location card and as the Pinnacle page hero."
+  },
+  "4cb8b4fb-2f4d-40a4-8dea-67fe40431dc6.jpg": {
+    "title": "4cb8b4fb-2f4d-40a4-8dea-67fe40431dc6.jpg",
+    "alt": "Woman and man holding forearm planks side by side on a gym floor",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Looks like a stock photo, not taken at a FIT location."
+  },
+  "a08e43de-e2ea-4939-bd45-93da4761a69a.jpg": {
+    "title": "Member Benefits banner",
+    "alt": "Member Benefits: silhouette of a man pressing dumbbells on a bench by a window",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Text lives only in the image: \"Member Benefits\"."
+  },
+  "800c3def-4dc1-4ea4-8789-bbcdb1c5257b.jpg": {
+    "title": "Push Your Limits banner",
+    "alt": "Push Your Limits: two women riding indoor cycling bikes",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Text lives only in the image: \"Push Your Limits\"."
+  },
+  "ac0d41ff-2eac-4ab8-b9e5-863110021862.jpg": {
+    "title": "ac0d41ff-2eac-4ab8-b9e5-863110021862.jpg",
+    "alt": "Rows of treadmills and ellipticals on blue flooring beside floor-to-ceiling windows",
+    "decorative": false,
+    "clientReview": true,
+    "note": "The Pointe gallery photo (\"Cardio Equipment\"), shown twice there (lead slot and slide). Also used as an amenity-tile photo on all four location pages (The Pointe, The Tower, Media Studios, Pinnacle), where its caption names the amenity and it would be decorative; it is The Pointe gallery photo, so visitors to the other three pages see The Pointe's room."
+  },
+  "10c49074-04c6-48e5-b3a8-103b7fb3e7aa.jpg": {
+    "title": "10c49074-04c6-48e5-b3a8-103b7fb3e7aa.jpg",
+    "alt": "Wooden shelves of folded white towels, with wood lockers and a corridor behind",
+    "decorative": false,
+    "clientReview": true,
+    "note": "The Pointe gallery photo (\"Locker Room\"). Also used as an amenity-tile photo on all four location pages (The Pointe, The Tower, Media Studios, Pinnacle), where its caption names the amenity and it would be decorative; it is The Pointe gallery photo, so visitors to the other three pages see The Pointe's room."
+  },
+  "3b4731bc-84e4-4ca5-b3d2-23079813882e.jpg": {
+    "title": "3b4731bc-84e4-4ca5-b3d2-23079813882e.jpg",
+    "alt": "Ellipticals and treadmills in a row on blue flooring beside large windows",
+    "decorative": false,
+    "clientReview": true
+  },
+  "d54e5719-274c-475e-96cb-b206135e7097.jpg": {
+    "title": "d54e5719-274c-475e-96cb-b206135e7097.jpg",
+    "alt": "Adjustable benches in front of cable and weight machines on blue flooring",
+    "decorative": false,
+    "clientReview": true,
+    "note": "The Pointe gallery photo (\"Strength and Selectorized Equipment\"). Also used as an amenity-tile photo on all four location pages (The Pointe, The Tower, Media Studios, Pinnacle), where its caption names the amenity and it would be decorative; it is The Pointe gallery photo, so visitors to the other three pages see The Pointe's room. On those tiles its caption is \"Functional Training Area\" (TRX, bands); the photo shows benches and machines rather than TRX or bands."
+  },
+  "627ab049-72b3-4468-80e9-e2351e4c11b8.jpg": {
+    "title": "627ab049-72b3-4468-80e9-e2351e4c11b8.jpg",
+    "alt": "Lounge with white armchairs, a round coffee table and a table tennis table",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Same photo as The Pointe hero (dbf5d21b) without the title overlay."
+  },
+  "68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg": {
+    "title": "68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity tile (Health Fairs) on all four location pages; decorative beside its caption. Stock photo of a doctor showing a laptop to a patient; the screen shows a mock website labelled \"HOSPITAL\"."
+  },
+  "89f89987-6282-4a2f-bab4-db72ef0893af.jpg": {
+    "title": "89f89987-6282-4a2f-bab4-db72ef0893af.jpg",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity tile (Flu Shots) on all four location pages; decorative beside its caption. Stock close-up of a stethoscope."
+  },
+  "54b55eb4-be8a-4841-88c9-a19db3a2dbda.jpg": {
+    "title": "54b55eb4-be8a-4841-88c9-a19db3a2dbda.jpg",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity tile (Physical Activity Programs) on all four location pages; decorative beside its caption. Shows a seated stretching class on a wood floor."
+  },
+  "cae3b78c-5d56-4f89-96e5-eeba9abbd9b4.jpg": {
+    "title": "cae3b78c-5d56-4f89-96e5-eeba9abbd9b4.jpg",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity tile (Online Health Possibilities Questionnaire) on all four location pages; decorative beside its caption. Stock photo of a tablet showing charts."
+  },
+  "819c49e0-214a-479a-b8c3-c8ed61514a4d.jpg": {
+    "title": "819c49e0-214a-479a-b8c3-c8ed61514a4d.jpg",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity tile (Personal Training) on all four location pages; decorative beside its caption. Stock photo of a trainer guiding a man on a machine."
+  },
+  "3f8faf6e-3d9f-448b-b46d-f1d1652cab85.jpg": {
+    "title": "3f8faf6e-3d9f-448b-b46d-f1d1652cab85.jpg",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity tile (Towel Service) on all four location pages; decorative beside its caption. Stock photo of rolled towels on a tray."
+  },
+  "bed5c43e-3096-4ee3-8bbd-bc5c09434a7e.jpg": {
+    "title": "bed5c43e-3096-4ee3-8bbd-bc5c09434a7e.jpg",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity tile (Group Exercise Studio) on all four location pages; decorative beside its caption. It is the same photo as The Tower's \"Spin Studio and Group Exercise\" gallery image (228c2701), so the other three pages show The Tower's studio."
+  },
+  "a6517ca0-f6a3-4294-877d-f07c91964027.jpg": {
+    "title": "a6517ca0-f6a3-4294-877d-f07c91964027.jpg",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity tile (Free Weight Area) on all four location pages; decorative beside its caption. Close-up of a dumbbell rack."
+  },
+  "bd3a1d1d-ab04-4bcb-8562-a536fd5b9d64.jpg": {
+    "title": "Reach Your Goals banner",
+    "alt": "Reach Your Goals: woman holding a kettlebell, with others training behind her",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Text lives only in the image: \"Reach Your Goals\". Sits above the Coaches section on all four location pages."
+  },
+  "82a49f95-234d-4702-8ddf-ab48ae5fe43f.png": {
+    "title": "Troy Ferguson",
+    "alt": "Troy Ferguson, personal trainer, smiling in a dark T-shirt",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Appears only on The Pointe page; Rachel Guess appears on all four."
+  },
+  "dde8a74c-c87d-4951-8217-826e340da7b8.jpg": {
+    "title": "Rachel Guess",
+    "alt": "Rachel Guess, smiling, red hair pulled back",
+    "decorative": false,
+    "clientReview": true
+  },
+  "7e12feda-d295-444b-99bf-56a0d3981754.jpg": {
+    "title": "7e12feda-d295-444b-99bf-56a0d3981754.jpg",
+    "alt": "Table tennis table beside a colourful mural of a figure in a blue dress, gym floor beyond",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Shown twice in The Tower gallery (lead slot and the \"Table Tennis\" slide). Same photo as The Tower hero (25b9c008) without the overlay."
+  },
+  "22ba0def-abcc-40b9-9266-0c2c2943abab.jpg": {
+    "title": "22ba0def-abcc-40b9-9266-0c2c2943abab.jpg",
+    "alt": "Weight machines in front of a row of ellipticals, hills visible through the windows",
+    "decorative": false,
+    "clientReview": true
+  },
+  "0f025051-543e-4078-9134-3326a9a2b459.jpg": {
+    "title": "0f025051-543e-4078-9134-3326a9a2b459.jpg",
+    "alt": "Open gym floor with weight machines, mirrors and a row of ellipticals",
+    "decorative": false,
+    "clientReview": true
+  },
+  "7f142257-7d77-4357-9066-285e314dd02c.jpg": {
+    "title": "7f142257-7d77-4357-9066-285e314dd02c.jpg",
+    "alt": "Training area with a rig, suspension straps, plyo boxes and a punching-bag stand, cardio machines behind",
+    "decorative": false,
+    "clientReview": true
+  },
+  "228c2701-c206-43e8-8a85-b5e3f6d2726b.jpg": {
+    "title": "228c2701-c206-43e8-8a85-b5e3f6d2726b.jpg",
+    "alt": "Mirrored studio with rows of indoor cycling bikes on a wood floor",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Same photo as bed5c43e, the Group Exercise Studio tile on all four location pages."
+  },
+  "d1965235-dc24-4f54-9344-2751b409416b.jpg": {
+    "title": "d1965235-dc24-4f54-9344-2751b409416b.jpg",
+    "alt": "Woman using a lat pulldown machine on the gym floor",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Shown twice in the Media Studios gallery (lead slot and the \"Strength Equipment\" slide)."
+  },
+  "406d938a-60f5-483b-8ced-c9f9b19f0d84.jpg": {
+    "title": "406d938a-60f5-483b-8ced-c9f9b19f0d84.jpg",
+    "alt": "Sunlit group fitness room with a wood floor, stacked mats, steps and exercise balls",
+    "decorative": false,
+    "clientReview": true
+  },
+  "0e282749-cd2b-4d64-9b2a-b07daa3d1034.jpg": {
+    "title": "0e282749-cd2b-4d64-9b2a-b07daa3d1034.jpg",
+    "alt": "Row of indoor cycling bikes in front of tall windows",
+    "decorative": false,
+    "clientReview": true
+  },
+  "ad8c4bc6-b950-459d-ad60-543ab0b074c0.jpg": {
+    "title": "ad8c4bc6-b950-459d-ad60-543ab0b074c0.jpg",
+    "alt": "Man squatting with a barbell in a squat rack, plate tree and dumbbell rack nearby",
+    "decorative": false,
+    "clientReview": true
+  },
+  "a9b87d67-d50a-4b4a-a8de-55326b356069.jpg": {
+    "title": "a9b87d67-d50a-4b4a-a8de-55326b356069.jpg",
+    "alt": "Members on a treadmill and ellipticals in a bright cardio room with wall-mounted TVs",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Same photo as the Media Studios hero (60240545) without the overlay."
+  },
+  "30791cc3-cfbc-4611-ba1a-8c1b392907ce.jpg": {
+    "title": "30791cc3-cfbc-4611-ba1a-8c1b392907ce.jpg",
+    "alt": "Dark lockers beside wooden shelves of folded towels and a glass shower door",
+    "decorative": false,
+    "clientReview": true
+  },
+  "5928b0b1-12c5-4159-a36f-b9e2c5bb6898.jpg": {
+    "title": "5928b0b1-12c5-4159-a36f-b9e2c5bb6898.jpg",
+    "alt": "Vanity with sinks, rolled towels and toiletries below a wide mirror",
+    "decorative": false,
+    "clientReview": true
+  },
+  "0ed244f0-f504-4751-9648-284c44241de9.jpg": {
+    "title": "0ed244f0-f504-4751-9648-284c44241de9.jpg",
+    "alt": "Weight area with dumbbell racks, benches and a Smith machine in front of mirrors",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Shown twice in the Pinnacle gallery (lead slot and the \"Weight Training Area\" slide)."
+  },
+  "7db6e8b7-e072-4d19-b383-42d4177eefb2.jpg": {
+    "title": "7db6e8b7-e072-4d19-b383-42d4177eefb2.jpg",
+    "alt": "Vanity with a sink and rolled towels, mirror reflecting shelves of towels and lockers",
+    "decorative": false,
+    "clientReview": true
+  },
+  "c27649bf-a712-4856-bccf-1b19e1f25f9b.jpg": {
+    "title": "c27649bf-a712-4856-bccf-1b19e1f25f9b.jpg",
+    "alt": "Locker room with wood-grain lockers and two benches",
+    "decorative": false,
+    "clientReview": true
+  },
+  "8d6bab1d-209e-4ef2-8550-99d1bfabdf62.jpg": {
+    "title": "8d6bab1d-209e-4ef2-8550-99d1bfabdf62.jpg",
+    "alt": "Row of indoor cycling bikes in a bright studio with a mirrored wall",
+    "decorative": false,
+    "clientReview": true
+  },
+  "97136b61-2635-45cb-80d5-10697517cfda.jpg": {
+    "title": "97136b61-2635-45cb-80d5-10697517cfda.jpg",
+    "alt": "Medicine ball rack and strength machines beside a wall mural of a weightlifter",
+    "decorative": false,
+    "clientReview": true
+  },
+  "125a219b-2d63-44cb-a398-904871fe171f.jpg": {
+    "title": "125a219b-2d63-44cb-a398-904871fe171f.jpg",
+    "alt": "Ellipticals and treadmills in rows beneath an open grid ceiling, windows along one wall",
+    "decorative": false,
+    "clientReview": true
+  },
+  "d6c204d4-e5ed-4a2c-9beb-add6d998a23e.jpg": {
+    "title": "d6c204d4-e5ed-4a2c-9beb-add6d998a23e.jpg",
+    "alt": "Functional training rig with resistance bands and a medicine ball beside a row of treadmills",
+    "decorative": false,
+    "clientReview": true
+  }
+}

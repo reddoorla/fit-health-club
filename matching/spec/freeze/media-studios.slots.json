@@ -1,0 +1,1104 @@
+{
+  "site": "fit-health-club",
+  "uid": "media-studios",
+  "title": "Media Studios - FIT Health Club",
+  "metaTitle": "Media Studios",
+  "metaImageUrl": "http://d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1000/60240545-3081-436e-bad6-35ff2b426b21.jpg",
+  "fontLinks": [
+    "https://fonts.googleapis.com/css?family=Montserrat:regular,200,500&display=swap"
+  ],
+  "slots": [
+    {
+      "key": "h.i0",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:600/b367b5b9-f2e3-41f9-9594-24ed32a328d8.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i1",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:600/b367b5b9-f2e3-41f9-9594-24ed32a328d8.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i2",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:3841/60240545-3081-436e-bad6-35ff2b426b21.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i3",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1920/d1965235-dc24-4f54-9344-2751b409416b.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i4",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1920/406d938a-60f5-483b-8ced-c9f9b19f0d84.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i5",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1920/0e282749-cd2b-4d64-9b2a-b07daa3d1034.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i6",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1920/ad8c4bc6-b950-459d-ad60-543ab0b074c0.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i7",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1920/a9b87d67-d50a-4b4a-a8de-55326b356069.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i8",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1920/d1965235-dc24-4f54-9344-2751b409416b.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i9",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1920/30791cc3-cfbc-4611-ba1a-8c1b392907ce.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i10",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1920/5928b0b1-12c5-4159-a36f-b9e2c5bb6898.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i11",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:2552/68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i12",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1666/89f89987-6282-4a2f-bab4-db72ef0893af.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i13",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:6016/54b55eb4-be8a-4841-88c9-a19db3a2dbda.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i14",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:400/cae3b78c-5d56-4f89-96e5-eeba9abbd9b4.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i15",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1200/10c49074-04c6-48e5-b3a8-103b7fb3e7aa.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i16",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:400/819c49e0-214a-479a-b8c3-c8ed61514a4d.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i17",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:400/3f8faf6e-3d9f-448b-b46d-f1d1652cab85.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i18",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1400/bed5c43e-3096-4ee3-8bbd-bc5c09434a7e.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i19",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:6016/a6517ca0-f6a3-4294-877d-f07c91964027.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i20",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1200/d54e5719-274c-475e-96cb-b206135e7097.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i21",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1200/ac0d41ff-2eac-4ab8-b9e5-863110021862.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i22",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:3845/bd3a1d1d-ab04-4bcb-8562-a536fd5b9d64.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i23",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:1713/dde8a74c-c87d-4951-8217-826e340da7b8.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i24",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:96/from:jpg/6e30575c-92cb-4c6b-91c4-355b435861e0.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i25",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:192/from:jpg/6e30575c-92cb-4c6b-91c4-355b435861e0.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i26",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/c6f022b3-ea38-41d6-8c9e-b9a5bfc58863/w:192/from:jpg/6e30575c-92cb-4c6b-91c4-355b435861e0.png",
+      "section": "h"
+    },
+    {
+      "key": "h.t0",
+      "kind": "text",
+      "text": "<!DOCTYPE html>",
+      "section": "h"
+    },
+    {
+      "key": "h.t1",
+      "kind": "text",
+      "text": "The Pointe",
+      "section": "h"
+    },
+    {
+      "key": "h.t2",
+      "kind": "text",
+      "text": "The Tower",
+      "section": "h"
+    },
+    {
+      "key": "h.t3",
+      "kind": "text",
+      "text": "Pinnacle",
+      "section": "h"
+    },
+    {
+      "key": "h.t4",
+      "kind": "text",
+      "text": "Media Studios",
+      "section": "h"
+    },
+    {
+      "key": "h.t5",
+      "kind": "text",
+      "text": "RATES &amp; PACKAGES",
+      "section": "h"
+    },
+    {
+      "key": "h.t6",
+      "kind": "text",
+      "text": "LOCATIONS",
+      "section": "h"
+    },
+    {
+      "key": "h.t7",
+      "kind": "text",
+      "text": "CLASSES",
+      "section": "h"
+    },
+    {
+      "key": "h.t8",
+      "kind": "text",
+      "text": "CONTACT US",
+      "section": "h"
+    },
+    {
+      "key": "s0.t0",
+      "kind": "text",
+      "text": "Media Studios offers a unique fitness facility with up-to-date equipment and newly renovated facilities, along with full member services.",
+      "section": "s0"
+    },
+    {
+      "key": "s0.t1",
+      "kind": "text",
+      "text": "Get Started",
+      "section": "s0"
+    },
+    {
+      "key": "s0.t2",
+      "kind": "text",
+      "text": "Member Portal Login",
+      "section": "s0"
+    },
+    {
+      "key": "h.t9",
+      "kind": "text",
+      "text": "Group Fitness Room",
+      "section": "h"
+    },
+    {
+      "key": "h.t10",
+      "kind": "text",
+      "text": "Cycling Room",
+      "section": "h"
+    },
+    {
+      "key": "h.t11",
+      "kind": "text",
+      "text": "Weight Training Area",
+      "section": "h"
+    },
+    {
+      "key": "h.t12",
+      "kind": "text",
+      "text": "Cardio Equipment",
+      "section": "h"
+    },
+    {
+      "key": "h.t13",
+      "kind": "text",
+      "text": "Strength Equipment",
+      "section": "h"
+    },
+    {
+      "key": "h.t14",
+      "kind": "text",
+      "text": "Locker Room",
+      "section": "h"
+    },
+    {
+      "key": "h.t15",
+      "kind": "text",
+      "text": "Locker Room",
+      "section": "h"
+    },
+    {
+      "key": "h.t16",
+      "kind": "text",
+      "text": "{{media}}",
+      "section": "h"
+    },
+    {
+      "key": "h.t17",
+      "kind": "text",
+      "text": "{{title}}",
+      "section": "h"
+    },
+    {
+      "key": "h.t18",
+      "kind": "text",
+      "text": "Visit Media Studios and join a class to meet your fitness goals.",
+      "section": "h"
+    },
+    {
+      "key": "h.t19",
+      "kind": "text",
+      "text": "Class Schedule",
+      "section": "h"
+    },
+    {
+      "key": "s1.t0",
+      "kind": "text",
+      "text": "Center Features",
+      "section": "s1"
+    },
+    {
+      "key": "h.t20",
+      "kind": "text",
+      "text": "Free to Attend",
+      "section": "h"
+    },
+    {
+      "key": "h.t21",
+      "kind": "text",
+      "text": "Multiple Vendors",
+      "section": "h"
+    },
+    {
+      "key": "h.t22",
+      "kind": "text",
+      "text": "Innovative Products",
+      "section": "h"
+    },
+    {
+      "key": "h.t23",
+      "kind": "text",
+      "text": "Health Fairs",
+      "section": "h"
+    },
+    {
+      "key": "h.t24",
+      "kind": "text",
+      "text": "Nurse-Administered",
+      "section": "h"
+    },
+    {
+      "key": "h.t25",
+      "kind": "text",
+      "text": "No Registration Required",
+      "section": "h"
+    },
+    {
+      "key": "h.t26",
+      "kind": "text",
+      "text": "Flu Shots",
+      "section": "h"
+    },
+    {
+      "key": "h.t27",
+      "kind": "text",
+      "text": "Intraoffice Competitions",
+      "section": "h"
+    },
+    {
+      "key": "h.t28",
+      "kind": "text",
+      "text": "Cholesterol Reduction",
+      "section": "h"
+    },
+    {
+      "key": "h.t29",
+      "kind": "text",
+      "text": "Race Away the Fat!",
+      "section": "h"
+    },
+    {
+      "key": "h.t30",
+      "kind": "text",
+      "text": "Physical Activity Programs",
+      "section": "h"
+    },
+    {
+      "key": "h.t31",
+      "kind": "text",
+      "text": "Behavioral Analysis",
+      "section": "h"
+    },
+    {
+      "key": "h.t32",
+      "kind": "text",
+      "text": "Positive Outlook",
+      "section": "h"
+    },
+    {
+      "key": "h.t33",
+      "kind": "text",
+      "text": "Inspirational Questions",
+      "section": "h"
+    },
+    {
+      "key": "h.t34",
+      "kind": "text",
+      "text": "Online Health Possibilities Questionnaire",
+      "section": "h"
+    },
+    {
+      "key": "h.t35",
+      "kind": "text",
+      "text": "High-End Amenities",
+      "section": "h"
+    },
+    {
+      "key": "h.t36",
+      "kind": "text",
+      "text": "Soaps, Conditioners, Lotions",
+      "section": "h"
+    },
+    {
+      "key": "h.t37",
+      "kind": "text",
+      "text": "Hair Dryers",
+      "section": "h"
+    },
+    {
+      "key": "h.t38",
+      "kind": "text",
+      "text": "Private Shower Stalls",
+      "section": "h"
+    },
+    {
+      "key": "h.t39",
+      "kind": "text",
+      "text": "Professionally Certified Experienced  Health Coaches",
+      "section": "h"
+    },
+    {
+      "key": "h.t40",
+      "kind": "text",
+      "text": "Personal Training",
+      "section": "h"
+    },
+    {
+      "key": "h.t41",
+      "kind": "text",
+      "text": "Complimentary Fresh Towels",
+      "section": "h"
+    },
+    {
+      "key": "h.t42",
+      "kind": "text",
+      "text": "Towel Service",
+      "section": "h"
+    },
+    {
+      "key": "h.t43",
+      "kind": "text",
+      "text": "Stability Balls",
+      "section": "h"
+    },
+    {
+      "key": "h.t44",
+      "kind": "text",
+      "text": "Regular Classes",
+      "section": "h"
+    },
+    {
+      "key": "h.t45",
+      "kind": "text",
+      "text": "Yoga",
+      "section": "h"
+    },
+    {
+      "key": "h.t46",
+      "kind": "text",
+      "text": "Group Exercise Studio",
+      "section": "h"
+    },
+    {
+      "key": "h.t47",
+      "kind": "text",
+      "text": "Dumbells",
+      "section": "h"
+    },
+    {
+      "key": "h.t48",
+      "kind": "text",
+      "text": "Bench Rack",
+      "section": "h"
+    },
+    {
+      "key": "h.t49",
+      "kind": "text",
+      "text": "Bench Press",
+      "section": "h"
+    },
+    {
+      "key": "h.t50",
+      "kind": "text",
+      "text": "Free Weight Area",
+      "section": "h"
+    },
+    {
+      "key": "h.t51",
+      "kind": "text",
+      "text": "TRX",
+      "section": "h"
+    },
+    {
+      "key": "h.t52",
+      "kind": "text",
+      "text": "Bands",
+      "section": "h"
+    },
+    {
+      "key": "h.t53",
+      "kind": "text",
+      "text": "Raises",
+      "section": "h"
+    },
+    {
+      "key": "h.t54",
+      "kind": "text",
+      "text": "Functional Training Area",
+      "section": "h"
+    },
+    {
+      "key": "h.t55",
+      "kind": "text",
+      "text": "Precor Treadmills",
+      "section": "h"
+    },
+    {
+      "key": "h.t56",
+      "kind": "text",
+      "text": "Precor Ellipticals",
+      "section": "h"
+    },
+    {
+      "key": "h.t57",
+      "kind": "text",
+      "text": "Precor Adaptive Motion Trainers",
+      "section": "h"
+    },
+    {
+      "key": "h.t58",
+      "kind": "text",
+      "text": "Stairmaster",
+      "section": "h"
+    },
+    {
+      "key": "h.t59",
+      "kind": "text",
+      "text": "Precor Stationary Bikes",
+      "section": "h"
+    },
+    {
+      "key": "h.t60",
+      "kind": "text",
+      "text": "Cardio Studio",
+      "section": "h"
+    },
+    {
+      "key": "h.t61",
+      "kind": "text",
+      "text": "{{media}}",
+      "section": "h"
+    },
+    {
+      "key": "h.t62",
+      "kind": "text",
+      "text": "{{title}}",
+      "section": "h"
+    },
+    {
+      "key": "s2.t0",
+      "kind": "text",
+      "text": "Membership Rates",
+      "section": "s2"
+    },
+    {
+      "key": "s2.t1",
+      "kind": "text",
+      "text": "Personal Training",
+      "section": "s2"
+    },
+    {
+      "key": "s2.t2",
+      "kind": "text",
+      "text": " One-On-One 30-Minute Sessions",
+      "section": "s2"
+    },
+    {
+      "key": "s2.t3",
+      "kind": "text",
+      "text": "$55+",
+      "section": "s2"
+    },
+    {
+      "key": "s2.t4",
+      "kind": "text",
+      "text": "Session packages available",
+      "section": "s2"
+    },
+    {
+      "key": "s2.t5",
+      "kind": "text",
+      "text": "Schedule Now",
+      "section": "s2"
+    },
+    {
+      "key": "s2.t6",
+      "kind": "text",
+      "text": "Monthly Membership",
+      "section": "s2"
+    },
+    {
+      "key": "s2.t7",
+      "kind": "text",
+      "text": "$49/mo",
+      "section": "s2"
+    },
+    {
+      "key": "s2.t8",
+      "kind": "text",
+      "text": "Join Now",
+      "section": "s2"
+    },
+    {
+      "key": "s3.t0",
+      "kind": "text",
+      "text": "Coaches",
+      "section": "s3"
+    },
+    {
+      "key": "h.t63",
+      "kind": "text",
+      "text": "Rachel Guess",
+      "section": "h"
+    },
+    {
+      "key": "h.t64",
+      "kind": "text",
+      "text": "NASM - PT Certified",
+      "section": "h"
+    },
+    {
+      "key": "h.t65",
+      "kind": "text",
+      "text": "ACE- PT Certified",
+      "section": "h"
+    },
+    {
+      "key": "h.t66",
+      "kind": "text",
+      "text": "NCSF- PT Certified",
+      "section": "h"
+    },
+    {
+      "key": "h.t67",
+      "kind": "text",
+      "text": "NASM Behavioral Change Specialist",
+      "section": "h"
+    },
+    {
+      "key": "h.t68",
+      "kind": "text",
+      "text": "ACE Nutritional Coach",
+      "section": "h"
+    },
+    {
+      "key": "h.t69",
+      "kind": "text",
+      "text": "Schwinn Cycle Certified",
+      "section": "h"
+    },
+    {
+      "key": "h.t70",
+      "kind": "text",
+      "text": "POP Pilates Certified",
+      "section": "h"
+    },
+    {
+      "key": "h.t71",
+      "kind": "text",
+      "text": "With over eleven years of experience, I specialize in personal and group training, helping clients transform their lives through fitness. My background in sports, a degree in psychology and dance, and numerous certifications in senior fitness, spinning, Pop Pilates, CrossFit, and bodybuilding equip me to offer expert guidance in body recomposition, endurance training, group strength workouts, and cycle classes. I've completed over 26 marathons and several Spartan races, and for the past three years, I've coached marathon and half-marathon runners. Outside of training, I enjoy boxing and Muay Thai. My greatest joy is helping others achieve their fitness goals—let's embark on this journey together!",
+      "section": "h"
+    },
+    {
+      "key": "h.t72",
+      "kind": "text",
+      "text": "Read More",
+      "section": "h"
+    },
+    {
+      "key": "h.t73",
+      "kind": "text",
+      "text": "Contact",
+      "section": "h"
+    },
+    {
+      "key": "h.t74",
+      "kind": "text",
+      "text": "{{media}}",
+      "section": "h"
+    },
+    {
+      "key": "h.t75",
+      "kind": "text",
+      "text": "{{title}}",
+      "section": "h"
+    },
+    {
+      "key": "h.t76",
+      "kind": "text",
+      "text": "{{body}}",
+      "section": "h"
+    },
+    {
+      "key": "h.t77",
+      "kind": "text",
+      "text": "Read More",
+      "section": "h"
+    },
+    {
+      "key": "h.t78",
+      "kind": "text",
+      "text": "Contact",
+      "section": "h"
+    },
+    {
+      "key": "s4.t0",
+      "kind": "text",
+      "text": "Hours",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t1",
+      "kind": "text",
+      "text": "SUNDAY",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t2",
+      "kind": "text",
+      "text": "Closed",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t3",
+      "kind": "text",
+      "text": "MONDAY",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t4",
+      "kind": "text",
+      "text": "Open",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t5",
+      "kind": "text",
+      "text": "5am",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t6",
+      "kind": "text",
+      "text": "to",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t7",
+      "kind": "text",
+      "text": "9pm",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t8",
+      "kind": "text",
+      "text": "TUESDAY",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t9",
+      "kind": "text",
+      "text": "Open",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t10",
+      "kind": "text",
+      "text": "5am",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t11",
+      "kind": "text",
+      "text": "to",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t12",
+      "kind": "text",
+      "text": "9pm",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t13",
+      "kind": "text",
+      "text": "WEDNESDAY",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t14",
+      "kind": "text",
+      "text": "Open",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t15",
+      "kind": "text",
+      "text": "5am",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t16",
+      "kind": "text",
+      "text": "to",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t17",
+      "kind": "text",
+      "text": "9pm",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t18",
+      "kind": "text",
+      "text": "THURSDAY",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t19",
+      "kind": "text",
+      "text": "Open",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t20",
+      "kind": "text",
+      "text": "5am",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t21",
+      "kind": "text",
+      "text": "to",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t22",
+      "kind": "text",
+      "text": "9pm",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t23",
+      "kind": "text",
+      "text": "FRIDAY",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t24",
+      "kind": "text",
+      "text": "Open",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t25",
+      "kind": "text",
+      "text": "5am",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t26",
+      "kind": "text",
+      "text": "to",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t27",
+      "kind": "text",
+      "text": "8pm",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t28",
+      "kind": "text",
+      "text": "SATURDAY",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t29",
+      "kind": "text",
+      "text": "Closed",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t30",
+      "kind": "text",
+      "text": "Visit Us",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t31",
+      "kind": "text",
+      "text": "2255 N Ontario St.",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t32",
+      "kind": "text",
+      "text": "Burbank, CA 91504",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t33",
+      "kind": "text",
+      "text": "E-mail Us",
+      "section": "s4"
+    },
+    {
+      "key": "s4.t34",
+      "kind": "text",
+      "text": "[email&nbsp;protected]",
+      "section": "s4"
+    },
+    {
+      "key": "s5.t0",
+      "kind": "text",
+      "text": "Come be a part of it. Visit Media Studios today.",
+      "section": "s5"
+    },
+    {
+      "key": "s5.t1",
+      "kind": "text",
+      "text": "Get Started",
+      "section": "s5"
+    },
+    {
+      "key": "s5.t2",
+      "kind": "text",
+      "text": "Locations",
+      "section": "s5"
+    },
+    {
+      "key": "h.t79",
+      "kind": "text",
+      "text": "Rates &amp; Packages",
+      "section": "h"
+    },
+    {
+      "key": "h.t80",
+      "kind": "text",
+      "text": "Classes",
+      "section": "h"
+    },
+    {
+      "key": "h.t81",
+      "kind": "text",
+      "text": "Locations",
+      "section": "h"
+    },
+    {
+      "key": "h.t82",
+      "kind": "text",
+      "text": "Contact Us",
+      "section": "h"
+    },
+    {
+      "key": "h.t83",
+      "kind": "text",
+      "text": "Terms And Conditions",
+      "section": "h"
+    },
+    {
+      "key": "h.t84",
+      "kind": "text",
+      "text": "Privacy Policy",
+      "section": "h"
+    },
+    {
+      "key": "h.t85",
+      "kind": "text",
+      "text": "Disclaimer",
+      "section": "h"
+    },
+    {
+      "key": "h.t86",
+      "kind": "text",
+      "text": "LOCATIONS",
+      "section": "h"
+    },
+    {
+      "key": "h.t87",
+      "kind": "text",
+      "text": "The Tower",
+      "section": "h"
+    },
+    {
+      "key": "h.t88",
+      "kind": "text",
+      "text": "3900 West Alameda Ave.",
+      "section": "h"
+    },
+    {
+      "key": "h.t89",
+      "kind": "text",
+      "text": "Burbank, CA 91505",
+      "section": "h"
+    },
+    {
+      "key": "h.t90",
+      "kind": "text",
+      "text": "(818) 955-7200",
+      "section": "h"
+    },
+    {
+      "key": "h.t91",
+      "kind": "text",
+      "text": "The Pinnacle",
+      "section": "h"
+    },
+    {
+      "key": "h.t92",
+      "kind": "text",
+      "text": "3400 W Olive Ave.",
+      "section": "h"
+    },
+    {
+      "key": "h.t93",
+      "kind": "text",
+      "text": "Burbank, CA 91505",
+      "section": "h"
+    },
+    {
+      "key": "h.t94",
+      "kind": "text",
+      "text": "(818) 848-9500",
+      "section": "h"
+    },
+    {
+      "key": "h.t95",
+      "kind": "text",
+      "text": "The Pointe",
+      "section": "h"
+    },
+    {
+      "key": "h.t96",
+      "kind": "text",
+      "text": "2900 West Alameda Ave.",
+      "section": "h"
+    },
+    {
+      "key": "h.t97",
+      "kind": "text",
+      "text": "Burbank, CA 92505",
+      "section": "h"
+    },
+    {
+      "key": "h.t98",
+      "kind": "text",
+      "text": "(818) 333-7000",
+      "section": "h"
+    },
+    {
+      "key": "h.t99",
+      "kind": "text",
+      "text": "Media Studios",
+      "section": "h"
+    },
+    {
+      "key": "h.t100",
+      "kind": "text",
+      "text": "2255 N Ontario St.",
+      "section": "h"
+    },
+    {
+      "key": "h.t101",
+      "kind": "text",
+      "text": "Burbank, CA 91504",
+      "section": "h"
+    },
+    {
+      "key": "h.t102",
+      "kind": "text",
+      "text": "(818) 563-2600",
+      "section": "h"
+    }
+  ]
+}
