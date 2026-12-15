@@ -416,10 +416,14 @@ test("home's location tabs choose the slide, as live's do", { tag: "@smoke" }, a
       await expect.poll(visible, `${width}px, tab ${i}`).toEqual([i]);
     }
     // The band holds its height while it slides (no layout shift).
-    const h = await page.locator("#page-block-3").evaluate((el) => el.offsetHeight);
+    const h = await page
+      .locator("#page-block-3")
+      .evaluate((el) => (el as HTMLElement).offsetHeight);
     await tabs.nth(2).click();
     await page.waitForTimeout(250);
-    expect(await page.locator("#page-block-3").evaluate((el) => el.offsetHeight)).toBe(h);
+    expect(
+      await page.locator("#page-block-3").evaluate((el) => (el as HTMLElement).offsetHeight),
+    ).toBe(h);
   }
 });
 
@@ -492,7 +496,9 @@ test(
 test("the page holds still when the header becomes fixed", { tag: "@smoke" }, async ({ page }) => {
   for (const width of [1280, 900, 390]) {
     await open(page, "home", width);
-    const band = await page.locator("#page-block-0").evaluate((el) => el.offsetHeight);
+    const band = await page
+      .locator("#page-block-0")
+      .evaluate((el) => (el as HTMLElement).offsetHeight);
     await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), band + 80 - 200);
     await page.waitForTimeout(300);
     let last = await page.locator("#page-block-2").evaluate((el) => el.getBoundingClientRect().top);
