@@ -255,10 +255,12 @@ export const FROZEN_ENHANCE_CSS = [
   // property to the browser's default inside the frozen page only; the
   // template's own CSS is unlayered and still wins over it.
   "@layer properties,theme,base,components,utilities,frozen-ua;@layer frozen-ua{.frozen-root,.frozen-root *,.frozen-root ::before,.frozen-root ::after{all:revert}}",
-  // Live scrolls instantly (`auto`); the starter's base layer is smooth. Smooth
-  // focus scrolls were cancelled by nav.ts's flip compensation, which left a
-  // Tabbed-to link off-screen at 1280 and 900 (review round 3), so the frozen
-  // page takes live's value. LEDGER "[deviation] scroll-behavior" is cut.
+  // Live's CSS is `auto` (focus scrolls are instant), though its script glides
+  // in-page link clicks over 15 to 17 frames; the starter's base layer is
+  // smooth. Smooth focus scrolls were cancelled by nav.ts's flip compensation,
+  // which left a Tabbed-to link off-screen at 1280 and 900 (review round 3), so
+  // the frozen page takes live's CSS value and link clicks jump. LEDGER
+  // "[deviation] `html{scroll-behavior:smooth}`" is cut ("[cut] scroll-behavior").
   "html{scroll-behavior:auto}",
   // The "Pick A Location" overlay (wireLocationsOverlay): live's
   // `.overlay-container` inline style, shown when targeted (no JS) or opened

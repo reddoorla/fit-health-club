@@ -157,7 +157,11 @@
         // does not reopen it.
         if (location.hash === target)
           history.replaceState(history.state, "", location.pathname + location.search);
-        opener?.focus({ preventScroll: true });
+        // With no opener in view, focus goes to the page's main region rather
+        // than staying on the hidden Close link, where the next Tab would
+        // start from the overlay's place above the footer (round 4: a jump of
+        // about 8,500px).
+        (opener ?? document.getElementById("page-content"))?.focus({ preventScroll: true });
         opener = null;
       };
       const onClick = (e: MouseEvent) => {
@@ -205,14 +209,20 @@
           return;
         }
         if (overlay.classList.contains("rd-open")) return;
-        // Focus goes back to a Join Now the visitor can see, without moving the
-        // page; with none in view it goes nowhere (round 3: the first one on
-        // the page pulled the view up 1,700px).
+        // Focus goes back to a Join Now the visitor can see, below the fixed
+        // header, without moving the page; with none in view, close() falls
+        // back to the main region (round 3: the first one on the page pulled
+        // the view up 7,700 to 8,600px).
+        const nav = document.querySelector<HTMLElement>("nav#navigation0");
+        const top =
+          nav && getComputedStyle(nav).position === "fixed"
+            ? nav.getBoundingClientRect().bottom
+            : 0;
         opener =
           [...document.querySelectorAll<HTMLElement>(`a[href="#${LOCATIONS_OVERLAY_ID}"]`)].find(
             (a) => {
               const r = a.getBoundingClientRect();
-              return r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+              return r.height > 0 && r.top >= top && r.top < innerHeight;
             },
           ) ?? null;
         overlay.classList.add("rd-open");
@@ -220,11 +230,13 @@
       };
       overlay.classList.add("rd-js");
       onHash();
-      document.addEventListener("click", onClick);
+      // Capture phase, so SvelteKit's own click handler sees `defaultPrevented`
+      // and does not treat Join Now or Close as a hash navigation (round 4).
+      document.addEventListener("click", onClick, true);
       document.addEventListener("keydown", onKey);
       window.addEventListener("hashchange", onHash);
       cleanups.push(() => {
-        document.removeEventListener("click", onClick);
+        document.removeEventListener("click", onClick, true);
         document.removeEventListener("keydown", onKey);
         window.removeEventListener("hashchange", onHash);
       });

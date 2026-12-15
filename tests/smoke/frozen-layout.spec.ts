@@ -357,6 +357,11 @@ test(
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     expect(new URL(page.url()).hash).toBe("");
+    // Focus lands where the visitor is, so the next Tab stays on screen
+    // rather than starting from the hidden dialog above the footer.
+    await expect(page.locator(":focus")).toBeInViewport();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(800);
     // A hash set after hydration (a pasted link, history) is taken over too,
     // and closing hands focus back without moving the page.
     await page.locator('a[href="#rd-locations"]').last().scrollIntoViewIfNeeded();
@@ -367,6 +372,7 @@ test(
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     expect(await page.evaluate(() => window.scrollY)).toBe(y);
+    await expect(page.locator(":focus")).toBeInViewport();
     // Opened by a hash navigation, Back closes it, as it does without JS.
     await page.evaluate(() => (location.hash = "#rd-locations"));
     await expect(dialog).toBeVisible();
