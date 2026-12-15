@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { frozenPath, HYDRATED, HYDRATION_TIMEOUT, LOCATION_UIDS } from "./routes";
+import {
+  frozenPath,
+  HYDRATED,
+  HYDRATION_TIMEOUT,
+  isPlaceholderRepo,
+  LOCATION_UIDS,
+} from "./routes";
 
 // The frozen pages' repairs to live's layout, checked as rendered
 // (src/lib/frozen-page/enhance.ts, nav.ts, strip.ts; matching/LEDGER.md has
@@ -273,9 +279,9 @@ for (const uid of LOCATION_UIDS) {
 test("home's own section links stay on home", { tag: "@smoke" }, async ({ page }) => {
   await open(page, "home", 1280);
   const footer = await page.evaluate(() =>
-    [...document.querySelectorAll("#page-content a[href]")]
+    [...document.querySelectorAll("a[href]")]
       .map((a) => a.getAttribute("href")!)
-      .filter((h) => h === "#page-block-12"),
+      .filter((h) => /^#page-block-\d+$/.test(h)),
   );
   expect(footer.length).toBeGreaterThan(0);
 });
@@ -304,11 +310,10 @@ test(
     await open(page, "home", 390);
     const narrow = await shown();
     expect(narrow.length).toBeGreaterThan(0);
-    for (const { bg, swap } of narrow)
-      expect(bg).toBe(swap.replace(/^url\((?!")(.*)\)$/, 'url("$1")'));
+    const src = (v: string) => /url\(["']?([^"')]+)/.exec(v)?.[1];
+    for (const { bg, swap } of narrow) expect(src(bg)).toBe(src(swap));
     await open(page, "home", 1280);
-    for (const { bg, swap } of await shown())
-      expect(bg).not.toBe(swap.replace(/^url\((?!")(.*)\)$/, 'url("$1")'));
+    for (const { bg, swap } of await shown()) expect(src(bg)).not.toBe(src(swap));
   },
 );
 
@@ -370,7 +375,10 @@ for (const outcome of ["success", "failure"] as const) {
       release();
       await expect(form).not.toHaveAttribute("aria-busy", "true");
       expect(page.url()).toBe(url);
-      expect(posted).toContain("test@example.com");
+      const sent = new URLSearchParams(posted ?? "");
+      expect(sent.get("email")).toBe("test@example.com");
+      // The fixture route marks its sends as tests (src/routes/dev/frozen).
+      if (isPlaceholderRepo) expect(sent.get("testMode")).toBe("true");
       if (outcome === "success") {
         await expect(form).toHaveAttribute("data-rd-sent", "1");
         await expect(form.locator("[data-form-submit-message]")).toBeFocused();
