@@ -140,7 +140,7 @@ for (const uid of UIDS) {
     async ({ page }) => {
       // Column-relative: each visible text run against the nearest block,
       // grid item or inline box that holds it. Live is clean on the same probe
-      // (12-15); a negative control (one line set nowrap) failed it by 1500px.
+      // (12-15); a negative control (one line set nowrap) failed it by 1554px.
       await open(page, uid, 1010);
       for (let w = 680; w <= 1010; w += 10) {
         await page.setViewportSize({ width: w, height: 800 });

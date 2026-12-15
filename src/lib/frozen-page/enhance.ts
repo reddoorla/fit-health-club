@@ -146,7 +146,7 @@ export function wireLocationsOverlay(html: string): string {
     .replace(/href="#"( data-expand-item-ref="\d+")/g, `href="#${LOCATIONS_OVERLAY_ID}"$1`);
 }
 
-/** Live's orange, as text: 2.52:1 on white and 3.14:1 on the slate ground. */
+/** Live's orange, as text: 2.53:1 on white and 3.15:1 on the slate ground. */
 export const LIVE_ORANGE = "#fd802c";
 /** The same hue at the lightness that clears 4.5:1 on white (4.53:1). */
 export const TEXT_ORANGE = "#c85102";
@@ -265,7 +265,7 @@ export const FROZEN_ENHANCE_CSS = [
   // The location pages' photo strip (`grid-5-140`): live's script sizes its
   // thumbnails at load to as many 140px columns as fit, up to five, so a
   // phone shows two and a small tablet three (measured on live 12-15: 50% to
-  // 415px, 33.3% from 420 to 555px, 20% from 560px). The freeze kept the
+  // 419px, 33.3% from 420 to 555px, 20% from 560px). The freeze kept the
   // desktop's 20% at every width. LEDGER "[patch] photo strip".
   "@media (max-width:559.98px){.cagriditem.grid-5-140{width:33.3333%!important}}",
   "@media (max-width:419.98px){.cagriditem.grid-5-140{width:50%!important}}",
