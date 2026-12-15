@@ -1,3 +1,4 @@
+import { NAV_IN_FLOW, STUCK_CLASS } from "./nav";
 import { FORM_CSS, wireContactForm, type ContactFormOptions } from "./form";
 
 // Render-time repairs for the frozen live-page markup, each one a line in the
@@ -70,6 +71,45 @@ export function fixMenuButton(html: string): string {
   );
 }
 
+const NAV_RE = /<nav id="navigation0"[^>]*data-type="sticky-over"[^>]*>[\s\S]*?<\/nav>/;
+const FIRST_ROW_RE =
+  /(<div class="navigation0h navigation0h-d nav-holder"[^>]*><div class="navigation0row">)(<ul class="ibb navigation0section navigation0left">[\s\S]*?<\/ul>)(<ul class="ibb navigation0section navigation0center">[\s\S]*?<\/ul>)(<ul class="ibb navigation0section navigation0right"><\/ul>)<\/div>/;
+/** The menu's section links: live's are `/#8` (home's band 8) on every page. */
+const HASH_LINK_RE = /href="#(page-block-\d+)"/g;
+/** The two white rules live's script draws between the open menu's lists. */
+const MENU_RULES =
+  '<div style="margin: 40px auto 0px; border-bottom: 1px solid rgb(255, 255, 255); max-width: 80%;"></div>' +
+  '<div style="margin: 2px auto 40px; border-bottom: 1px solid rgb(255, 255, 255); max-width: 80%;"></div>';
+
+/**
+ * Live's sticky-over nav (nav.ts), as live's page loads it: in the flow after
+ * the first band, not fixed over it. Its open menu is laid out as live's
+ * script lays it out the first time it opens: the logo first, the locations
+ * 80px under it, then two white rules before the main links. The open menu is
+ * the only place that row shows (the builder treats every width as mobile),
+ * so it is laid out once here. Its section links go to home's bands from every
+ * page, as live's `/#8` do; the freeze kept them as same-page `#page-block-8`,
+ * which on a location page is that page's own band 8. LEDGER "[patch] sticky-over nav".
+ */
+export function placeStickyOverNav(html: string): string {
+  const nav = NAV_RE.exec(html)?.[0];
+  const next = '<section id="page-block-1"';
+  if (!nav || !html.includes(next)) return html;
+  const placed = nav
+    .replace(/^(<nav [^>]*style=")[^"]*(")/, `$1${NAV_IN_FLOW}$2`)
+    .replace(
+      FIRST_ROW_RE,
+      (_, open: string, left: string, center: string, right: string) =>
+        open +
+        center +
+        left.replace(/^<ul ([^>]*)>/, '<ul $1 style="margin-top: 80px;">') +
+        right +
+        MENU_RULES +
+        "</div>",
+    );
+  return html.replace(nav, "").replace(next, placed.replace(HASH_LINK_RE, 'href="/#$1"') + next);
+}
+
 /** The id of the "Pick A Location" overlay. */
 export const LOCATIONS_OVERLAY_ID = "rd-locations";
 
@@ -106,6 +146,7 @@ export function wireLocationsOverlay(html: string): string {
 /** All render-time markup repairs, applied after token substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   fixMenuButton,
+  placeStickyOverNav,
   nameMenuToggle,
   wireLocationsOverlay,
   markMainLandmark,
@@ -131,20 +172,30 @@ export const FROZEN_ENHANCE_CSS = [
   // intersection. No-JS and reduced-motion visitors keep the force-visible page.
   ".block-effects.rd-fx-wait{opacity:0!important;transform:translateY(18px)!important;transition:none!important}",
   ".block-effects.rd-fx-run{opacity:1!important;transform:none!important;transition:opacity .65s cubic-bezier(.2,.55,.88,.95),transform .65s cubic-bezier(.2,.55,.88,.95)!important}",
-  // Anchor targets clear the fixed 100px nav.
-  '[id^="page-block-"]{scroll-margin-top:100px}',
+  // Anchor targets clear the fixed nav, 56px tall at every width (its logo
+  // is 200px wide once fixed). Live's script lands each band 8px under it.
+  '[id^="page-block-"]{scroll-margin-top:56px}',
   // The starter's base `html` rule reserves a scrollbar gutter and pads anchor
   // jumps by 100px, and Tailwind's preflight sets `line-height:1.5` on html,
   // which every line box with an inline-block in it inherits. Live has none of
   // them (the Tower's gate, 12-14). Unlayered, so it beats `@layer base`.
   "html{scrollbar-gutter:auto;scroll-padding-top:0;line-height:normal}",
-  // The skip link's target clears the fixed nav.
-  "#page-content{scroll-margin-top:100px}",
   // Keyboard focus that shows. Above 800px the menu checkbox is hidden with
   // its menu, so it leaves the tab order instead of being an invisible stop;
   // below, its focus rings the menu button.
   "@media not all and (max-width:800px){#navigation0-menuicon{display:none}}",
   "#navigation0-menuicon:focus-visible~.navigation0-menu .navigation0-menuiconholder{outline:2px solid #fd802c;outline-offset:6px}",
+  // The sticky-over nav (nav.ts, placeStickyOverNav). Open, live's script
+  // fixes it over the whole screen, stops the page scrolling and moves the
+  // close button to the top corner (measured on live 12-15 at 390 and 1280:
+  // 27px from the top). Its logo is 300px wide in the flow from 600px, 200px
+  // when fixed, open or narrower. Above 1280px live's script centres the
+  // button's 1280px row: right = (width - 1270) / 2.
+  "#navigation0:has(#navigation0-menuicon:checked){position:fixed!important;inset:0!important;margin-top:0!important}",
+  "body:has(#navigation0-menuicon:checked){overflow:hidden}",
+  "#navigation0-menuicon:checked~.navigation0-menu{top:27px!important;margin-top:0!important}",
+  `@media (min-width:600px){#navigation0:not(.${STUCK_CLASS}):not(:has(#navigation0-menuicon:checked)) .camediaload{width:300px!important}}`,
+  "@media (min-width:1280.02px){#navigation0-menu{right:calc(50vw - 635px)!important}}",
   "#page-block-3-left:focus-visible,#page-block-3-right:focus-visible{outline:2px solid #00233f!important;outline-offset:2px;box-shadow:0 0 0 4px #fff}",
   // Tailwind's preflight (`@layer base`) restyles every element the template's
   // CSS leaves to the browser. The order statement puts this layer after

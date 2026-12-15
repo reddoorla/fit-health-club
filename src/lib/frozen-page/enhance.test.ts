@@ -7,12 +7,14 @@ import {
   LOCATIONS_OVERLAY_ID,
   markMainLandmark,
   nameMenuToggle,
+  placeStickyOverNav,
   prepareFrozenTemplate,
   wireLocationsOverlay,
 } from "./enhance";
 import { substitute } from "./substitute";
 import { readFileSync } from "node:fs";
 import { frozenArtifacts } from "./artifacts";
+import { NAV_IN_FLOW } from "./nav";
 
 // Rendered as production renders it: substitution, then the repairs. With no
 // slot values every text and image is empty; the repairs key on markup only.
@@ -100,6 +102,66 @@ describe.each(UIDS)("the render-time repairs on %s", (uid) => {
   });
 });
 
+describe.each(UIDS)("the sticky-over nav on %s", (uid) => {
+  it("loads in the flow after the first band, as live's page does", () => {
+    // The freeze caught it fixed, first in the document, after a scroll.
+    expect(frozenArtifacts[uid]!.template).toMatch(
+      /<nav id="navigation0"[^>]*style="position: fixed; left: 0px; top: 0px; right: 0px;"/,
+    );
+    const nav = render(uid).querySelector("nav#navigation0")!;
+    expect(nav.getAttribute("style")).toBe(NAV_IN_FLOW);
+    expect(nav.parentElement?.id).toBe("page-content");
+    expect(nav.previousElementSibling?.id).toBe("page-block-0");
+    expect(nav.nextElementSibling?.id).toBe("page-block-1");
+    expect(render(uid).querySelectorAll("nav")).toHaveLength(1);
+  });
+
+  it("lays out the open menu as live's script does: logo, locations, two rules", () => {
+    const row = render(uid).querySelector(".navigation0h-d .navigation0row")!;
+    const kids = [...row.children];
+    expect(kids.map((e) => e.className.split(" ").at(-1) || e.tagName)).toEqual([
+      "navigation0center",
+      "navigation0left",
+      "navigation0right",
+      "DIV",
+      "DIV",
+    ]);
+    expect(kids[0]!.querySelector(".camediaload")).not.toBeNull();
+    expect(kids[1]!.getAttribute("style")).toBe("margin-top: 80px;");
+    expect([...kids[1]!.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
+      "/the-pointe",
+      "/the-tower",
+      "/pinnacle",
+      "/media-studios",
+    ]);
+    for (const rule of kids.slice(3))
+      expect(rule.getAttribute("style")).toContain("border-bottom: 1px solid rgb(255, 255, 255)");
+  });
+
+  it("sends the menu's section links to home's bands, as live's /#8 do", () => {
+    const hrefs = [...render(uid).querySelectorAll("nav#navigation0 a")]
+      .map((a) => a.getAttribute("href")!)
+      .filter((h) => h.includes("page-block"));
+    expect(hrefs).toEqual([
+      "/#page-block-8",
+      "/#page-block-2",
+      "/#page-block-10",
+      "/#page-block-12",
+    ]);
+  });
+});
+
+describe("the open menu's CSS", () => {
+  it("fixes the open nav over the screen and stops the page scrolling", () => {
+    expect(FROZEN_ENHANCE_CSS).toContain(
+      "#navigation0:has(#navigation0-menuicon:checked){position:fixed!important;inset:0!important;margin-top:0!important}",
+    );
+    expect(FROZEN_ENHANCE_CSS).toContain(
+      "body:has(#navigation0-menuicon:checked){overflow:hidden}",
+    );
+  });
+});
+
 describe("the repairs leave other markup alone", () => {
   it.each([
     ["markMainLandmark", markMainLandmark],
@@ -107,6 +169,7 @@ describe("the repairs leave other markup alone", () => {
     ["nameMenuToggle", nameMenuToggle],
     ["addPrivacyLink", addPrivacyLink],
     ["wireLocationsOverlay", wireLocationsOverlay],
+    ["placeStickyOverNav", placeStickyOverNav],
   ] as const)("%s", (_, repair) => {
     expect(repair("<div>x</div>")).toBe("<div>x</div>");
   });

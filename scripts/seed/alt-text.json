@@ -4,7 +4,14 @@
     "alt": "FIT Health Club",
     "decorative": false,
     "clientReview": true,
-    "note": "Horizontal logo; appears twice on every page (header slot h.i0 and slot h.i1). One entry covers both."
+    "note": "Horizontal logo, dark: the closed menu bar (slot h.i1) on every page."
+  },
+  "d883d8da-1542-4e67-96c8-cd5ad82c3d29.png": {
+    "title": "FIT Health Club logo (white)",
+    "alt": "FIT Health Club",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Horizontal logo, white: the open menu (slot h.i0) on every page. Live's script swaps it in when the menu opens; the capture caught the dark one there."
   },
   "62b0591c-eb75-4742-8425-ac3461461cf5.jpg": {
     "title": "62b0591c-eb75-4742-8425-ac3461461cf5.jpg",

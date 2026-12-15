@@ -8,6 +8,7 @@
   } from "$lib/frozen-page/enhance";
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
   import { hydrateStrips } from "$lib/frozen-page/strip";
+  import { hydrateStickyOverNav } from "$lib/frozen-page/nav";
   import { hydrateContactForm } from "$lib/frozen-page/form-client";
   import type { ContactFormState } from "$lib/frozen-page/form";
   import { LOCATIONS_OVERLAY_ID } from "$lib/frozen-page/enhance";
@@ -112,6 +113,9 @@
       }
       cleanups.push(() => io.disconnect());
     }
+
+    // The header: in the flow under the first band, fixed once past it (nav.ts).
+    cleanups.push(hydrateStickyOverNav());
 
     // The sliders: the freeze pins each to its first slide; this rebinds its
     // arrows and auto-advance (carousel.ts).
