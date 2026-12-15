@@ -1,9 +1,17 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
 
-  import { enhanceFrozenHtml, FROZEN_ENHANCE_CSS } from "$lib/frozen-page/enhance";
+  import {
+    enhanceFrozenHtml,
+    FROZEN_ENHANCE_CSS,
+    prepareFrozenTemplate,
+  } from "$lib/frozen-page/enhance";
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
-  import { hydrateFrozenMap } from "$lib/frozen-page/frozen-map";
+  import { hydrateStrips } from "$lib/frozen-page/strip";
+  import { hydrateContactForm } from "$lib/frozen-page/form-client";
+  import type { ContactFormState } from "$lib/frozen-page/form";
+  import { LOCATIONS_OVERLAY_ID } from "$lib/frozen-page/enhance";
+  import * as env from "$app/env/public";
   import { substitute, styleTag, type SlotValue } from "$lib/frozen-page/substitute";
 
   // A frozen page = the live page's own settled markup (byte-faithful layout,
@@ -23,6 +31,8 @@
     template,
     styleCss,
     slots,
+    formTs,
+    form,
   }: {
     /** Tokenized `<body>` inner HTML from the freeze (repo build artifact). */
     template: string;
@@ -30,6 +40,10 @@
     styleCss: string;
     /** Content slots: image → resolved url, text → HTML-safe string. */
     slots: FrozenSlot[];
+    /** The contact form's timing-screen start (only the home page has the form). */
+    formTs?: number | undefined;
+    /** The form action's result, on the render that answers a native POST. */
+    form?: ContactFormState;
   } = $props();
 
   const values = $derived(
@@ -37,7 +51,15 @@
       slots.map((s) => [s.key, s.kind === "image" ? { url: s.url, alt: s.alt } : { text: s.text }]),
     ),
   );
-  const html = $derived(enhanceFrozenHtml(substitute(template, values)));
+  // The action's result is read once, at render: with JavaScript the form
+  // shows later results in place (form-client.ts), so a new result must not
+  // rebuild the page under the visitor.
+  const html = $derived(
+    enhanceFrozenHtml(substitute(prepareFrozenTemplate(template), values), {
+      formTs,
+      state: untrack(() => form),
+    }),
+  );
 
   // Progressive enhancement on the frozen markup (the bare frozen route owns
   // the whole document, so page-scoped document queries are safe here):
@@ -45,24 +67,9 @@
   //    visible (right for no-JS/SEO/reduced-motion). With JS + motion allowed,
   //    re-arm a fade-up for elements still below the fold — never above-fold
   //    ones, so nothing already visible ever flashes.
-  // 2. Map and slider: see the calls below.
+  // 2. Sliders, the form and the overlay: see the calls below.
   onMount(() => {
     const cleanups: (() => void)[] = [];
-
-    // Sticky nav: the live site's runtime flips the `data-type="sticky"` nav from its
-    // settled position:absolute to fixed once the page scrolls (measured on
-    // the original: absolute at top, fixed + same white background after
-    // scroll). The nav is out of flow either way, so the flip never shifts
-    // layout.
-    const stickyNav = document.querySelector<HTMLElement>('nav[data-type="sticky"]');
-    if (stickyNav) {
-      const pin = () => {
-        stickyNav.style.position = window.scrollY > 0 ? "fixed" : "absolute";
-      };
-      pin();
-      window.addEventListener("scroll", pin, { passive: true });
-      cleanups.push(() => window.removeEventListener("scroll", pin));
-    }
 
     // Mobile menu: the hamburger is a pure-CSS checkbox hack, so without
     // the live site's JS the overlay stays open after tapping an anchor. Close it on
@@ -106,13 +113,49 @@
       cleanups.push(() => io.disconnect());
     }
 
-    // The Burbank map, drawn with MapLibre into the freeze's map mount, and
-    // its legend chips (frozen-map.ts).
-    cleanups.push(hydrateFrozenMap());
-
-    // The amenities slider: the freeze pins it to its first slide; this
-    // rebinds its arrows and auto-advance (carousel.ts).
+    // The sliders: the freeze pins each to its first slide; this rebinds its
+    // arrows and auto-advance (carousel.ts).
     cleanups.push(hydrateCarousels());
+    // The location pages' photo strips page by view (strip.ts).
+    cleanups.push(hydrateStrips());
+
+    // The contact form: submitted in place, with Turnstile (form-client.ts).
+    cleanups.push(hydrateContactForm(env.PUBLIC_TURNSTILE_SITE_KEY?.trim()));
+
+    // "Join Now" → the "Pick A Location" overlay. Without JavaScript it opens
+    // by `:target`; here it opens without moving the page or the URL, takes
+    // focus, and closes on its close button or Escape, handing focus back.
+    const overlay = document.getElementById(LOCATIONS_OVERLAY_ID);
+    if (overlay) {
+      let opener: HTMLElement | null = null;
+      const close = () => {
+        overlay.classList.remove("rd-open");
+        opener?.focus();
+        opener = null;
+      };
+      const onClick = (e: MouseEvent) => {
+        const a = (e.target as HTMLElement).closest("a");
+        if (!a) return;
+        if (a.getAttribute("href") === `#${LOCATIONS_OVERLAY_ID}`) {
+          e.preventDefault();
+          opener = a;
+          overlay.classList.add("rd-open");
+          overlay.querySelector<HTMLElement>(".rd-overlay-close")?.focus();
+        } else if (overlay.classList.contains("rd-open") && a.closest(".rd-overlay-close")) {
+          e.preventDefault();
+          close();
+        }
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === "Escape" && overlay.classList.contains("rd-open")) close();
+      };
+      document.addEventListener("click", onClick);
+      document.addEventListener("keydown", onKey);
+      cleanups.push(() => {
+        document.removeEventListener("click", onClick);
+        document.removeEventListener("keydown", onKey);
+      });
+    }
 
     return () => {
       for (const fn of cleanups) fn();

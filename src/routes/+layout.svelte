@@ -45,29 +45,44 @@
   url={page.url}
   noindex={NOINDEX_ENFORCED && isNoindexPage(page.url.pathname, page.data)}
 />
-<a
-  href="#main-content"
-  class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded focus:shadow"
->
-  Skip to main content
-</a>
-<!-- Chrome renders from page data when a route supplies navLinks/footerColumns,
-     else from the site-config stub. Each component applies its own
-     page-data-over-config precedence. -->
-<div class="flex flex-col min-h-screen">
-  <Nav navLinks={page.data.navLinks} items={siteConfig.nav.items} logo={siteConfig.nav.logo} />
+{#if page.data.frozen}
+  <!-- A frozen page is a whole document of its own (its nav,
+       footer and stylesheet are in the template): the app's chrome would
+       double them, so it renders bare (src/lib/frozen-page/). The skip link
+       stays: its target is the bands' container, which enhance.ts marks
+       role="main" (WCAG 2.4.1). -->
+  <a
+    href="#page-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded focus:shadow"
+  >
+    Skip to main content
+  </a>
+  {@render children?.()}
+{:else}
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded focus:shadow"
+  >
+    Skip to main content
+  </a>
+  <!-- Chrome renders from page data when a route supplies navLinks/footerColumns,
+       else from the site-config stub. Each component applies its own
+       page-data-over-config precedence. -->
+  <div class="flex flex-col min-h-screen">
+    <Nav navLinks={page.data.navLinks} items={siteConfig.nav.items} logo={siteConfig.nav.logo} />
 
-  <main id="main-content" tabindex="-1" class="flex-1">
-    {@render children?.()}
-  </main>
+    <main id="main-content" tabindex="-1" class="flex-1">
+      {@render children?.()}
+    </main>
 
-  <Footer
-    columns={footerColumns(page.data.footerColumns, siteConfig)}
-    socials={siteConfig.footer.socials}
-    owner={siteConfig.footer.owner}
-    text={siteConfig.footer.text}
-  />
-</div>
+    <Footer
+      columns={footerColumns(page.data.footerColumns, siteConfig)}
+      socials={siteConfig.footer.socials}
+      owner={siteConfig.footer.owner}
+      text={siteConfig.footer.text}
+    />
+  </div>
+{/if}
 <TransitionOverlay />
 {#if data.isPreviewSession}
   <PrismicPreview {repositoryName} />

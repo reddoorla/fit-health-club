@@ -62,6 +62,8 @@
 // open in a background tab. A visible pause control would be the belt-and-
 // braces version; it is not in the design, so it is not invented here.
 
+import { isStrip } from "./strip";
+
 /** Arrow button ids are the slider's block id plus these suffixes. */
 const ARROWS = { prev: "-left", next: "-right" } as const;
 
@@ -420,6 +422,8 @@ export function hydrateCarousels(root: ParentNode = document): () => void {
       el.classList.contains("cagriditem"),
     );
     if (slides.length < 2) continue;
+    // A row of thumbnails sharing the track pages instead (strip.ts).
+    if (isStrip(slides)) continue;
 
     // The arrows live outside the track (they overlay the section), so they are
     // found from the enclosing block rather than from the track itself.

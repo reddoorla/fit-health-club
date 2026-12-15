@@ -1,3 +1,4 @@
+import { isNoindexUid } from "$lib/frozen-page/indexing";
 import { isNetlifyMirrorHost } from "$lib/indexability";
 import { PRIVACY_PATH, PRIVACY_POLICY_DRAFT } from "$lib/privacy/policy";
 import { createClient, isPlaceholderRepo } from "$lib/prismicio";
@@ -8,18 +9,12 @@ import type { RequestHandler } from "./$types";
 // netlify.app mirror. See robots.txt/+server.ts.
 export const prerender = false;
 
-/** Indexable routes that exist in the FILESYSTEM rather than in Prismic.
- *
- *  Everything below is discovered by querying the CMS, which structurally
- *  cannot see a hard-coded route — so /contact, linked from the template's own
- *  chrome and returning 200, was missing from the sitemap entirely. It is also
- *  `prerender = false` (a form action cannot live on a prerendered route), so
- *  no build-output census would have caught it either. Emitted even on an
- *  un-wired placeholder clone, because the route exists there too.
- *
+/** Indexable routes that exist in the FILESYSTEM rather than in Prismic: the
+ *  CMS query below cannot see a hard-coded route. FIT has no /contact (its form
+ *  is on the home page), so this is the privacy page once it is published.
  *  Only genuinely public, indexable routes belong here — never /dev/*, the
  *  slice simulator or /preview (see NOINDEX_PREFIXES in $lib/seo). */
-const STATIC_ROUTES = ["/contact", ...(PRIVACY_POLICY_DRAFT ? [] : [PRIVACY_PATH])];
+const STATIC_ROUTES = PRIVACY_POLICY_DRAFT ? [] : [PRIVACY_PATH];
 
 export const GET: RequestHandler = async ({ fetch, url }) => {
   const origin = url.origin;
@@ -27,16 +22,29 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
   // Prismic query per request building a list it would throw away.
   const mirror = isNetlifyMirrorHost(url.hostname);
 
-  // One entry per page document ("home" renders at "/"). Empty on an
-  // unconfigured starter so the route works before Prismic is wired.
+  // One entry per page document and per frozen page ("home" renders at "/"),
+  // less the frozen pages kept out of search (`/pinnacle`, as on live). Empty
+  // on an unconfigured starter so the route works before Prismic is wired.
   type Entry = { path: string; lastmod?: string };
-  const pageEntries: Entry[] =
-    mirror || isPlaceholderRepo
-      ? []
-      : (await createClient({ fetch }).getAllByType("page")).map((page) => ({
-          path: page.uid === "home" ? "/" : `/${page.uid}`,
-          lastmod: new Date(page.last_publication_date ?? Date.now()).toISOString(),
-        }));
+  type Doc = { uid: string; last_publication_date?: string | null };
+  const toEntry = (doc: Doc): Entry => ({
+    path: doc.uid === "home" ? "/" : `/${doc.uid}`,
+    lastmod: new Date(doc.last_publication_date ?? Date.now()).toISOString(),
+  });
+  const pageEntries: Entry[] = [];
+  if (!mirror && !isPlaceholderRepo) {
+    const client = createClient({ fetch });
+    const [pages, frozen] = await Promise.all([
+      client.getAllByType("page"),
+      client.getAllByType("frozen_page"),
+    ]);
+    const seen = new Set<string>();
+    for (const doc of [...frozen, ...pages] as Doc[]) {
+      if (seen.has(doc.uid) || isNoindexUid(doc.uid)) continue;
+      seen.add(doc.uid);
+      pageEntries.push(toEntry(doc));
+    }
+  }
 
   // A static route carries no <lastmod>. While this was prerendered, build time
   // stood in for it; rendered per request, "now" would claim the page changed on

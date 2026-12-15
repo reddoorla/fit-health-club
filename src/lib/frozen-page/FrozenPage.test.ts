@@ -1,6 +1,12 @@
 import { render, cleanup } from "@testing-library/svelte";
 import { describe, it, expect, afterEach } from "vitest";
-import FrozenPage from "./FrozenPage.svelte";
+import { vi } from "vitest";
+
+// No sitekey: the form's Turnstile stays dark, as in dev and in CI.
+vi.mock("$app/env/public", () => ({ PUBLIC_TURNSTILE_SITE_KEY: undefined }));
+vi.mock("$app/forms", () => ({ enhance: () => ({ destroy() {} }) }));
+
+const { default: FrozenPage } = await import("./FrozenPage.svelte");
 
 afterEach(() => cleanup());
 

@@ -1,43 +1,51 @@
 import { describe, it, expect } from "vitest";
 import {
-  decodeCfEmail,
-  rewriteCfEmails,
+  addPrivacyLink,
   enhanceFrozenHtml,
   FROZEN_ENHANCE_CSS,
-  markMainLandmark,
   fixMenuButton,
-  PORTFOLIO_LINK_NAME,
+  LOCATIONS_OVERLAY_ID,
+  markMainLandmark,
+  nameMenuToggle,
+  prepareFrozenTemplate,
+  wireLocationsOverlay,
 } from "./enhance";
 import { substitute } from "./substitute";
-import template from "./frozen/home.html?raw";
 import { readFileSync } from "node:fs";
+import { frozenArtifacts } from "./artifacts";
 
-describe("decodeCfEmail", () => {
-  it("decodes a real payload from the-pointe's footer", () => {
-    expect(decodeCfEmail("7e2a111a1a503a11101b073e1d1c0c1b501d1113")).toBe("Todd.Doney@cbre.com");
+// Rendered as production renders it: substitution, then the repairs. With no
+// slot values every text and image is empty; the repairs key on markup only.
+const render = (uid: string) =>
+  new DOMParser().parseFromString(
+    enhanceFrozenHtml(substitute(prepareFrozenTemplate(frozenArtifacts[uid]!.template), new Map())),
+    "text/html",
+  );
+
+const UIDS = ["home", "the-pointe", "the-tower", "media-studios", "pinnacle"];
+
+describe("the committed templates", () => {
+  it("are the five live pages", () => {
+    expect(Object.keys(frozenArtifacts).sort()).toEqual([...UIDS].sort());
   });
-});
 
-describe("rewriteCfEmails", () => {
-  it("turns email-protection hrefs into mailto: and fills placeholder text", () => {
-    const html =
-      '<a class="footer0ullia" href="/cdn-cgi/l/email-protection#7e2a111a1a503a11101b073e1d1c0c1b501d1113">' +
-      '<span class="__cf_email__" data-cfemail="7e2a111a1a503a11101b073e1d1c0c1b501d1113">[email&#160;protected]</span></a>';
-    const out = rewriteCfEmails(html);
-    expect(out).toContain('href="mailto:Todd.Doney@cbre.com"');
-    expect(out).toContain(">Todd.Doney@cbre.com<");
-    expect(out).not.toContain("email&#160;protected");
-    expect(out).not.toContain("cdn-cgi");
+  // What must not reach a visitor is out of the files themselves
+  // (scripts/frozen/clean-template.mjs): a template's raw text is the page's
+  // data, so it ships to the browser as it is.
+  it.each(UIDS)("%s carries no builder, CDN, Cloudflare or Google Fonts string", (uid) => {
+    // Read from disk: a `?raw` stylesheet import is empty under vitest.
+    const styleCss = readFileSync(`src/lib/frozen-page/frozen/${uid}.style.css`, "utf8");
+    expect(styleCss.length).toBeGreaterThan(1000);
+    for (const text of [frozenArtifacts[uid]!.template, styleCss]) {
+      expect(text).not.toMatch(/blux/i);
+      expect(text).not.toMatch(/cloudfront\.net/);
+      expect(text).not.toMatch(/cdn-cgi|data-cfemail|__cf_email__/);
+      expect(text).not.toMatch(/fonts\.googleapis\.com|typekit/);
+    }
   });
 });
 
 describe("enhanceFrozenHtml + css", () => {
-  it("repairs the email links on the way out", () => {
-    const html =
-      '<a href="/cdn-cgi/l/email-protection#7e2a111a1a503a11101b073e1d1c0c1b501d1113">mail</a>';
-    expect(enhanceFrozenHtml(html)).toContain('href="mailto:Todd.Doney@cbre.com"');
-  });
-
   it("ships the reveal + anchor css", () => {
     expect(FROZEN_ENHANCE_CSS).toContain(".rd-fx-wait");
     expect(FROZEN_ENHANCE_CSS).toContain(".rd-fx-run");
@@ -45,127 +53,90 @@ describe("enhanceFrozenHtml + css", () => {
     expect(FROZEN_ENHANCE_CSS).toContain("prefers-reduced-motion");
   });
 
-  it("re-centers the map plus/minus glyph relatively (both states)", () => {
-    expect(FROZEN_ENHANCE_CSS).toContain(".map_icon_plusm:before{top:calc(50% - 7px)");
+  it("puts the frozen page's browser defaults back over Tailwind's preflight", () => {
     expect(FROZEN_ENHANCE_CSS).toContain(
-      '.map_icon[data-clicked="1"] .map_icon_plusm:before{top:50%;height:0}',
+      "@layer properties,theme,base,components,utilities,frozen-ua;",
+    );
+    expect(FROZEN_ENHANCE_CSS).toContain(
+      "html{scrollbar-gutter:auto;scroll-padding-top:0;line-height:normal}",
     );
   });
 });
 
-describe("the Tower's render-time patches, on the committed template", () => {
-  // Rendered as production renders it: substitution, then the repairs. With no
-  // slot values every image is empty, which is what live shows for the
-  // footer's two broken images.
-  const page = () =>
-    new DOMParser().parseFromString(
-      enhanceFrozenHtml(substitute(template, new Map())),
-      "text/html",
-    );
-
-  it("asks no other host for fonts: Montserrat is self-hosted", () => {
-    expect(template).not.toMatch(/<link\b[^>]*fonts\.googleapis\.com/);
+describe.each(UIDS)("the render-time repairs on %s", (uid) => {
+  it("links the privacy policy from the footer, in place of live's plain text", () => {
+    // The slot live fills with "Privacy Policy" (its key differs page to page).
+    const manifest = JSON.parse(readFileSync(`matching/spec/freeze/${uid}.slots.json`, "utf8")) as {
+      slots: { key: string; text?: string }[];
+    };
+    const key = manifest.slots.find((s) => s.text === "Privacy Policy")!.key;
+    const template = frozenArtifacts[uid]!.template;
+    expect(template).toContain(`<div class="footer0ullia">⟦t:${key}⟧</div>`);
+    const prepared = prepareFrozenTemplate(template);
+    expect(prepared).toContain(`<a class="footer0ullia rd-privacy" href="/privacy">⟦t:${key}⟧</a>`);
+    expect(prepared.match(/href="\/privacy"/g)).toHaveLength(1);
+    expect(render(uid).querySelector('footer a[href="/privacy"]')).not.toBeNull();
   });
 
-  it("names the footer's portfolio link when its logo is empty", () => {
-    const link = page().querySelector('footer a[href="https://www.theburbankportfolio.com/"]');
-    expect(link?.getAttribute("aria-label")).toBe(PORTFOLIO_LINK_NAME);
-  });
-
-  it("leaves the portfolio link's name to its logo once the logo has alt text", () => {
-    const html = enhanceFrozenHtml(
-      substitute(
-        template,
-        new Map([
-          ["h.i7", { url: "https://images.prismic.io/l.png", alt: "The Burbank Portfolio" }],
-        ]),
-      ),
-    );
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    const link = doc.querySelector('footer a[href="https://www.theburbankportfolio.com/"]');
-    expect(link?.hasAttribute("aria-label")).toBe(false);
-    expect(link?.querySelector('[role="img"]')?.getAttribute("aria-label")).toBe(
-      "The Burbank Portfolio",
+  it("names the menu toggle", () => {
+    expect(render(uid).querySelector("#navigation0-menuicon")?.getAttribute("aria-label")).toBe(
+      "Menu",
     );
   });
 
-  it("links the privacy policy from the footer", () => {
-    const links = [...page().querySelectorAll<HTMLAnchorElement>("footer a")];
-    expect(links.map((a) => a.getAttribute("href"))).toContain("/privacy");
+  it("marks the bands' container as the main landmark", () => {
+    const main = render(uid).querySelector("#page-content");
+    expect(main?.getAttribute("role")).toBe("main");
+    expect(main?.getAttribute("tabindex")).toBe("-1");
   });
 
-  it("turns the email links into working mailto links", () => {
-    const hrefs = [...page().querySelectorAll<HTMLAnchorElement>("footer a")].map((a) =>
-      a.getAttribute("href"),
+  it("puts the mobile menu button where live's served markup does", () => {
+    expect(frozenArtifacts[uid]!.template).toContain(
+      'class="navigation0-menu" style="right: 85px; top: 50%; margin-top: -10px;"',
     );
-    expect(hrefs.filter((h) => h?.startsWith("mailto:"))).toHaveLength(2);
-    expect(hrefs.some((h) => h?.includes("/cdn-cgi/"))).toBe(false);
-  });
-});
-
-describe("contrast on the slate grounds behind white text", () => {
-  const lum = (rgb: number[]) => {
-    const [r, g, b] = rgb.map((v) => {
-      const c = v / 255;
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-  };
-  const onWhite = (rgb: number[]) => 1.05 / (lum(rgb) + 0.05);
-  const slateGrounds = (html: string) =>
-    [
-      ...html.matchAll(
-        /linear-gradient\(\d+deg, rgb\(82, 102, 126\) 0%, rgb\((\d+), (\d+), (\d+)\) 100%\)/g,
-      ),
-    ].map((m) => [+m[1]!, +m[2]!, +m[3]!]);
-
-  it("finds the three grounds in the committed template, below AA as live has them", () => {
-    const live = slateGrounds(template);
-    expect(live).toHaveLength(3);
-    for (const end of live) expect(onWhite(end)).toBeLessThan(4.5);
-  });
-
-  it("gives white text at least 4.5:1 at the light end of every slate ground", () => {
-    const patched = slateGrounds(enhanceFrozenHtml(template));
-    expect(patched).toHaveLength(3);
-    for (const end of patched) expect(onWhite(end)).toBeGreaterThanOrEqual(4.5);
-  });
-});
-
-describe("the menu toggle", () => {
-  it("is named on the committed template", () => {
-    expect(template).toMatch(/<input id="navigation0-menuicon" type="checkbox" style/);
-    expect(enhanceFrozenHtml(template)).toContain(
-      'id="navigation0-menuicon" type="checkbox" aria-label="Menu"',
+    expect(render(uid).querySelector("#navigation0-menu")?.getAttribute("style")).toBe(
+      "right: 10px;",
     );
   });
 });
 
-describe("the eyebrow face", () => {
-  it("defines ysxc, the family the artifact's eyebrow titles name", () => {
-    const style = readFileSync("src/lib/frozen-page/frozen/home.style.css", "utf8");
-    const named = new Set(
-      [...style.matchAll(/font-family:([^;,}]+)/g)].map((m) => m[1].trim().replace(/"/g, "")),
-    );
-    expect(named).toContain("ysxc");
-    expect(FROZEN_ENHANCE_CSS).toMatch(/@font-face\{font-family:ysxc;[^}]*font-weight:600/);
+describe("the repairs leave other markup alone", () => {
+  it.each([
+    ["markMainLandmark", markMainLandmark],
+    ["fixMenuButton", fixMenuButton],
+    ["nameMenuToggle", nameMenuToggle],
+    ["addPrivacyLink", addPrivacyLink],
+    ["wireLocationsOverlay", wireLocationsOverlay],
+  ] as const)("%s", (_, repair) => {
+    expect(repair("<div>x</div>")).toBe("<div>x</div>");
   });
 });
 
-describe("the main landmark", () => {
-  it("marks the bands' container on the committed template", () => {
-    expect(enhanceFrozenHtml(template)).toContain(
-      '<div id="page-content" role="main" tabindex="-1">',
-    );
-    expect(markMainLandmark("<div>x</div>")).toBe("<div>x</div>");
-  });
-});
+describe("the home page's Join Now overlay", () => {
+  const doc = () => render("home");
 
-describe("the mobile menu button", () => {
-  it("sits where live's served markup puts it", () => {
-    expect(template).toContain('style="right: 90px; top: 50%; margin-top: -10px;"');
-    const out = enhanceFrozenHtml(template);
-    expect(out).toContain('id="navigation0-menu" class="navigation0-menu" style="right: 20px;"');
-    expect(fixMenuButton("<div>x</div>")).toBe("<div>x</div>");
+  it("points every Join Now button at the overlay", () => {
+    const joins = [...doc().querySelectorAll<HTMLAnchorElement>("a[data-expand-item-ref]")];
+    expect(joins).toHaveLength(6);
+    for (const a of joins) expect(a.getAttribute("href")).toBe(`#${LOCATIONS_OVERLAY_ID}`);
+  });
+
+  it("wraps the hidden Pick A Location section in a labelled dialog with a close link", () => {
+    const overlay = doc().getElementById(LOCATIONS_OVERLAY_ID);
+    expect(overlay?.getAttribute("role")).toBe("dialog");
+    expect(overlay?.getAttribute("aria-labelledby")).toBe("rd-locations-title");
+    expect(overlay?.querySelector("#page-block-14 #rd-locations-title")).not.toBeNull();
+    const links = [...(overlay?.querySelectorAll<HTMLAnchorElement>("#page-block-14 a") ?? [])];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "/the-pointe",
+      "/the-tower",
+      "/media-studios",
+      "/pinnacle",
+    ]);
+    expect(overlay?.querySelector(".rd-overlay-close")?.getAttribute("aria-label")).toBe("Close");
+  });
+
+  it("opens by :target without JavaScript", () => {
+    expect(FROZEN_ENHANCE_CSS).toContain(".rd-overlay:target,.rd-overlay.rd-open{display:block}");
   });
 });

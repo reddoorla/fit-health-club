@@ -2,7 +2,7 @@
   "home": {
     "title": "FIT Health Club",
     "meta_title": "FIT Health Club",
-    "meta_description": null,
+    "meta_description": "Never break your commitment with our network of health clubs within The Burbank Portfolio: The Tower, The Pointe, Media Studios and Pinnacle.",
     "meta_image": {},
     "slots": [
       {
@@ -302,6 +302,28 @@
         "media_url": null
       },
       {
+        "key": "m.i0",
+        "kind": "image",
+        "text": [],
+        "image": {
+          "id": "eB4vIPa85jr1mBms",
+          "url": "https://images.prismic.io/fit-health-club/eB4vIPa85jr1mBms_TheTower-portrait-?auto=format,compress",
+          "dimensions": {
+            "width": 1501,
+            "height": 2249
+          },
+          "edit": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "background": "transparent"
+          },
+          "alt": "The Tower: lounge with a colourful mural and table tennis table, gym floor beyond",
+          "copyright": null
+        },
+        "media_url": null
+      },
+      {
         "key": "h.i4",
         "kind": "image",
         "text": [],
@@ -347,6 +369,28 @@
           }
         ],
         "image": {},
+        "media_url": null
+      },
+      {
+        "key": "m.i1",
+        "kind": "image",
+        "text": [],
+        "image": {
+          "id": "_QILgdktLZhhie1Q",
+          "url": "https://images.prismic.io/fit-health-club/_QILgdktLZhhie1Q_ThePointe-portrait-?auto=format,compress",
+          "dimensions": {
+            "width": 1501,
+            "height": 2249
+          },
+          "edit": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "background": "transparent"
+          },
+          "alt": "The Pointe: lounge with white armchairs, coffee table and a table tennis table",
+          "copyright": null
+        },
         "media_url": null
       },
       {
@@ -398,6 +442,28 @@
         "media_url": null
       },
       {
+        "key": "m.i2",
+        "kind": "image",
+        "text": [],
+        "image": {
+          "id": "CLmkdKATNs0rbM6S",
+          "url": "https://images.prismic.io/fit-health-club/CLmkdKATNs0rbM6S_MediaStudios-portrait-?auto=format,compress",
+          "dimensions": {
+            "width": 1501,
+            "height": 2249
+          },
+          "edit": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "background": "transparent"
+          },
+          "alt": "Media Studios: members on treadmills and ellipticals in a bright cardio room",
+          "copyright": null
+        },
+        "media_url": null
+      },
+      {
         "key": "h.i6",
         "kind": "image",
         "text": [],
@@ -443,6 +509,28 @@
           }
         ],
         "image": {},
+        "media_url": null
+      },
+      {
+        "key": "m.i3",
+        "kind": "image",
+        "text": [],
+        "image": {
+          "id": "1NvklL6pWDXb-7UL",
+          "url": "https://images.prismic.io/fit-health-club/1NvklL6pWDXb-7UL_Pinnacle-portrait-?auto=format,compress",
+          "dimensions": {
+            "width": 1501,
+            "height": 2249
+          },
+          "edit": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1,
+            "background": "transparent"
+          },
+          "alt": "Pinnacle: rows of indoor cycling bikes in a bright studio with a large bike mural",
+          "copyright": null
+        },
         "media_url": null
       },
       {
@@ -1994,7 +2082,7 @@
   "the-pointe": {
     "title": "The Pointe - FIT Health Club",
     "meta_title": "The Pointe - FIT Health Club",
-    "meta_description": null,
+    "meta_description": "The Pointe offers a unique fitness facility with up-to-date equipment and full member services. Monthly membership $49/mo; personal training from $55.",
     "meta_image": {},
     "slots": [
       {
@@ -4575,7 +4663,7 @@
   "the-tower": {
     "title": "The Tower - FIT Health Club",
     "meta_title": "The Tower - FIT Health Club",
-    "meta_description": null,
+    "meta_description": "The Tower offers a unique fitness facility with up-to-date equipment and full member services. Monthly membership $49/mo; personal training from $55.",
     "meta_image": {},
     "slots": [
       {
@@ -7043,7 +7131,7 @@
   "media-studios": {
     "title": "Media Studios - FIT Health Club",
     "meta_title": "Media Studios - FIT Health Club",
-    "meta_description": null,
+    "meta_description": "Media Studios offers a unique fitness facility with up-to-date equipment and newly renovated facilities, along with full member services.",
     "meta_image": {},
     "slots": [
       {
@@ -9581,7 +9669,7 @@
   "pinnacle": {
     "title": "Pinnacle - FIT Health Club",
     "meta_title": "Pinnacle - FIT Health Club",
-    "meta_description": null,
+    "meta_description": "Pinnacle offers a unique fitness facility with up-to-date equipment and newly renovated facilities, along with full member services.",
     "meta_image": {},
     "slots": [
       {

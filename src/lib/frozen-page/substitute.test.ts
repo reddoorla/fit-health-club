@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { substitute, styleTag, ANY_TOKEN_RE, DECORATIVE_SLOTS, type SlotValue } from "./substitute";
+import { readFileSync } from "node:fs";
+import { substitute, styleTag, ANY_TOKEN_RE, DECORATIVE_MEDIA, type SlotValue } from "./substitute";
 
 const vals = (o: Record<string, SlotValue>) => new Map(Object.entries(o));
 
@@ -118,25 +119,71 @@ describe("substitute — editor-typed URLs", () => {
   });
 });
 
-describe("substitute — decorative icon slots", () => {
-  it("never names an icon that sits beside its own label, whatever its alt", () => {
-    const tpl = '<div class="ib" style="background-image: url(⟦i:s2.i0⟧);"></div>';
+describe("substitute — decorative images", () => {
+  const altText = JSON.parse(readFileSync("scripts/seed/alt-text.json", "utf8")) as Record<
+    string,
+    { decorative: boolean }
+  >;
+
+  it("is alt-text.json's decorative set", () => {
+    const decorative = Object.entries(altText)
+      .filter(([, v]) => v.decorative)
+      .map(([k]) => k);
+    expect([...DECORATIVE_MEDIA].sort()).toEqual(decorative.sort());
+  });
+
+  it("never names an image placed as decoration, whatever its alt", () => {
+    const tpl =
+      '<div class="ib" data-media="68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg" style="background-image: url(⟦i:s4.i0⟧);"></div>';
     const out = substitute(
       tpl,
-      new Map<string, SlotValue>([["s2.i0", { url: "https://x/gym.png", alt: "Kettlebell icon" }]]),
+      new Map<string, SlotValue>([["s4.i0", { url: "https://x/fair.jpg", alt: "A health fair" }]]),
     );
-    expect([...DECORATIVE_SLOTS].sort()).toEqual([
-      "s2.i0",
-      "s2.i1",
-      "s2.i2",
-      "s2.i3",
-      "s2.i4",
-      "s4.i1",
-      "s4.i2",
-      "s4.i3",
-      "s4.i4",
-    ]);
     expect(out).not.toContain("aria-label");
     expect(out).not.toContain('role="img"');
+  });
+
+  it("names any other placed image by its alt", () => {
+    const tpl =
+      '<div class="ib" data-media="25b9c008-2bae-4f30-bd5e-9a16e9540775.jpg" style="background-image: url(⟦i:s1.i0⟧);"></div>';
+    const out = substitute(
+      tpl,
+      new Map<string, SlotValue>([["s1.i0", { url: "https://x/t.jpg", alt: "The Tower" }]]),
+    );
+    expect(out).toContain('role="img" aria-label="The Tower"');
+  });
+});
+describe("substitute — decorative images", () => {
+  const altText = JSON.parse(readFileSync("scripts/seed/alt-text.json", "utf8")) as Record<
+    string,
+    { decorative: boolean }
+  >;
+
+  it("is alt-text.json's decorative set", () => {
+    const decorative = Object.entries(altText)
+      .filter(([, v]) => v.decorative)
+      .map(([k]) => k);
+    expect([...DECORATIVE_MEDIA].sort()).toEqual(decorative.sort());
+  });
+
+  it("never names an image placed as decoration, whatever its alt", () => {
+    const tpl =
+      '<div class="ib" data-media="68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg" style="background-image: url(⟦i:s4.i0⟧);"></div>';
+    const out = substitute(
+      tpl,
+      new Map<string, SlotValue>([["s4.i0", { url: "https://x/fair.jpg", alt: "A health fair" }]]),
+    );
+    expect(out).not.toContain("aria-label");
+    expect(out).not.toContain('role="img"');
+  });
+
+  it("names any other placed image by its alt", () => {
+    const tpl =
+      '<div class="ib" data-media="25b9c008-2bae-4f30-bd5e-9a16e9540775.jpg" style="background-image: url(⟦i:s1.i0⟧);"></div>';
+    const out = substitute(
+      tpl,
+      new Map<string, SlotValue>([["s1.i0", { url: "https://x/t.jpg", alt: "The Tower" }]]),
+    );
+    expect(out).toContain('role="img" aria-label="The Tower"');
   });
 });

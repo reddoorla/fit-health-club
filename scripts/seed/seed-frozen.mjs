@@ -57,6 +57,20 @@ export const TITLES = {
   pinnacle: "Pinnacle - FIT Health Club",
 };
 
+/** Each page's meta description, drafted from the page's own words (live has
+ *  none on any page), for the client to review (docs/launch-handoff.md). */
+export const META_DESCRIPTIONS = {
+  home: "Never break your commitment with our network of health clubs within The Burbank Portfolio: The Tower, The Pointe, Media Studios and Pinnacle.",
+  "the-pointe":
+    "The Pointe offers a unique fitness facility with up-to-date equipment and full member services. Monthly membership $49/mo; personal training from $55.",
+  "the-tower":
+    "The Tower offers a unique fitness facility with up-to-date equipment and full member services. Monthly membership $49/mo; personal training from $55.",
+  "media-studios":
+    "Media Studios offers a unique fitness facility with up-to-date equipment and newly renovated facilities, along with full member services.",
+  pinnacle:
+    "Pinnacle offers a unique fitness facility with up-to-date equipment and newly renovated facilities, along with full member services.",
+};
+
 export const ORIGINALS_HOST = "dv4tl7yyk1zlp.cloudfront.net";
 export const RENDITIONS_HOST = "d3syaxnfm3oj0e.cloudfront.net";
 export const MAX_UPLOAD_BYTES = 25_000_000;
@@ -104,26 +118,20 @@ export function decodeEntities(s) {
     .replace(/&amp;/g, "&");
 }
 
-/** @param {string} hex */
-export function decodeCfEmail(hex) {
-  const key = parseInt(hex.slice(0, 2), 16);
-  let s = "";
-  for (let i = 2; i < hex.length; i += 2)
-    s += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ key);
-  return s;
-}
-
 /**
- * The address behind each text slot the template wraps in a Cloudflare
- * email-protection span (`data-cfemail="<hex>">⟦t:KEY⟧`).
+ * The address a `mailto:` link wraps around each text slot, by slot key. The
+ * committed templates carry Cloudflare's protected addresses decoded
+ * (scripts/frozen/clean-template.mjs); the slot's own text is still
+ * Cloudflare's "[email protected]" placeholder, which `buildSlots` replaces
+ * with the address.
  * @param {string} template
  * @returns {Map<string, string>}
  */
 export function emailSlots(template) {
   return new Map(
-    [...template.matchAll(/data-cfemail="([0-9a-fA-F]+)"[^>]*>⟦t:([^⟧]+)⟧/g)].map((m) => [
+    [...template.matchAll(/href="mailto:([^"]+)"[^>]*>⟦t:([^⟧]+)⟧/g)].map((m) => [
       /** @type {string} */ (m[2]),
-      decodeCfEmail(/** @type {string} */ (m[1])),
+      decodeEntities(/** @type {string} */ (m[1])),
     ]),
   );
 }
@@ -190,7 +198,8 @@ export function buildSlots({ template, manifest, assets, altText }) {
     if (!from) throw new Error(`the freeze manifest has no slot ${key}`);
     if (from.kind !== kind) throw new Error(`slot ${key} is ${from.kind} in the manifest`);
     if (kind === "text") {
-      const text = emails.get(key) ?? decodeEntities(from.text ?? "");
+      const raw = decodeEntities(from.text ?? "");
+      const text = /\[email(?:&#160;|\s)*protected\]/i.test(raw) ? (emails.get(key) ?? raw) : raw;
       return {
         key,
         kind,
@@ -202,7 +211,13 @@ export function buildSlots({ template, manifest, assets, altText }) {
     const { file } = mediaOf(/** @type {string} */ (from.url));
     const asset = assets.get(file);
     if (!asset) throw new Error(`${file} (slot ${key}) is not uploaded`);
-    return { key, kind, text: [], image: imageField(asset, altFor(file, altText)), media_url: null };
+    return {
+      key,
+      kind,
+      text: [],
+      image: imageField(asset, altFor(file, altText)),
+      media_url: null,
+    };
   });
 }
 
@@ -353,7 +368,9 @@ async function main() {
     assets.set(m.file, asset);
     byHash.set(hash, asset);
   }
-  console.log(`assets: ${media.length} placed, ${uploaded} uploaded, ${media.length - uploaded} already there`);
+  console.log(
+    `assets: ${media.length} placed, ${uploaded} uploaded, ${media.length - uploaded} already there`,
+  );
 
   /** @type {Record<string, any>} */
   const docs = {};
@@ -365,7 +382,13 @@ async function main() {
       altText,
     });
     const title = /** @type {Record<string, string>} */ (TITLES)[uid];
-    docs[uid] = { title, meta_title: title, meta_description: null, meta_image: {}, slots };
+    docs[uid] = {
+      title,
+      meta_title: title,
+      meta_description: /** @type {Record<string, string>} */ (META_DESCRIPTIONS)[uid],
+      meta_image: {},
+      slots,
+    };
     const images = slots.filter((s) => s.kind === "image" && s.image.id).length;
     console.log(
       `${TYPE}/${uid}: ${slots.length} slots (${images} images bound, ${slots.length - images} text)`,

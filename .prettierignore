@@ -52,3 +52,11 @@ src/routes/dev/match/\[uid\]/+page.svelte
 src/lib/site-pages.test.ts
 
 # end reddoor-maint match-harness
+
+# The Blux reference, kept as served (matching/spec/README.md), and the
+# seed's output the /dev/frozen fixture reads.
+matching/spec/
+
+# The frozen pages are the live pages' captured markup and stylesheets: their
+# whitespace is layout (inline-block gaps), so a formatter must never touch it.
+src/lib/frozen-page/frozen/

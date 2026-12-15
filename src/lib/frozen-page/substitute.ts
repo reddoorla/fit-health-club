@@ -20,22 +20,27 @@ const IMG_BARE_RE = /⟦i:([^⟧]+)⟧/g;
 export const ANY_TOKEN_RE = /⟦[ti]:[^⟧]+⟧/;
 
 /**
- * Image slots that sit beside their own text label (the amenity icons and the
- * stats panel's icons and badge): decorative wherever they are, whatever the
- * field's alt says. Prismic fills an empty image alt from the asset's library
- * alt, so an editor cannot clear it to mark one decorative; the place decides.
+ * Images decorative wherever they are placed, whatever the field's alt says,
+ * named by the file live placed there (the tag's `data-media`, which the
+ * template keeps): the home hero's backdrop behind its headline, and the
+ * amenity tiles beside their own captions on every location page. Prismic
+ * fills an empty image alt from the asset's library alt, so an editor cannot
+ * clear it to mark one decorative; the place decides. The set is
+ * `scripts/seed/alt-text.json`'s `decorative` entries (substitute.test.ts).
  */
-export const DECORATIVE_SLOTS: ReadonlySet<string> = new Set([
-  "s2.i0",
-  "s2.i1",
-  "s2.i2",
-  "s2.i3",
-  "s2.i4",
-  "s4.i1",
-  "s4.i2",
-  "s4.i3",
-  "s4.i4",
+export const DECORATIVE_MEDIA: ReadonlySet<string> = new Set([
+  "62b0591c-eb75-4742-8425-ac3461461cf5.jpg",
+  "68e89fc6-ba74-4759-9fba-af0e1a15cd00.jpg",
+  "89f89987-6282-4a2f-bab4-db72ef0893af.jpg",
+  "54b55eb4-be8a-4841-88c9-a19db3a2dbda.jpg",
+  "cae3b78c-5d56-4f89-96e5-eeba9abbd9b4.jpg",
+  "819c49e0-214a-479a-b8c3-c8ed61514a4d.jpg",
+  "3f8faf6e-3d9f-448b-b46d-f1d1652cab85.jpg",
+  "bed5c43e-3096-4ee3-8bbd-bc5c09434a7e.jpg",
+  "a6517ca0-f6a3-4294-877d-f07c91964027.jpg",
 ]);
+
+const MEDIA_RE = /\bdata-media="([^"]+)"/;
 
 const escapeAttr = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -56,7 +61,8 @@ export function annotateAlts(template: string, values: Map<string, SlotValue>): 
   return template.replace(
     BG_TAG_RE,
     (tag, name: string, attrs: string, key: string, rest: string) => {
-      const alt = DECORATIVE_SLOTS.has(key) ? "" : values.get(key)?.alt?.trim();
+      const media = MEDIA_RE.exec(tag)?.[1];
+      const alt = media && DECORATIVE_MEDIA.has(media) ? "" : values.get(key)?.alt?.trim();
       if (!alt || /\brole=/.test(tag)) return tag;
       return `<${name}${attrs}${rest} role="img" aria-label="${escapeAttr(alt)}">`;
     },

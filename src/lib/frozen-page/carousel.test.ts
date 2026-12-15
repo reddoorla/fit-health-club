@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { hydrateCarousels, FADE_MS, AUTO_MS, READY_CAP_MS } from "./carousel";
-import template from "./frozen/home.html?raw";
+import { frozenArtifacts } from "./artifacts";
 
 // The freeze's own shape, reproduced exactly: an active slide carrying
 // display:block/opacity:1 and inactive ones carrying display:none/opacity:0,
@@ -512,40 +512,34 @@ describe("under prefers-reduced-motion", () => {
   });
 });
 
-describe("the artifact the hydration depends on", () => {
-  // The Tower's one live slider: the amenities band's three slides
-  // (`#page-block-4-item-1`), with its two arrow buttons. If a re-freeze
-  // renames these, hydrateCarousels silently binds nothing, so the shape is
-  // asserted against the real committed template.
-  const region = () =>
-    template.slice(
-      template.indexOf('<div id="page-block-4-item-1"'),
-      template.indexOf('id="page-block-4-item-1-left"'),
-    );
-  const slideTags = () => [
-    ...region().matchAll(/<div class="block-subcontent cagriditem top grid-1 "([^>]*)>/g),
-  ];
+describe("the artifacts the hydration depends on", () => {
+  // FIT's sliders. The home page's four location slides are one-at-a-time
+  // with no arrows, so, as on live, they stay on the first slide; the
+  // location pages' photo strips are rows, paged by strip.ts, and hydrate
+  // here not at all. If a re-freeze changes these shapes, the hydration
+  // silently binds the wrong thing, so they are asserted on the real templates.
+  const slideStyles = (tpl: string, block: string) => {
+    const at = tpl.indexOf(`id="${block}"`);
+    const region = tpl.slice(at, tpl.indexOf("</section>", at));
+    return [...region.matchAll(/<div class="block-subcontent cagriditem top ([^"]*)"([^>]*)>/g)];
+  };
 
-  it("ships three amenity slides and both arrow buttons", () => {
-    expect(region()).toContain("caslider");
-    expect(slideTags()).toHaveLength(3);
-    expect(template).toContain('id="page-block-4-item-1-left"');
-    expect(template).toContain('id="page-block-4-item-1-right"');
+  it("home: four full-width slides, the first shown, and no arrows", () => {
+    const slides = slideStyles(frozenArtifacts.home!.template, "page-block-3").filter(
+      (m) => m[1]!.trim() === "grid-1",
+    );
+    expect(slides).toHaveLength(4);
+    expect(slides.map((m) => /display:block/.test(m[2]!))).toEqual([true, false, false, false]);
+    expect(frozenArtifacts.home!.template).not.toContain('id="page-block-3-left"');
   });
 
-  it("settles exactly one slide visible, the rest display:none", () => {
-    const styles = slideTags().map((m) => m[1]);
-    expect(styles.filter((s) => /display:block/.test(s))).toHaveLength(1);
-    expect(styles.filter((s) => /display:none/.test(s))).toHaveLength(2);
-  });
-
-  it("parks its hidden slides off to the left, which is why they must be moved", () => {
-    // The premise of `show()`'s transform handling. If a re-freeze ever settles
-    // with every slide at 0%, restoring the parked value becomes a no-op and
-    // this test says so before anyone concludes the transform code is dead.
-    const transforms = slideTags().map((m) =>
-      (/transform:\s*(translateX\([^)]*\))/.exec(m[1])?.[1] ?? "").replace(/\s/g, ""),
-    );
-    expect(transforms).toEqual(["translateX(0%)", "translateX(-100%)", "translateX(-200%)"]);
+  it("the location strips are rows, which the one-at-a-time slider leaves alone", () => {
+    for (const uid of ["the-pointe", "the-tower", "media-studios", "pinnacle"]) {
+      const items = slideStyles(frozenArtifacts[uid]!.template, "page-block-3").filter((m) =>
+        m[1]!.includes("grid-5-140"),
+      );
+      expect(items.length, uid).toBeGreaterThanOrEqual(5);
+      for (const m of items) expect(m[2]).toContain("width: 20%");
+    }
   });
 });

@@ -2,7 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" />
+    <!-- FIT's own icon, live's (matching/spec/capture/, sha256 pinned in
+         tests/smoke/favicon.spec.ts). Live links a w:96 and a w:192 rendition,
+         and the builder serves both as the same 65x64 file, so that is its size. -->
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" sizes="65x64" />
+    <link
+      rel="preload"
+      href="%sveltekit.assets%/fonts/montserrat-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon.png" />
     <meta name="viewport" content="width=device-width" />
     <!-- The no-JS half of the scroll reveal's first-paint hidden state (app.css,
