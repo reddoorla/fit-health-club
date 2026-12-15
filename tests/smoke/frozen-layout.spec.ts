@@ -50,6 +50,54 @@ test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, as
   expect(got).toEqual({ gutter: "auto", lineHeight: "normal", boxSizing: "content-box" });
 });
 
+// Live's serif lines are FreightText (kit "lstb"); the operator chose Source
+// Serif 4 in its place (12-15), its width tuned so the lines wrap as live's.
+// The heights of every serif text box, in document order, measured on live
+// 12-15; each is a whole number of lines, so a rewrap changes one.
+const LIVE_SERIF_BOXES: Record<string, Record<number, number[]>> = {
+  home: {
+    1280: [110, 50, 150, 55, 55, 55, 55, 55, 100, 55, 110],
+    900: [110, 50, 250, 55, 55, 55, 55, 55, 100, 55, 110],
+    390: [200, 28, 112, 80, 40, 40, 40, 40, 56, 40, 160],
+  },
+  "the-pointe": {
+    1280: [110, 55, 55, 55, 55, 55, 55],
+    900: [110, 55, 55, 55, 55, 55, 55],
+    390: [160, 40, 40, 40, 40, 40, 80],
+  },
+};
+test(
+  "the serif substitute loads and wraps as live's FreightText",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    for (const [uid, byWidth] of Object.entries(LIVE_SERIF_BOXES)) {
+      for (const [width, boxes] of Object.entries(byWidth)) {
+        await page.setViewportSize({ width: Number(width), height: 900 });
+        await page.goto(`/dev/frozen/${uid}`, { waitUntil: "networkidle" });
+        const got = await page.evaluate(async () => {
+          await document.fonts.load("400 40px lstb");
+          await document.fonts.ready;
+          const serif = [...document.querySelectorAll<HTMLElement>("#page-content *")].filter(
+            (e) =>
+              /lstb/.test(getComputedStyle(e).fontFamily) &&
+              [...e.childNodes].some(
+                (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim(),
+              ) &&
+              e.getClientRects().length > 0,
+          );
+          return {
+            loaded: [...document.fonts].some(
+              (f) => f.family.includes("lstb") && f.status === "loaded",
+            ),
+            boxes: serif.map((e) => Math.round(e.getBoundingClientRect().height)),
+          };
+        });
+        expect(got, `${uid} at ${width}`).toEqual({ loaded: true, boxes });
+      }
+    }
+  },
+);
+
 for (const uid of ["home", LOCATION_UIDS[0]!]) {
   test(
     `${uid}: the header loads under the first band and is fixed once past it, as live's`,
