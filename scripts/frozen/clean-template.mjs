@@ -30,6 +30,8 @@ const attr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
  * @returns {string}
  */
 export function cleanTemplate(html) {
+  // Numbering continues after any coach slot a previous run made.
+  let coach = Math.max(0, ...[...html.matchAll(/⟦t:e\.(\d+)⟧/g)].map((m) => Number(m[1])));
   return (
     html
       // Live's form posts to the builder with two hidden inputs and an
@@ -57,6 +59,11 @@ export function cleanTemplate(html) {
       // builder's escaped markup for the photo its overlay script would show,
       // with the builder's image host in it. Nothing here reads it.
       .replace(/ data-media="&lt;[^"]*"/g, "")
+      // The coaches' "Contact" links: live's feed script fills each
+      // `mailto:{{email}}` from its data. Each becomes a text slot (`e.1`, `e.2`
+      // … in page order), seeded with the address live shows
+      // (scripts/seed/coach-emails.json), so an editor can change it.
+      .replace(/href="mailto:\{\{email\}\}"/g, () => `href="mailto:⟦t:e.${++coach}⟧"`)
       // The page's Google Fonts request: the site serves Montserrat itself
       // (src/app.css), so no font request leaves it.
       .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/[^"]*"[^>]*>/g, "")

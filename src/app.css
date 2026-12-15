@@ -363,10 +363,14 @@ main > section.hero-band:first-child {
   }
 }
 
-/* Montserrat variable (wght 100-900), latin and latin-ext subsets, the same
-   files as the Tower's (fonts.gstatic.com v31, OFL). The frozen pages ask for
-   Montserrat 200, 400 and 500 through a Google Fonts link, which enhance.ts
-   drops so no font request leaves the site. */
+/* Montserrat variable (wght 100-900), latin and latin-ext subsets
+   (fonts.gstatic.com v31, OFL). The frozen pages ask for Montserrat 200, 400
+   and 500 through a Google Fonts link, which enhance.ts drops so no font
+   request leaves the site. These are the hinted files Google sends Windows
+   and Linux desktops (latin sha256 06b16db7…); Mac, iOS and Android get an
+   unhinted cut and ignore hinting, so these set as live's do everywhere. The
+   unhinted latin file set narrower on Chrome 160 (Linux) and rewrapped lines
+   on all five pages, home 24px shorter at 1280 and 390 (review round 2). */
 @font-face {
   font-family: "Montserrat";
   font-style: normal;

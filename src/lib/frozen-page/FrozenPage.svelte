@@ -188,11 +188,25 @@
           first.focus();
         }
       };
+      // Opened by its URL (a shared link, the back button, or a click before
+      // hydration set the hash natively): take it over as a click would, so
+      // the Tab trap and Escape hold, and drop the hash so closing sticks.
+      const adopt = () => {
+        if (location.hash !== `#${LOCATIONS_OVERLAY_ID}`) return;
+        history.replaceState(history.state, "", location.pathname + location.search);
+        opener = document.querySelector<HTMLElement>(`a[href="#${LOCATIONS_OVERLAY_ID}"]`);
+        overlay.classList.add("rd-open");
+        overlay.querySelector<HTMLElement>(".rd-overlay-close")?.focus();
+      };
+      overlay.classList.add("rd-js");
+      adopt();
       document.addEventListener("click", onClick);
       document.addEventListener("keydown", onKey);
+      window.addEventListener("hashchange", adopt);
       cleanups.push(() => {
         document.removeEventListener("click", onClick);
         document.removeEventListener("keydown", onKey);
+        window.removeEventListener("hashchange", adopt);
       });
     }
 

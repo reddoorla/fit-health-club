@@ -36,6 +36,16 @@ export function hydrateLocationTabs(root: Document = document): () => void {
       slides.findIndex((el) => el.style.display !== "none"),
     );
     let timer: ReturnType<typeof setTimeout> | undefined;
+    // The cleanup of a slide still moving. A click inside the 500ms runs it at
+    // once: cancelling it instead left the outgoing slide absolute, and choosing
+    // that slide later emptied the track to 1px (review round 2).
+    let settle: (() => void) | undefined;
+    const finish = () => {
+      clearTimeout(timer);
+      const fn = settle;
+      settle = undefined;
+      fn?.();
+    };
     track.style.position = "relative";
     track.style.overflow = "hidden";
 
@@ -48,7 +58,7 @@ export function hydrateLocationTabs(root: Document = document): () => void {
 
     const show = (i: number) => {
       if (i === at) return;
-      clearTimeout(timer);
+      finish();
       const from = slides[at]!;
       const to = slides[i]!;
       const dir = i > at ? 1 : -1;
@@ -67,7 +77,7 @@ export function hydrateLocationTabs(root: Document = document): () => void {
       to.style.transition = `transform ${SLIDE_MS}ms ease-in-out`;
       to.style.transform = "translateX(0%)";
       from.style.transform = `translateX(${-dir * 100}%)`;
-      timer = setTimeout(() => {
+      settle = () => {
         from.style.display = "none";
         from.style.position = "";
         from.style.top = "";
@@ -75,7 +85,8 @@ export function hydrateLocationTabs(root: Document = document): () => void {
         from.style.transition = "";
         from.style.transform = "translateX(0%)";
         to.style.transition = "";
-      }, SLIDE_MS);
+      };
+      timer = setTimeout(finish, SLIDE_MS);
     };
 
     tabs.forEach((tab, i) => {
@@ -97,7 +108,7 @@ export function hydrateLocationTabs(root: Document = document): () => void {
       });
     });
     mark(at);
-    cleanups.push(() => clearTimeout(timer));
+    cleanups.push(finish);
   }
   return () => {
     for (const fn of cleanups) fn();

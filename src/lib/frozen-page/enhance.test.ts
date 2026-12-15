@@ -207,7 +207,9 @@ describe("the home page's Join Now overlay", () => {
   });
 
   it("opens by :target without JavaScript", () => {
-    expect(FROZEN_ENHANCE_CSS).toContain(".rd-overlay:target,.rd-overlay.rd-open{display:block}");
+    expect(FROZEN_ENHANCE_CSS).toContain(
+      ".rd-overlay:target:not(.rd-js),.rd-overlay.rd-open{display:block}",
+    );
   });
 });
 
@@ -217,7 +219,7 @@ describe("darkenOrangeText", () => {
       ".buttons0,a{color:#fd802c}.buttons4{border:.5px solid #fd802c;color:#fd802c;border-top:0}.x{background-color:#fd802c}";
     expect(darkenOrangeText(css)).toBe(
       `.buttons0,a{color:${TEXT_ORANGE}}.buttons4{border:.5px solid #fd802c;color:${TEXT_ORANGE};border-top:0}.x{background-color:#fd802c}` +
-        `.blocks1 .buttons0,.blocks1 .buttons4{color:${TEXT_ORANGE_ON_SLATE}}`,
+        `.blocks1 .buttons0{color:${TEXT_ORANGE_ON_SLATE}}`,
     );
   });
 

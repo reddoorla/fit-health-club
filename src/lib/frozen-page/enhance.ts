@@ -166,7 +166,7 @@ export const TEXT_ORANGE_ON_SLATE = "#feb381";
 export function darkenOrangeText(css: string): string {
   return (
     css.replace(/([{;])color:#fd802c(?=[;}])/gi, `$1color:${TEXT_ORANGE}`) +
-    `.blocks1 .buttons0,.blocks1 .buttons4{color:${TEXT_ORANGE_ON_SLATE}}`
+    `.blocks1 .buttons0{color:${TEXT_ORANGE_ON_SLATE}}`
   );
 }
 
@@ -260,25 +260,31 @@ export const FROZEN_ENHANCE_CSS = [
   // `.overlay-container` inline style, shown when targeted (no JS) or opened
   // by FrozenPage. The section inside it was `display:none` on the page.
   ".rd-overlay{display:none;position:fixed;inset:0;overflow:hidden auto;z-index:20;text-align:center;white-space:nowrap}",
-  ".rd-overlay:target,.rd-overlay.rd-open{display:block}",
+  // Once the page is hydrated (`rd-js`), the open class alone shows it, so a
+  // `:target` the URL no longer names cannot hold it open after Escape.
+  ".rd-overlay:target:not(.rd-js),.rd-overlay.rd-open{display:block}",
   ".rd-overlay #page-block-14{display:block}",
   ".rd-overlay-close:focus-visible{outline:2px solid #00233f;outline-offset:4px}",
   // Live's overlay stops the page scrolling under it (body overflow hidden).
-  "body:has(.rd-overlay.rd-open),body:has(.rd-overlay:target){overflow:hidden}",
+  "body:has(.rd-overlay.rd-open),body:has(.rd-overlay:target:not(.rd-js)){overflow:hidden}",
   // The location pages' "Center Features" tiles: live's script adds a slate
   // wash holding the tile's detail lines, faded in on hover (250ms). The wash
   // is in the template at opacity 0; hover shows it, without a script.
   '.cagriditem[data-prototype^="custom_fd73f5f7"] .camediaload>div[style*="opacity: 0"]{transition:opacity .25s ease-in-out}',
   '.cagriditem[data-prototype^="custom_fd73f5f7"] .camediaload:hover>div[style*="opacity: 0"]{opacity:1!important}',
+  // Live's script sets the photo box relative, so the wash covers the photo
+  // and stops above the caption; without it the wash ran 23px over the caption.
+  '.cagriditem[data-prototype^="custom_fd73f5f7"] .camediaload{position:relative}',
   // The decoded "E-mail Us" address was Cloudflare's plain span on live, white
   // on slate with no underline; as a link it keeps that look.
   '.blocks1 a[href^="mailto:"]:not([class]){color:inherit;text-decoration:none}',
   // Live's Submit has no focus style; here it has one.
   '.forms0-form button[type="submit"]:focus-visible{outline:2px solid #00233f;outline-offset:3px}',
-  // Live's home slider shows a portrait photograph on each slide at 600px and
-  // narrower; scripts/frozen/mobile-swaps.mjs carries it in this property.
+  // Live's home slider shows a portrait photograph on each slide below 600px
+  // (at 600 itself live keeps the landscape one; review round 2);
+  // scripts/frozen/mobile-swaps.mjs carries it in this property.
   // LEDGER "[patch] mobile photographs".
-  '@media (max-width:600px){[style*="--rd-swap-600:"]{background-image:var(--rd-swap-600)!important}}',
+  '@media (max-width:599.98px){[style*="--rd-swap-600:"]{background-image:var(--rd-swap-600)!important}}',
   // The location pages' photo strip (`grid-5-140`): live's script sizes its
   // thumbnails at load to as many 140px columns as fit, up to five, so a
   // phone shows two and a small tablet three (measured on live 12-15: 50% to

@@ -3610,6 +3610,19 @@
         "media_url": null
       },
       {
+        "key": "e.1",
+        "kind": "text",
+        "text": [
+          {
+            "type": "paragraph",
+            "text": "thepointe@lifestart.net",
+            "spans": []
+          }
+        ],
+        "image": {},
+        "media_url": null
+      },
+      {
         "key": "h.t67",
         "kind": "text",
         "text": [
@@ -3775,6 +3788,19 @@
         "media_url": null
       },
       {
+        "key": "e.2",
+        "kind": "text",
+        "text": [
+          {
+            "type": "paragraph",
+            "text": "rguess@aagfitness.com",
+            "spans": []
+          }
+        ],
+        "image": {},
+        "media_url": null
+      },
+      {
         "key": "h.t78",
         "kind": "text",
         "text": [
@@ -3833,6 +3859,19 @@
           {
             "type": "paragraph",
             "text": "Read More",
+            "spans": []
+          }
+        ],
+        "image": {},
+        "media_url": null
+      },
+      {
+        "key": "e.3",
+        "kind": "text",
+        "text": [
+          {
+            "type": "paragraph",
+            "text": "{{email}}",
             "spans": []
           }
         ],
@@ -6243,6 +6282,19 @@
         "media_url": null
       },
       {
+        "key": "e.1",
+        "kind": "text",
+        "text": [
+          {
+            "type": "paragraph",
+            "text": "rguess@aagfitness.com",
+            "spans": []
+          }
+        ],
+        "image": {},
+        "media_url": null
+      },
+      {
         "key": "h.t71",
         "kind": "text",
         "text": [
@@ -6301,6 +6353,19 @@
           {
             "type": "paragraph",
             "text": "Read More",
+            "spans": []
+          }
+        ],
+        "image": {},
+        "media_url": null
+      },
+      {
+        "key": "e.2",
+        "kind": "text",
+        "text": [
+          {
+            "type": "paragraph",
+            "text": "{{email}}",
             "spans": []
           }
         ],
@@ -8781,6 +8846,19 @@
         "media_url": null
       },
       {
+        "key": "e.1",
+        "kind": "text",
+        "text": [
+          {
+            "type": "paragraph",
+            "text": "rguess@aagfitness.com",
+            "spans": []
+          }
+        ],
+        "image": {},
+        "media_url": null
+      },
+      {
         "key": "h.t73",
         "kind": "text",
         "text": [
@@ -8839,6 +8917,19 @@
           {
             "type": "paragraph",
             "text": "Read More",
+            "spans": []
+          }
+        ],
+        "image": {},
+        "media_url": null
+      },
+      {
+        "key": "e.2",
+        "kind": "text",
+        "text": [
+          {
+            "type": "paragraph",
+            "text": "{{email}}",
             "spans": []
           }
         ],
@@ -11319,6 +11410,19 @@
         "media_url": null
       },
       {
+        "key": "e.1",
+        "kind": "text",
+        "text": [
+          {
+            "type": "paragraph",
+            "text": "rguess@aagfitness.com",
+            "spans": []
+          }
+        ],
+        "image": {},
+        "media_url": null
+      },
+      {
         "key": "h.t73",
         "kind": "text",
         "text": [
@@ -11377,6 +11481,19 @@
           {
             "type": "paragraph",
             "text": "Read More",
+            "spans": []
+          }
+        ],
+        "image": {},
+        "media_url": null
+      },
+      {
+        "key": "e.2",
+        "kind": "text",
+        "text": [
+          {
+            "type": "paragraph",
+            "text": "{{email}}",
             "spans": []
           }
         ],

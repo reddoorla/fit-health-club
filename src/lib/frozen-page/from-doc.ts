@@ -25,7 +25,12 @@ export interface FrozenRenderSlot {
 }
 
 const escapeHtml = (s: string): string =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    // A text slot also fills an attribute (a coach's `mailto:` address).
+    .replace(/"/g, "&quot;");
 
 export function frozenSlotsFromDoc(slots: FrozenDocSlot[]): FrozenRenderSlot[] {
   return slots.map((s) => {

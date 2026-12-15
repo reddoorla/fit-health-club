@@ -129,7 +129,7 @@ export function decodeEntities(s) {
  */
 export function emailSlots(template) {
   return new Map(
-    [...template.matchAll(/href="mailto:([^"]+)"[^>]*>⟦t:([^⟧]+)⟧/g)].map((m) => [
+    [...template.matchAll(/href="mailto:([^"⟦]+)"[^>]*>⟦t:([^⟧]+)⟧/g)].map((m) => [
       /** @type {string} */ (m[2]),
       decodeEntities(/** @type {string} */ (m[1])),
     ]),
@@ -185,15 +185,30 @@ export function imageField(a, alt) {
   };
 }
 
+/** A coach's Contact address slot (scripts/frozen/clean-template.mjs). */
+export const COACH_EMAIL_KEY = /^e\.\d+$/;
+
 /**
  * One page's slot group, in the Migration API's shape.
- * @param {{ template: string, manifest: { slots: ManifestSlot[] }, assets: Map<string, Asset>, altText: AltText }} input
+ * @param {{ template: string, manifest: { slots: ManifestSlot[] }, assets: Map<string, Asset>, altText: AltText, coachEmails?: Record<string, string> }} input
  * @returns {any[]}
  */
-export function buildSlots({ template, manifest, assets, altText }) {
+export function buildSlots({ template, manifest, assets, altText, coachEmails = {} }) {
   const emails = emailSlots(template);
   const byKey = new Map(manifest.slots.map((s) => [s.key, s]));
   return templateSlots(template).map(({ key, kind }) => {
+    // The freeze never saw these: live's script filled them after it ran.
+    if (COACH_EMAIL_KEY.test(key)) {
+      const text = coachEmails[key];
+      if (!text) throw new Error(`no coach address for slot ${key}`);
+      return {
+        key,
+        kind,
+        text: [{ type: "paragraph", text, spans: [] }],
+        image: {},
+        media_url: null,
+      };
+    }
     const from = byKey.get(key);
     if (!from) throw new Error(`the freeze manifest has no slot ${key}`);
     if (from.kind !== kind) throw new Error(`slot ${key} is ${from.kind} in the manifest`);
@@ -325,6 +340,8 @@ async function main() {
   const capturedSha = new Map(capture.files.map((/** @type {any} */ f) => [f.url, f.sha256]));
   /** @type {AltText} */
   const altText = JSON.parse(await readFile(join(here, "alt-text.json"), "utf8"));
+  /** @type {Record<string, Record<string, string>>} */
+  const coachEmails = JSON.parse(await readFile(join(here, "coach-emails.json"), "utf8"));
 
   const prismic = await import("@prismicio/client");
   const writeClient = prismic.createWriteClient(REPOSITORY, { writeToken: token });
@@ -380,6 +397,7 @@ async function main() {
       manifest: /** @type {any} */ (manifests[uid]),
       assets,
       altText,
+      coachEmails: coachEmails[uid] ?? {},
     });
     const title = /** @type {Record<string, string>} */ (TITLES)[uid];
     docs[uid] = {

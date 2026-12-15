@@ -313,6 +313,30 @@ test(
   },
 );
 
+test(
+  "the location picker opened by its URL traps Tab and closes on Escape",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // A shared link, the back button, or a click before hydration sets the hash.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${frozenPath("home")}#rd-locations`);
+    await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
+    const dialog = page.getByRole("dialog", { name: /location/i });
+    await expect(dialog).toBeVisible();
+    await expect(page.locator(".rd-overlay-close")).toBeFocused();
+    for (const key of ["Tab", "Tab", "Tab", "Tab", "Tab", "Tab", "Shift+Tab"]) {
+      await page.keyboard.press(key);
+      expect(
+        await page.evaluate(() => !!document.activeElement?.closest("#rd-locations")),
+        key,
+      ).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    expect(new URL(page.url()).hash).toBe("");
+  },
+);
+
 for (const uid of LOCATION_UIDS) {
   test(
     `${uid}: the footer's and body's section links go to home's bands, as live's /#N do`,
@@ -351,7 +375,7 @@ test("a malformed fragment does not break the page", { tag: "@smoke" }, async ({
 });
 
 test(
-  "home's slider shows its portrait photographs at 600px and under, as live's does",
+  "home's slider shows its portrait photographs below 600px, as live's does",
   { tag: "@smoke" },
   async ({ page }) => {
     const shown = async () =>
@@ -366,7 +390,8 @@ test(
     expect(narrow.length).toBeGreaterThan(0);
     const src = (v: string) => /url\(["']?([^"')]+)/.exec(v)?.[1];
     for (const { bg, swap } of narrow) expect(src(bg)).toBe(src(swap));
-    await open(page, "home", 1280);
+    // At 600 itself live keeps the landscape photograph.
+    await open(page, "home", 600);
     for (const { bg, swap } of await shown()) expect(src(bg)).not.toBe(src(swap));
   },
 );
@@ -445,6 +470,8 @@ for (const outcome of ["success", "failure"] as const) {
 }
 
 test("home's location tabs choose the slide, as live's do", { tag: "@smoke" }, async ({ page }) => {
+  // The harness reduces motion, which skips the slide; a visitor gets it.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   for (const width of [1280, 390]) {
     await open(page, "home", width);
     const tabs = page.locator("#page-block-2 a.buttons2, #page-block-2 a.buttons3");
@@ -469,9 +496,28 @@ test("home's location tabs choose the slide, as live's do", { tag: "@smoke" }, a
       .evaluate((el) => (el as HTMLElement).offsetHeight);
     await tabs.nth(2).click();
     await page.waitForTimeout(250);
-    expect(
-      await page.locator("#page-block-3").evaluate((el) => (el as HTMLElement).offsetHeight),
-    ).toBe(h);
+    const band = () =>
+      page.locator("#page-block-3").evaluate((el) => (el as HTMLElement).offsetHeight);
+    expect(await band()).toBe(h);
+    // A second click while a slide is still moving, then back to the slide it
+    // interrupted: the track kept that slide absolute and fell to 1px (review
+    // round 2).
+    await expect.poll(visible, `${width}px, settled on 2`).toEqual([2]);
+    // Both in one task, so the second always lands inside the first's 500ms.
+    await page.evaluate(() => {
+      const t = document.querySelectorAll<HTMLElement>(
+        "#page-block-2 a.buttons2, #page-block-2 a.buttons3",
+      );
+      t[1]!.click();
+      t[3]!.click();
+    });
+    await expect.poll(visible, `${width}px, interrupted`).toEqual([3]);
+    await tabs.nth(2).click();
+    await expect.poll(visible, `${width}px, back to the interrupted one`).toEqual([2]);
+    await expect.poll(band, `${width}px, band after the interrupted slide`).toBe(h);
+    await tabs.nth(1).click();
+    await expect.poll(visible, `${width}px, back to the one cut short`).toEqual([1]);
+    await expect.poll(band, `${width}px, band after the slide cut short`).toBe(h);
   }
 });
 
@@ -499,19 +545,57 @@ test("a coach's Read More opens the bio in place", { tag: "@smoke" }, async ({ p
   void y;
 });
 
+for (const uid of LOCATION_UIDS) {
+  test(
+    `${uid}: each coach's Contact link mails the address live's feed fills in`,
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await open(page, uid, 1280);
+      const hrefs = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLAnchorElement>("a.feed-contact")]
+          .filter((a) => a.getClientRects().length)
+          .map((a) => a.getAttribute("href")!),
+      );
+      expect(hrefs.length).toBeGreaterThan(0);
+      for (const href of hrefs) expect(href).toMatch(/^mailto:[^\s@{}]+@[^\s@{}]+\.\w+$/);
+    },
+  );
+}
+
 test(
   "a center feature's details show on hover, as live's do",
   { tag: "@smoke" },
   async ({ page }) => {
-    await open(page, LOCATION_UIDS[0]!, 1280);
-    const tile = page
-      .locator('.cagriditem[data-prototype^="custom_fd73f5f7"] .camediaload')
-      .first();
-    const wash = tile.locator('> div[style*="opacity: 0"]');
-    await tile.scrollIntoViewIfNeeded();
-    expect(await wash.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
-    await tile.hover();
-    await expect.poll(() => wash.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    for (const width of [1280, 390]) {
+      await open(page, LOCATION_UIDS[0]!, width);
+      const tile = page
+        .locator('.cagriditem[data-prototype^="custom_fd73f5f7"] .camediaload')
+        .first();
+      const wash = tile.locator('> div[style*="opacity: 0"]');
+      await tile.scrollIntoViewIfNeeded();
+      expect(await wash.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+      await tile.hover();
+      await expect.poll(() => wash.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+      // The wash covers the photo, not the tile's caption under it.
+      const covered = await tile.evaluate((media) => {
+        const item = media.closest(".cagriditem")!;
+        const wash = media.querySelector(':scope > div[style*="opacity: 0"]')!;
+        return [...item.querySelectorAll<HTMLElement>("*")]
+          .filter(
+            (el) =>
+              !media.contains(el) &&
+              !el.childElementCount &&
+              el.textContent!.trim() &&
+              el.offsetParent,
+          )
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return wash.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+          })
+          .map((el) => el.textContent!.trim());
+      });
+      expect(covered, `${width}px`).toEqual([]);
+    }
   },
 );
 
