@@ -158,12 +158,15 @@ export const TEXT_ORANGE_ON_SLATE = "#feb381";
  * axe's serious `color-contrast` on every page (12-15). Only `color`
  * declarations change, in place, so the stylesheet's cascade is live's; the
  * borders and underlines keep live's orange. On the slate bands (`.blocks1`)
- * the links take a light orange instead. LEDGER "[a11y] orange text".
+ * the one orange text live has there, `.buttons0` ("Class Schedule"), takes a
+ * light orange instead; every other link on slate is white on live
+ * (`.buttons1`–`.buttons3`), and stays so (review round 1: a rule on every
+ * `.blocks1 a` turned them peach). LEDGER "[a11y] orange text".
  */
 export function darkenOrangeText(css: string): string {
   return (
     css.replace(/([{;])color:#fd802c(?=[;}])/gi, `$1color:${TEXT_ORANGE}`) +
-    `.blocks1 a{color:${TEXT_ORANGE_ON_SLATE}}`
+    `.blocks1 .buttons0,.blocks1 .buttons4{color:${TEXT_ORANGE_ON_SLATE}}`
   );
 }
 
@@ -232,6 +235,8 @@ export const FROZEN_ENHANCE_CSS = [
   // below, its focus rings the menu button.
   "@media not all and (max-width:800px){#navigation0-menuicon{display:none}}",
   "#navigation0-menuicon:focus-visible~.navigation0-menu .navigation0-menuiconholder{outline:2px solid #c85102;outline-offset:6px}",
+  // Open, the menu is slate, where #c85102 is 1.76:1: the ring turns white.
+  "#navigation0-menuicon:checked:focus-visible~.navigation0-menu .navigation0-menuiconholder{outline-color:#fff}",
   // The sticky-over nav (nav.ts, placeStickyOverNav). Open, live's script
   // fixes it over the whole screen, stops the page scrolling and moves the
   // close button to the top corner (measured on live 12-15 at 390 and 1280:
@@ -258,6 +263,18 @@ export const FROZEN_ENHANCE_CSS = [
   ".rd-overlay:target,.rd-overlay.rd-open{display:block}",
   ".rd-overlay #page-block-14{display:block}",
   ".rd-overlay-close:focus-visible{outline:2px solid #00233f;outline-offset:4px}",
+  // Live's overlay stops the page scrolling under it (body overflow hidden).
+  "body:has(.rd-overlay.rd-open),body:has(.rd-overlay:target){overflow:hidden}",
+  // The location pages' "Center Features" tiles: live's script adds a slate
+  // wash holding the tile's detail lines, faded in on hover (250ms). The wash
+  // is in the template at opacity 0; hover shows it, without a script.
+  '.cagriditem[data-prototype^="custom_fd73f5f7"] .camediaload>div[style*="opacity: 0"]{transition:opacity .25s ease-in-out}',
+  '.cagriditem[data-prototype^="custom_fd73f5f7"] .camediaload:hover>div[style*="opacity: 0"]{opacity:1!important}',
+  // The decoded "E-mail Us" address was Cloudflare's plain span on live, white
+  // on slate with no underline; as a link it keeps that look.
+  '.blocks1 a[href^="mailto:"]:not([class]){color:inherit;text-decoration:none}',
+  // Live's Submit has no focus style; here it has one.
+  '.forms0-form button[type="submit"]:focus-visible{outline:2px solid #00233f;outline-offset:3px}',
   // Live's home slider shows a portrait photograph on each slide at 600px and
   // narrower; scripts/frozen/mobile-swaps.mjs carries it in this property.
   // LEDGER "[patch] mobile photographs".

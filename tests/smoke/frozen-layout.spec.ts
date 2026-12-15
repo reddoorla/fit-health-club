@@ -144,29 +144,35 @@ for (const uid of UIDS) {
       await open(page, uid, 1010);
       for (let w = 680; w <= 1010; w += 10) {
         await page.setViewportSize({ width: w, height: 800 });
-        const over = await page.evaluate(() => {
-          const walker = document.createTreeWalker(
-            document.querySelector("#page-content")!,
-            NodeFilter.SHOW_TEXT,
-          );
-          const hits: string[] = [];
-          let n: Node | null;
-          while ((n = walker.nextNode())) {
-            const el = n.parentElement!;
-            if (!n.textContent!.trim() || !el.offsetParent) continue;
-            const col = el.closest(".block-content, .cagriditem, .ib");
-            if (!col) continue;
-            const c = col.getBoundingClientRect();
-            if (c.width < 5) continue;
-            const range = document.createRange();
-            range.selectNodeContents(n);
-            const q = range.getBoundingClientRect();
-            if (q.width && Math.max(q.right - c.right, c.left - q.left) > 1)
-              hits.push(n.textContent!.trim().slice(0, 30));
-          }
-          return hits;
-        });
-        expect(over, `text past its column at ${w}px`).toEqual([]);
+        // Polled: in the frame of a resize a line can sit past its column
+        // before it rewraps (seen at 920px, review round 2); a visitor sees
+        // the settled page. A line that stays past it still fails.
+        const measure = () =>
+          page.evaluate(() => {
+            const walker = document.createTreeWalker(
+              document.querySelector("#page-content")!,
+              NodeFilter.SHOW_TEXT,
+            );
+            const hits: string[] = [];
+            let n: Node | null;
+            while ((n = walker.nextNode())) {
+              const el = n.parentElement!;
+              if (!n.textContent!.trim() || !el.offsetParent) continue;
+              const col = el.closest(".block-content, .cagriditem, .ib");
+              if (!col) continue;
+              const c = col.getBoundingClientRect();
+              if (c.width < 5) continue;
+              const range = document.createRange();
+              range.selectNodeContents(n);
+              const q = range.getBoundingClientRect();
+              if (q.width && Math.max(q.right - c.right, c.left - q.left) > 1)
+                hits.push(n.textContent!.trim().slice(0, 30));
+            }
+            return hits;
+          });
+        await expect
+          .poll(measure, { message: `text past its column at ${w}px`, timeout: 2000 })
+          .toEqual([]);
       }
     },
   );
@@ -389,3 +395,133 @@ for (const outcome of ["success", "failure"] as const) {
     },
   );
 }
+
+test("home's location tabs choose the slide, as live's do", { tag: "@smoke" }, async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await open(page, "home", width);
+    const tabs = page.locator("#page-block-2 a.buttons2, #page-block-2 a.buttons3");
+    await expect(tabs).toHaveCount(4);
+    const visible = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("#page-block-3 .caslider > .cagriditem")]
+          .map(
+            (el, i) => [i, getComputedStyle(el).display, el.getBoundingClientRect().left] as const,
+          )
+          .filter(([, d, left]) => d !== "none" && Math.abs(left) < 2)
+          .map(([i]) => i),
+      );
+    for (const i of [2, 1, 3, 0]) {
+      await tabs.nth(i).click();
+      await expect(tabs.nth(i)).toHaveClass(/buttons2/);
+      await expect.poll(visible, `${width}px, tab ${i}`).toEqual([i]);
+    }
+    // The band holds its height while it slides (no layout shift).
+    const h = await page.locator("#page-block-3").evaluate((el) => el.offsetHeight);
+    await tabs.nth(2).click();
+    await page.waitForTimeout(250);
+    expect(await page.locator("#page-block-3").evaluate((el) => el.offsetHeight)).toBe(h);
+  }
+});
+
+test("a coach's Read More opens the bio in place", { tag: "@smoke" }, async ({ page }) => {
+  await open(page, LOCATION_UIDS[0]!, 1280);
+  const link = page.locator("a.feed-read-more").first();
+  const more = (await link.textContent())!.trim();
+  const body = link.locator("xpath=ancestor::*[@data-exec][1]").locator(".feed-container");
+  const closed = await body.evaluate((el) => el.getBoundingClientRect().height);
+  const y = await page.evaluate(() => window.scrollY);
+  await link.scrollIntoViewIfNeeded();
+  // Let the header settle (it becomes fixed on the way down).
+  await page.waitForTimeout(300);
+  const before = await page.evaluate(() => window.scrollY);
+  await link.click();
+  await expect(link).toHaveText("Read Less");
+  await expect(link).toHaveAttribute("aria-expanded", "true");
+  await expect
+    .poll(() => body.evaluate((el) => el.getBoundingClientRect().height))
+    .toBeGreaterThan(closed);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  expect(page.url()).not.toContain("#");
+  await link.click();
+  await expect(link).toHaveText(more);
+  void y;
+});
+
+test(
+  "a center feature's details show on hover, as live's do",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await open(page, LOCATION_UIDS[0]!, 1280);
+    const tile = page
+      .locator('.cagriditem[data-prototype^="custom_fd73f5f7"] .camediaload')
+      .first();
+    const wash = tile.locator('> div[style*="opacity: 0"]');
+    await tile.scrollIntoViewIfNeeded();
+    expect(await wash.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+    await tile.hover();
+    await expect.poll(() => wash.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  },
+);
+
+test(
+  "the slate bands' links are white, as live's, except Class Schedule",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    for (const uid of ["home", LOCATION_UIDS[0]!]) {
+      await open(page, uid, 1280);
+      const colours = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".blocks1 a")]
+          .filter((a) => a.offsetParent)
+          .map(
+            (a) =>
+              `${a.classList.contains("buttons0") ? "buttons0" : "other"} ${getComputedStyle(a).color}`,
+          ),
+      );
+      expect(colours.length).toBeGreaterThan(0);
+      for (const c of colours) {
+        // Live: every slate link is white but "Class Schedule" (`.buttons0`),
+        // which is orange; here it takes the AA light orange.
+        expect(c, uid).toBe(
+          c.startsWith("buttons0") ? "buttons0 rgb(254, 179, 129)" : "other rgb(255, 255, 255)",
+        );
+      }
+    }
+  },
+);
+
+test("the page holds still when the header becomes fixed", { tag: "@smoke" }, async ({ page }) => {
+  for (const width of [1280, 900, 390]) {
+    await open(page, "home", width);
+    const band = await page.locator("#page-block-0").evaluate((el) => el.offsetHeight);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), band + 80 - 200);
+    await page.waitForTimeout(300);
+    let last = await page.locator("#page-block-2").evaluate((el) => el.getBoundingClientRect().top);
+    let flipped = false;
+    for (let i = 0; i < 12; i++) {
+      await page.mouse.wheel(0, 40);
+      await page.waitForTimeout(120);
+      const top = await page
+        .locator("#page-block-2")
+        .evaluate((el) => el.getBoundingClientRect().top);
+      const fixed = await page
+        .locator("#navigation0")
+        .evaluate((el) => getComputedStyle(el).position === "fixed");
+      // One wheel step moves the content one step, flip or not.
+      expect(Math.abs(last - top - 40), `${width}px, step ${i}`).toBeLessThanOrEqual(2);
+      last = top;
+      flipped ||= fixed;
+    }
+    expect(flipped, `${width}px flipped`).toBe(true);
+  }
+});
+
+test(
+  "the location picker stops the page scrolling under it",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await open(page, "home", 1280);
+    await page.locator('a[href="#rd-locations"]').first().click();
+    await expect(page.getByRole("dialog", { name: /location/i })).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("hidden");
+  },
+);

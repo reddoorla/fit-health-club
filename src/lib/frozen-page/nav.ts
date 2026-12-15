@@ -54,10 +54,21 @@ export function hydrateStickyOverNav(): () => void {
     const next = shouldStick(stuck, window.scrollY, band.offsetHeight);
     if (next === stuck) return;
     stuck = next;
+    // The nav leaving the flow moves everything under it up by its height. Live's page holds still (Chrome's scroll anchoring absorbs
+    // it there); here the anchor is lost with the nav's position change, so
+    // the move is measured on the band under the nav and scrolled back
+    // (review round 1: a 61 to 79px jump at the flip). Re-entering the flow,
+    // at the top of the page, needs nothing: there is nothing above to hold.
+    const under = nav.nextElementSibling;
+    const before = under?.getBoundingClientRect().top;
     nav.classList.toggle(STUCK_CLASS, stuck);
     nav.setAttribute("style", stuck ? NAV_STUCK : NAV_IN_FLOW);
-    if (jump && performance.now() - jump.at < REAIM_WINDOW_MS)
+    if (jump && performance.now() - jump.at < REAIM_WINDOW_MS) {
       document.getElementById(jump.id)?.scrollIntoView();
+    } else if (stuck && under && before !== undefined) {
+      const moved = under.getBoundingClientRect().top - before;
+      if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, behavior: "instant" });
+    }
     jump = null;
   };
   aim();

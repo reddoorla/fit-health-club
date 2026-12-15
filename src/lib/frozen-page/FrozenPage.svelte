@@ -12,6 +12,8 @@
   import { hydrateStickyOverNav } from "$lib/frozen-page/nav";
   import { hydrateContactForm } from "$lib/frozen-page/form-client";
   import type { ContactFormState } from "$lib/frozen-page/form";
+  import { hydrateLocationTabs } from "$lib/frozen-page/tabs";
+  import { hydrateReadMore } from "$lib/frozen-page/feeds";
   import { LOCATIONS_OVERLAY_ID } from "$lib/frozen-page/enhance";
   import * as env from "$app/env/public";
   import { substitute, styleTag, type SlotValue } from "$lib/frozen-page/substitute";
@@ -134,6 +136,10 @@
     cleanups.push(hydrateCarousels());
     // The location pages' photo strips page by view (strip.ts).
     cleanups.push(hydrateStrips());
+    // Home's location tabs choose its slider's slide; the coaches' Read More
+    // opens their bios (tabs.ts, feeds.ts).
+    cleanups.push(hydrateLocationTabs());
+    cleanups.push(hydrateReadMore());
 
     // The contact form: submitted in place, with Turnstile (form-client.ts).
     cleanups.push(hydrateContactForm(env.PUBLIC_TURNSTILE_SITE_KEY?.trim()));
