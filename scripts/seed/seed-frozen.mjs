@@ -280,6 +280,27 @@ export function bySha(assets) {
  * @param {Record<string, string>} recorded
  * @returns {{ action: "update", id: string } | { action: "create" }}
  */
+/** The published document of `uid`, or null when there is none. The Content
+ *  API's query parser knows a type's own fields only once a document of that
+ *  type is published, so before the first publish `getByUID` fails with
+ *  "unexpected field 'my.frozen_page.uid'" rather than "not found" (12-16:
+ *  the repository's `types` list named the type by then, so it is no guide).
+ *  A `document.type` query needs no type field: no published document of the
+ *  type means nothing to update. Any other failure stops the run rather than
+ *  creating a second document.
+ *  @param {any} client  @param {string} uid
+ *  @param {{ NotFoundError: any, filter: { at: (path: string, value: string) => string } }} prismic */
+export async function findPublished(client, uid, prismic) {
+  const any = await client.get({
+    filters: [prismic.filter.at("document.type", TYPE)],
+    pageSize: 1,
+  });
+  if (!any.total_results_size) return null;
+  return client
+    .getByUID(TYPE, uid)
+    .catch((e) => (e instanceof prismic.NotFoundError ? null : Promise.reject(e)));
+}
+
 export function plan(uid, published, recorded) {
   if (published) return { action: "update", id: published.id };
   const id = recorded[uid];
@@ -425,11 +446,7 @@ async function main() {
   /** @type {Array<[string, any]>} */
   const created = [];
   for (const uid of PAGES) {
-    // Only "not found" means there is nothing published to update; any other
-    // failure stops the run rather than creating a second document.
-    const published = await client
-      .getByUID(TYPE, uid)
-      .catch((e) => (e instanceof prismic.NotFoundError ? null : Promise.reject(e)));
+    const published = await findPublished(client, uid, prismic);
     const p = plan(uid, published, recorded);
     const doc = { type: TYPE, uid, lang: LANG, data: docs[uid] };
     console.log(`${TYPE}/${uid}: ${p.action}${p.action === "update" ? ` ${p.id}` : ""}`);
