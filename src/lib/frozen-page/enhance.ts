@@ -286,6 +286,9 @@ export const FROZEN_ENHANCE_CSS = [
   '.blocks1 a[href^="mailto:"]:not([class]){color:inherit;text-decoration:none}',
   // Live's Submit has no focus style; here it has one.
   '.forms0-form button[type="submit"]:focus-visible{outline:2px solid #00233f;outline-offset:3px}',
+  // Each photograph's phone rendition (image-widths.ts), for screens up to
+  // 800px. Before the slider's portrait swap below, which must win under 600.
+  '@media (max-width:800px){[style*="--rd-phone:"]{background-image:var(--rd-phone)!important}}',
   // Live's home slider shows a portrait photograph on each slide below 600px
   // (at 600 itself live keeps the landscape one; review round 2);
   // scripts/frozen/mobile-swaps.mjs carries it in this property.

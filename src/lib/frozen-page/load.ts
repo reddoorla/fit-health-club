@@ -1,6 +1,7 @@
 import { frozenSlotsFromDoc, type FrozenRenderSlot } from "./from-doc";
 import { getFrozenPageDoc, type FrozenPageDoc } from "./frozen-page-doc";
 import { frozenArtifacts, type FrozenArtifact } from "./artifacts";
+import { sizeImage } from "./image-widths";
 
 // Production frozen-page resolution for the shared `[[preview]]` routes. A repo is
 // a frozen site iff it has BOTH a committed per-uid template artifact AND a
@@ -25,13 +26,16 @@ export interface FrozenPageData {
 
 /** Compose a committed artifact + a Prismic `frozen_page` doc into the render
  * shape `<FrozenPage>` wants. Slots are decoded via the shared mapper; SEO meta
- * comes from the doc (same keys as `pageMeta`). */
+ * comes from the doc (same keys as `pageMeta`). Each image is sized by the
+ * width its slot paints (image-widths.ts). */
 export function buildFrozenData(art: FrozenArtifact, doc: FrozenPageDoc): FrozenPageData {
   return {
     frozen: true,
     template: art.template,
     styleCss: art.styleCss,
-    slots: frozenSlotsFromDoc(doc.data.slots),
+    slots: frozenSlotsFromDoc(doc.data.slots).map((s) =>
+      s.kind === "image" ? { ...s, ...sizeImage(s.url, s.width, art.widths[s.key]) } : s,
+    ),
     title: doc.data.title ?? "",
     meta_title: doc.data.meta_title || undefined,
     meta_description: doc.data.meta_description || undefined,

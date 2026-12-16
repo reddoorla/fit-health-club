@@ -1,0 +1,88 @@
+// Size each frozen image by the width it paints (P1-145, continuation 4).
+//
+// Prismic's image URLs ask imgix for the original (`?auto=format,compress`,
+// no `w`), so P5 on #5's preview sent home 672KB of photographs against live's
+// 144KB: one 3900px photo was 261KB where live sends a 16KB `w:600`, and
+// Lighthouse mobile performance read 89 against live's 96.
+//
+// Each image slot's painted width was measured on the five pages, every 10px
+// from 320 to 1440 (`scripts/frozen/measure-image-widths.mjs`), and committed
+// as `frozen/<uid>.widths.json`: the widest the background draws (CSS px,
+// after `cover`/`contain`) above 800px, and at or below it. A slot gets two
+// renditions from those:
+// - desktop: twice its painted width, up to 2200 (what live's own loader sends
+//   a 1440 screen at 2x is `w:2200`);
+// - phone (800px and narrower): twice its painted width, up to 800 (live sends
+//   a 390 phone at 3x `w:800`).
+// Each rounded up to 100, and never wider than the image itself: imgix's
+// default `fit=clip` scales up.
+//
+// The desktop URL stays in the element's inline `background-image`; a phone
+// URL that differs rides beside it in `--rd-phone`, which one media rule in
+// FROZEN_ENHANCE_CSS swaps in. Both are in the markup before the first paint,
+// so the browser fetches only the one that applies.
+
+/** A slot's widest painted width in CSS px per tier; 0 where it never paints. */
+export interface PaintedWidths {
+  desktop: number;
+  phone: number;
+}
+
+export const DENSITY = 2;
+export const DESKTOP_CAP = 2200;
+export const PHONE_CAP = 800;
+/** The phone tier's upper bound, in CSS px (the media rule's `max-width`). */
+export const PHONE_MAX_VIEWPORT = 800;
+const STEP = 100;
+
+const IMGIX_HOST = "images.prismic.io";
+
+/** The `w` to ask for: `painted` px at DENSITY, rounded up to STEP, capped at
+ *  `cap` and at the image's own width when it is known. */
+export function renditionWidth(painted: number, own: number | undefined, cap: number): number {
+  const wanted = Math.ceil((painted * DENSITY) / STEP) * STEP;
+  return Math.min(wanted, cap, own && own > 0 ? own : Infinity);
+}
+
+/**
+ * `url` asking imgix for `w` px. An existing `w` (Prismic writes one when an
+ * editor crops) is replaced and its `h` dropped, so imgix keeps the crop's
+ * aspect; every other parameter, `rect` included, is kept. A URL on any other
+ * host, or one that does not parse, is returned unchanged.
+ */
+export function withWidth(url: string, w: number): string {
+  const u = imgixUrl(url);
+  if (!u) return url;
+  u.searchParams.delete("h");
+  u.searchParams.set("w", String(w));
+  return u.toString();
+}
+
+function imgixUrl(url: string): URL | null {
+  try {
+    const u = new URL(url);
+    return u.hostname === IMGIX_HOST ? u : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The desktop and phone URLs for one image slot. `painted` is the slot's
+ * measured entry; with none (a slot the measure never saw) each tier gets its
+ * cap. A tier the slot never paints in takes the other tier's rendition.
+ */
+export function sizeImage(
+  url: string | undefined,
+  own: number | undefined,
+  painted: PaintedWidths | undefined,
+): { url?: string; phoneUrl?: string } {
+  if (!url || !imgixUrl(url)) return { url };
+  const pw0 = renditionWidth(painted ? painted.phone : PHONE_CAP / DENSITY, own, PHONE_CAP);
+  const dw0 = renditionWidth(painted ? painted.desktop : DESKTOP_CAP / DENSITY, own, DESKTOP_CAP);
+  // A tier the slot never paints in (0) takes the other tier's rendition.
+  const dw = painted && !painted.desktop ? pw0 : dw0;
+  const pw = painted && !painted.phone ? dw0 : pw0;
+  const sized = withWidth(url, dw);
+  return pw === dw ? { url: sized } : { url: sized, phoneUrl: withWidth(url, pw) };
+}

@@ -6,11 +6,15 @@
 // frozen route branch never fires — that empty map is the scoping gate.
 // A frozen site's own repo commits its `<uid>.*` here (produced by the freeze).
 
+import type { PaintedWidths } from "./image-widths";
+
 export interface FrozenArtifact {
   /** Tokenized freeze template (`<uid>.html`). */
   template: string;
   /** Extracted `<style>` + reveal-force (`<uid>.style.css`). */
   styleCss: string;
+  /** Each image slot's measured painted width (`<uid>.widths.json`; image-widths.ts). */
+  widths: Record<string, PaintedWidths>;
 }
 
 const htmls = import.meta.glob("./frozen/*.html", {
@@ -25,6 +29,11 @@ const styles = import.meta.glob("./frozen/*.style.css", {
   eager: true,
 }) as Record<string, string>;
 
+const widths = import.meta.glob("./frozen/*.widths.json", {
+  import: "default",
+  eager: true,
+}) as Record<string, Record<string, PaintedWidths>>;
+
 const stem = (path: string, suffix: string): string =>
   path.slice(path.lastIndexOf("/") + 1, -suffix.length);
 
@@ -35,6 +44,7 @@ function collect(): Record<string, FrozenArtifact> {
     out[uid] = {
       template,
       styleCss: styles[`./frozen/${uid}.style.css`] ?? "",
+      widths: widths[`./frozen/${uid}.widths.json`] ?? {},
     };
   }
   return out;

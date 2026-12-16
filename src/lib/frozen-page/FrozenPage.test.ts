@@ -32,6 +32,26 @@ describe("FrozenPage", () => {
     expect(document.head.innerHTML).toContain(".x{color:red}");
   });
 
+  it("carries an image's phone rendition into the markup", () => {
+    const { container } = render(FrozenPage, {
+      props: {
+        template: `<div class="bg" style="background-image:url(⟦i:s0.i0⟧)"></div>`,
+        styleCss: "",
+        slots: [
+          {
+            key: "s0.i0",
+            kind: "image",
+            url: "https://images.prismic.io/x.jpg?w=2200",
+            phoneUrl: "https://images.prismic.io/x.jpg?w=800",
+          },
+        ],
+      },
+    });
+    expect(container.querySelector(".bg")?.getAttribute("style")).toContain(
+      "--rd-phone:url('https://images.prismic.io/x.jpg?w=800')",
+    );
+  });
+
   it("renders missing slots as empty without leaving a raw token", () => {
     const { container } = render(FrozenPage, {
       props: {
