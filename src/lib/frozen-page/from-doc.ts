@@ -12,7 +12,11 @@ export interface FrozenDocSlot {
   key: string;
   kind: string;
   text?: unknown;
-  image?: { url?: string | null; alt?: string | null } | null;
+  image?: {
+    url?: string | null;
+    alt?: string | null;
+    dimensions?: { width?: number | null } | null;
+  } | null;
   media_url?: string | null;
 }
 
@@ -22,6 +26,10 @@ export interface FrozenRenderSlot {
   text?: string;
   url?: string;
   alt?: string;
+  /** The Prismic image's own width (its crop's, when cropped); none for `media_url`. */
+  width?: number;
+  /** The rendition for screens 800px wide and narrower, when it differs (load.ts). */
+  phoneUrl?: string;
 }
 
 /** A coach's Contact address slot (scripts/frozen/clean-template.mjs). */
@@ -39,7 +47,8 @@ export function frozenSlotsFromDoc(slots: FrozenDocSlot[]): FrozenRenderSlot[] {
   return slots.map((s) => {
     if (s.kind === "image") {
       const url = s.image?.url || s.media_url || undefined;
-      return { key: s.key, kind: "image", url, alt: s.image?.alt ?? "" };
+      const width = s.image?.url ? (s.image.dimensions?.width ?? undefined) : undefined;
+      return { key: s.key, kind: "image", url, alt: s.image?.alt ?? "", width };
     }
     // An empty text slot renders `&nbsp;`, as live's markup has where a slot
     // is blank (the spacer line between the two leasing agents, `h.t10`): an

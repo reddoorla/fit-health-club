@@ -29,6 +29,7 @@
     text?: string;
     url?: string;
     alt?: string;
+    phoneUrl?: string;
   }
 
   let {
@@ -58,7 +59,10 @@
 
   const values = $derived(
     new Map<string, SlotValue>(
-      slots.map((s) => [s.key, s.kind === "image" ? { url: s.url, alt: s.alt } : { text: s.text }]),
+      slots.map((s) => [
+        s.key,
+        s.kind === "image" ? { url: s.url, alt: s.alt, phoneUrl: s.phoneUrl } : { text: s.text },
+      ]),
     ),
   );
   // The action's result is read once, at render: with JavaScript the form

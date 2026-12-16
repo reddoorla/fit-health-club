@@ -1,0 +1,90 @@
+{
+  "h.i0": {
+    "desktop": 200,
+    "phone": 200
+  },
+  "h.i1": {
+    "desktop": 300,
+    "phone": 300
+  },
+  "h.i2": {
+    "desktop": 1613,
+    "phone": 896
+  },
+  "h.i3": {
+    "desktop": 1440,
+    "phone": 800
+  },
+  "h.i4": {
+    "desktop": 288,
+    "phone": 205
+  },
+  "h.i5": {
+    "desktop": 288,
+    "phone": 205
+  },
+  "h.i6": {
+    "desktop": 288,
+    "phone": 205
+  },
+  "h.i7": {
+    "desktop": 288,
+    "phone": 205
+  },
+  "h.i8": {
+    "desktop": 288,
+    "phone": 205
+  },
+  "h.i9": {
+    "desktop": 466,
+    "phone": 665
+  },
+  "h.i10": {
+    "desktop": 388,
+    "phone": 552
+  },
+  "h.i11": {
+    "desktop": 465,
+    "phone": 662
+  },
+  "h.i12": {
+    "desktop": 414,
+    "phone": 427
+  },
+  "h.i13": {
+    "desktop": 465,
+    "phone": 663
+  },
+  "h.i14": {
+    "desktop": 414,
+    "phone": 427
+  },
+  "h.i15": {
+    "desktop": 414,
+    "phone": 427
+  },
+  "h.i16": {
+    "desktop": 453,
+    "phone": 645
+  },
+  "h.i17": {
+    "desktop": 465,
+    "phone": 662
+  },
+  "h.i18": {
+    "desktop": 465,
+    "phone": 663
+  },
+  "h.i19": {
+    "desktop": 465,
+    "phone": 663
+  },
+  "h.i20": {
+    "desktop": 1523,
+    "phone": 846
+  },
+  "h.i21": {
+    "desktop": 228,
+    "phone": 221
+  }
+}

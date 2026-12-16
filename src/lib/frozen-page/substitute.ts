@@ -11,10 +11,13 @@ export interface SlotValue {
   url?: string;
   /** For image slots — the Prismic image's alt text; empty means decorative. */
   alt?: string;
+  /** For image slots — the phone rendition, when it differs (image-widths.ts). */
+  phoneUrl?: string;
 }
 
 const TEXT_RE = /⟦t:([^⟧]+)⟧/g;
 const IMG_URL_RE = /url\(⟦i:([^⟧]+)⟧\)/g;
+const BG_IMG_RE = /background-image:url\(⟦i:([^⟧]+)⟧\)/g;
 const IMG_BARE_RE = /⟦i:([^⟧]+)⟧/g;
 /** Any residual token — a render bug if one survives substitution. */
 export const ANY_TOKEN_RE = /⟦[ti]:[^⟧]+⟧/;
@@ -108,15 +111,27 @@ function cssUrl(url: string | undefined): string {
   );
 }
 
+const cssUrlValue = (url: string | undefined): string => `url('${escapeAttr(cssUrl(url))}')`;
+
+/** The phone tier's custom property (FROZEN_ENHANCE_CSS swaps it in at 800px and below). */
+export const PHONE_VAR = "--rd-phone";
+
 /**
  * Replace every slot token in `template` with its value from `values`. A missing
  * key resolves to empty (never leaves a raw token). CSS `url(...)` image tokens
- * are quoted so query-string commas (`?auto=format,compress`) stay valid.
+ * are quoted so query-string commas (`?auto=format,compress`) stay valid. An
+ * element's own background whose slot has a phone rendition carries it in
+ * PHONE_VAR beside the desktop one (image-widths.ts).
  */
 export function substitute(template: string, values: Map<string, SlotValue>): string {
   return annotateAlts(template, values)
     .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
-    .replace(IMG_URL_RE, (_, key: string) => `url('${escapeAttr(cssUrl(values.get(key)?.url))}')`)
+    .replace(BG_IMG_RE, (_, key: string) => {
+      const v = values.get(key);
+      const phone = v?.phoneUrl ? `;${PHONE_VAR}:${cssUrlValue(v.phoneUrl)}` : "";
+      return `background-image:${cssUrlValue(v?.url)}${phone}`;
+    })
+    .replace(IMG_URL_RE, (_, key: string) => cssUrlValue(values.get(key)?.url))
     .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url)));
 }
 

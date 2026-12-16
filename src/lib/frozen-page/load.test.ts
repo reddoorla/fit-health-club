@@ -7,6 +7,7 @@ import type { FrozenPageDoc } from "./frozen-page-doc";
 const art: FrozenArtifact = {
   template: "<div>⟦t:s0.t0⟧<i style='background-image:url(⟦i:s0.i0⟧)'></i></div>",
   styleCss: ".x{color:red}",
+  widths: {},
 };
 
 const doc: FrozenPageDoc = {
@@ -45,6 +46,65 @@ describe("buildFrozenData", () => {
     expect(d.meta_image_alt).toBe("Storefront");
     expect(d.slots.find((s) => s.key === "s0.i0")?.url).toBe("https://images.prismic.io/x.jpg");
     expect(d.slots.find((s) => s.key === "s0.t0")?.text).toBe("Hi");
+  });
+});
+
+describe("buildFrozenData sizes each image by its slot's painted width", () => {
+  const sized = (widths: FrozenArtifact["widths"], width?: number) => {
+    const d = buildFrozenData(
+      { ...art, widths },
+      {
+        ...doc,
+        data: {
+          ...doc.data,
+          slots: [
+            {
+              key: "s0.i0",
+              kind: "image",
+              image: {
+                url: "https://images.prismic.io/fit/hero.jpg?auto=format,compress",
+                dimensions: width ? { width, height: 100 } : undefined,
+              },
+            } as never,
+          ],
+        },
+      },
+    );
+    const s = d.slots[0]!;
+    const w = (u?: string) => (u ? new URL(u).searchParams.get("w") : null);
+    return { desktop: w(s.url), phone: w(s.phoneUrl) };
+  };
+
+  it("reads the slot's own entry", () => {
+    expect(sized({ "s0.i0": { desktop: 1440, phone: 800 } }, 3900)).toEqual({
+      desktop: "2200",
+      phone: "800",
+    });
+    expect(sized({ "s0.i0": { desktop: 288, phone: 205 } }, 3900)).toEqual({
+      desktop: "600",
+      phone: "500",
+    });
+  });
+
+  it("caps at the image's own width from Prismic", () => {
+    expect(sized({ "s0.i0": { desktop: 413, phone: 427 } }, 400)).toEqual({
+      desktop: "400",
+      phone: null,
+    });
+  });
+
+  it("leaves an image with no known width unsized", () => {
+    expect(sized({ "s0.i0": { desktop: 1440, phone: 800 } })).toEqual({
+      desktop: null,
+      phone: null,
+    });
+  });
+
+  it("does not read another slot's entry", () => {
+    expect(sized({ "s0.i1": { desktop: 288, phone: 205 } }, 3900)).toEqual({
+      desktop: "2200",
+      phone: "800",
+    });
   });
 });
 

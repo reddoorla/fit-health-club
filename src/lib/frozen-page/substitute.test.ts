@@ -25,6 +25,39 @@ describe("substitute", () => {
     expect(out).toContain(`url('https://img/x.jpg?auto=format,compress')`);
   });
 
+  it("puts a slot's phone rendition in --rd-phone beside its own background", () => {
+    const out = substitute(
+      `<div style="--rd-swap-600:url(⟦i:m.i0⟧);background-size:cover;background-image:url(⟦i:s0.i0⟧)"></div>`,
+      vals({
+        "s0.i0": { url: "https://img/x.jpg?w=2200", phoneUrl: "https://img/x.jpg?w=800" },
+        "m.i0": { url: "https://img/p.jpg?w=800", phoneUrl: "https://img/p.jpg?w=500" },
+      }),
+    );
+    expect(out).toContain(
+      `background-image:url('https://img/x.jpg?w=2200');--rd-phone:url('https://img/x.jpg?w=800')`,
+    );
+    // The portrait swap is a phone photograph already: it carries no phone var.
+    expect(out).toContain(`--rd-swap-600:url('https://img/p.jpg?w=800');`);
+    expect(out.match(/--rd-phone:/g)).toHaveLength(1);
+  });
+
+  it("emits no --rd-phone when the slot has no phone rendition", () => {
+    const out = substitute(
+      `<div style="background-image:url(⟦i:s0.i0⟧)"></div>`,
+      vals({ "s0.i0": { url: "https://img/x.jpg?w=400" } }),
+    );
+    expect(out).not.toContain("--rd-phone");
+  });
+
+  it("escapes the phone rendition like the desktop one", () => {
+    const out = substitute(
+      `<div style="background-image:url(⟦i:s0.i0⟧)"></div>`,
+      vals({ "s0.i0": { url: "https://img/x.jpg", phoneUrl: "https://img/x.jpg?a=')\"><b>" } }),
+    );
+    expect(out).toContain(`--rd-phone:url('https://img/x.jpg?a=%27%29%22%3E%3Cb%3E')`);
+    expect(out).not.toContain("<b>");
+  });
+
   it("replaces bare image tokens in src/href", () => {
     const out = substitute(
       `<video src="⟦i:s1.i0⟧"></video>`,
