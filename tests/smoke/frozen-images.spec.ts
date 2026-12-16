@@ -6,8 +6,9 @@ import { frozenPath, HYDRATED, HYDRATION_TIMEOUT } from "./routes";
 // `background-image`, the phone one in `--rd-phone` for screens up to 800px,
 // and below 600px the home slider's portrait photograph (`--rd-swap-600`)
 // instead of its wide one. (The slider's other slides are fetched when their
-// tab is chosen, tabs.ts; carousel.ts's warm-up never runs on this site, as
-// no slider here has arrows.) Every Prismic image request is answered here with
+// tab is chosen, tabs.ts; carousel.ts's warm-up never runs on this site:
+// home's slider is the tabs, and the photo strips on /media-studios and
+// /pinnacle, which have arrows, are taken by isStrip first.) Every Prismic image request is answered here with
 // a 1px PNG, so the test sees what the page asks for without the download.
 
 const PNG = Buffer.from(
