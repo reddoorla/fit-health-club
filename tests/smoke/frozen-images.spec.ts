@@ -107,9 +107,10 @@ for (const uid of ["home", "the-pointe"]) {
 // server marks them `data-rd-defer`; a rule under `@media (scripting:enabled)`
 // holds them back, so with scripting off every one loads from the markup.
 
-/** The rendition a screen `width` wide fetches for an element. */
+/** The rendition a screen `width` wide fetches for an element: the slider's
+ *  portrait below 600px, the phone one to 800px, else the desktop one. */
 const applicable = (r: Renditions, width: number) =>
-  width <= 800 && r.phone ? r.phone : r.desktop!;
+  width < 600 && r.portrait ? r.portrait : width <= 800 && r.phone ? r.phone : r.desktop!;
 
 /** Every photograph's renditions, whether it is still held back, and where it
  *  sits on the page (its nearest rendered box's, for one not rendered). */
@@ -143,47 +144,51 @@ async function routeImages(page: Page) {
   return requested;
 }
 
-for (const width of [390, 1280]) {
-  test(
-    `the-pointe at ${width}: with scripting off, every photograph loads from the markup`,
-    { tag: "@smoke" },
-    async ({ browser }) => {
-      const context = await browser.newContext({
-        javaScriptEnabled: false,
-        viewport: { width, height: 800 },
-      });
-      const page = await context.newPage();
-      const requested = await routeImages(page);
-      await page.goto(frozenPath("the-pointe"));
-      const all = await placements(page);
-      const held = all.filter((p) => p.deferred && p.shown);
-      expect(held.length, "the server marks photographs below the fold").toBeGreaterThan(0);
-      // Nothing is held back without a script to let it go.
-      await expect
-        .poll(() => held.filter((p) => !requested.includes(applicable(p, width))).length)
-        .toBe(0);
-      await context.close();
-    },
-  );
+const FROZEN_UIDS = ["home", "the-pointe", "the-tower", "media-studios", "pinnacle"];
 
-  test(
-    `the-pointe at ${width}: nothing in the first screen waits`,
-    { tag: "@smoke" },
-    async ({ browser }) => {
-      // The marks as the server sent them, before any script removes one.
-      const context = await browser.newContext({
-        javaScriptEnabled: false,
-        viewport: { width, height: 800 },
-      });
-      const page = await context.newPage();
-      await routeImages(page);
-      await page.goto(frozenPath("the-pointe"));
-      const firstScreen = (await placements(page)).filter((p) => p.top < 800);
-      expect(firstScreen.length).toBeGreaterThan(0);
-      expect(firstScreen.filter((p) => p.deferred)).toEqual([]);
-      await context.close();
-    },
-  );
+for (const width of [390, 1280]) {
+  for (const uid of FROZEN_UIDS) {
+    test(
+      `${uid} at ${width}: with scripting off, every photograph loads from the markup`,
+      { tag: "@smoke" },
+      async ({ browser }) => {
+        const context = await browser.newContext({
+          javaScriptEnabled: false,
+          viewport: { width, height: 800 },
+        });
+        const page = await context.newPage();
+        const requested = await routeImages(page);
+        await page.goto(frozenPath(uid));
+        const all = await placements(page);
+        const held = all.filter((p) => p.deferred && p.shown);
+        expect(held.length, "the server marks photographs below the fold").toBeGreaterThan(0);
+        // Nothing is held back without a script to let it go.
+        await expect
+          .poll(() => held.filter((p) => !requested.includes(applicable(p, width))).length)
+          .toBe(0);
+        await context.close();
+      },
+    );
+
+    test(
+      `${uid} at ${width}: nothing in the first screen waits`,
+      { tag: "@smoke" },
+      async ({ browser }) => {
+        // The marks as the server sent them, before any script removes one.
+        const context = await browser.newContext({
+          javaScriptEnabled: false,
+          viewport: { width, height: 800 },
+        });
+        const page = await context.newPage();
+        await routeImages(page);
+        await page.goto(frozenPath(uid));
+        const firstScreen = (await placements(page)).filter((p) => p.top < 800);
+        expect(firstScreen.length).toBeGreaterThan(0);
+        expect(firstScreen.filter((p) => p.deferred)).toEqual([]);
+        await context.close();
+      },
+    );
+  }
 
   test(
     `the-pointe at ${width}: a photograph below the fold waits, then loads once as it nears`,
@@ -204,8 +209,10 @@ for (const width of [390, 1280]) {
         .filter((u) => !free.has(u));
       expect(waiting.length).toBeGreaterThan(0);
       expect(requested.filter((u) => waiting.includes(u))).toEqual([]);
-      // Scroll down half a screen at a time: no photograph in view is ever
-      // held back, so no band shows blank.
+      // Scroll down half a screen at a time. No photograph in view, or within
+      // half a screen of it, is ever held back: the release looks a screen
+      // ahead, so a band is fetched before it shows (review round 1: a
+      // release only once on screen passed the viewport-only check).
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y <= height; y += 400) {
         await page.evaluate((top) => window.scrollTo(0, top), y);
@@ -213,7 +220,10 @@ for (const width of [390, 1280]) {
           .poll(async () => {
             const view = await page.evaluate(() => [scrollY, innerHeight]);
             return (await placements(page)).filter(
-              (p) => p.deferred && p.bottom > view[0]! && p.top < view[0]! + view[1]!,
+              (p) =>
+                p.deferred &&
+                p.bottom > view[0]! - view[1]! / 2 &&
+                p.top < view[0]! + (view[1]! * 3) / 2,
             ).length;
           })
           .toBe(0);
@@ -232,6 +242,80 @@ for (const width of [390, 1280]) {
       expect(requested.filter((u) => other.includes(u))).toEqual([]);
       expect(requested.filter((u, i) => requested.indexOf(u) !== i)).toEqual([]);
       expectOneRenditionEach(requested, after);
+    },
+  );
+}
+
+test(
+  "the-tower at 390: arriving by a link from a scrolled page holds what a fresh load holds",
+  { tag: "@smoke" },
+  async ({ page, browser }) => {
+    // A fresh load: how many photographs wait at the top of the page.
+    const fresh = await browser.newPage({ viewport: { width: 390, height: 800 } });
+    await routeImages(fresh);
+    await fresh.goto(frozenPath("the-tower"));
+    await fresh.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
+    await expect.poll(() => fresh.evaluate(() => scrollY)).toBe(0);
+    const held = (await placements(fresh)).filter((p) => p.deferred).length;
+    expect(held).toBeGreaterThan(0);
+    await fresh.close();
+
+    // From home, 30% down, by its header link: SvelteKit mounts the new page
+    // before it scrolls to the top (review round 1: 15 photographs fetched
+    // where a fresh load fetches 7).
+    await routeImages(page);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(frozenPath("home"));
+    await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight * 0.3));
+    await page.evaluate(() =>
+      document.querySelector<HTMLAnchorElement>(`a[href="/the-tower"]`)!.click(),
+    );
+    await page.waitForURL(/\/the-tower$/);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect
+      .poll(async () => (await placements(page)).filter((p) => p.deferred).length)
+      .toBe(held);
+  },
+);
+
+for (const hash of ["#page-block-8", ""]) {
+  test(
+    `the-pointe at 390, its script blocked: ${hash ? "a deep link's band loads all the same" : "with no deep link, a held band stays held"}`,
+    { tag: "@smoke" },
+    async ({ page }) => {
+      // Scripting on but no script ever runs: what a deep link shows before
+      // the script can release anything (review round 1: the linked band
+      // stayed blank about half a second longer than on live).
+      await page.route("**/*", (route) =>
+        route.request().resourceType() === "script" ? route.abort() : route.fallback(),
+      );
+      const requested = await routeImages(page);
+      await page.setViewportSize({ width: 390, height: 800 });
+      await page.goto(frozenPath("the-pointe") + hash);
+      const band = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll<HTMLElement>(
+            "#page-block-8 [data-rd-defer], #page-block-8[data-rd-defer]",
+          ),
+        ]
+          .filter((el) => el.getClientRects().length)
+          .map((el) => {
+            const style = el.getAttribute("style")!;
+            const url = (name: string) =>
+              new RegExp(`${name}:url\\('([^']+)'\\)`).exec(style)?.[1]?.replace(/&amp;/g, "&");
+            return { desktop: url("background-image"), phone: url("--rd-phone") };
+          }),
+      );
+      expect(band.length, "#page-block-8 holds marked photographs").toBeGreaterThan(0);
+      const urls = band.map((r) => applicable(r, 390));
+      if (hash) {
+        await expect.poll(() => urls.filter((u) => !requested.includes(u)).length).toBe(0);
+      } else {
+        // Wait for the page's load, then check nothing of the band was asked for.
+        await page.waitForLoadState("load");
+        expect(requested.filter((u) => urls.includes(u))).toEqual([]);
+      }
     },
   );
 }

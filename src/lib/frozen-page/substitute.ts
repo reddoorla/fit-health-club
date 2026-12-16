@@ -1,10 +1,10 @@
-import { DEFER_ATTR } from "./defer";
-
 // Frozen-page render: substitute the freeze template's slot tokens with current
 // content values. The freeze (reddoor-maintenance freeze command) tokenizes every
 // editable leaf — text runs as `⟦t:KEY⟧`, image urls as `⟦i:KEY⟧` (inside a CSS
 // `url(...)` for backgrounds, or bare in a `src`/`href`). This is the inverse.
 // The token grammar is single-sourced there; kept in lockstep by the gate tests.
+
+import { DEFER_ATTR } from "./defer";
 
 export interface SlotValue {
   /** For text slots — already HTML-safe (see FrozenPage). */

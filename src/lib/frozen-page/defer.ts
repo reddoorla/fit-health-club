@@ -35,8 +35,16 @@ export const DEFER_ATTR = "data-rd-defer";
 export const DEFER_BELOW = 1800;
 
 /** `[style]` lifts it over the phone and portrait swaps (one attribute
- *  selector each), whatever their order in FROZEN_ENHANCE_CSS. */
-export const DEFER_CSS = `@media (scripting:enabled){[${DEFER_ATTR}][style]{background-image:none!important}}`;
+ *  selector each), whatever their order in FROZEN_ENHANCE_CSS. Screen only,
+ *  so a printed page keeps its photographs; and only on a screen shorter
+ *  than DEFER_BELOW, where a marked photograph is always below the first
+ *  screen (review round 1: on a 2560px-tall screen one showed blank until
+ *  the script ran). And never while the URL names an element: a deep link
+ *  (`/pinnacle#page-block-8`) lands mid-page before the script can release
+ *  anything, so the page loads as it did before deferral (review round 1:
+ *  the linked band stayed blank about half a second longer than on live).
+ *  Once a visitor follows an in-page link, the rest loads at once. */
+export const DEFER_CSS = `@media screen and (scripting:enabled) and (max-height:${DEFER_BELOW - 0.02}px){html:not(:has(:target)) [${DEFER_ATTR}][style]{background-image:none!important}}`;
 
 /** Whether a slot at document `top` (its measured highest) is deferred. A slot
  *  never measured has no top and stays eager. */
@@ -84,6 +92,10 @@ export function hydrateDeferredPhotos(): () => void {
   if (!waiting.length) return () => {};
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", schedule);
-  check();
+  // The first check waits a frame: on a client-side navigation the page mounts
+  // before SvelteKit scrolls it to the top, and a check now would measure the
+  // new page at the old page's scroll (review round 1: arriving at /the-tower
+  // from 30% down home fetched 15 photographs where a fresh load fetches 7).
+  schedule();
   return stop;
 }
