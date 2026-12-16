@@ -272,14 +272,6 @@ export function bySha(assets) {
   );
 }
 
-/**
- * Which document to write for each uid: the published one, else the id a
- * previous run recorded, else a new one.
- * @param {string} uid
- * @param {{ id: string } | null} published
- * @param {Record<string, string>} recorded
- * @returns {{ action: "update", id: string } | { action: "create" }}
- */
 /** The published document of `uid`, or null when there is none. The Content
  *  API's query parser knows a type's own fields only once a document of that
  *  type is published, so before the first publish `getByUID` fails with
@@ -301,6 +293,14 @@ export async function findPublished(client, uid, prismic) {
     .catch((e) => (e instanceof prismic.NotFoundError ? null : Promise.reject(e)));
 }
 
+/**
+ * Which document to write for each uid: the published one, else the id a
+ * previous run recorded, else a new one.
+ * @param {string} uid
+ * @param {{ id: string } | null} published
+ * @param {Record<string, string>} recorded
+ * @returns {{ action: "update", id: string } | { action: "create" }}
+ */
 export function plan(uid, published, recorded) {
   if (published) return { action: "update", id: published.id };
   const id = recorded[uid];

@@ -9,7 +9,10 @@ function fakeClient(published: number, byUid: () => Promise<unknown>) {
     calls,
     get: async ({ filters }: { filters: string[] }) => {
       calls.push(`get ${filters.join(" ")}`);
-      return { total_results_size: published, results: [] };
+      return {
+        total_results_size: published,
+        results: Array.from({ length: Math.min(published, 1) }, () => ({ type: TYPE })),
+      };
     },
     getByUID: (type: string, uid: string) => {
       calls.push(`getByUID ${type}/${uid}`);
