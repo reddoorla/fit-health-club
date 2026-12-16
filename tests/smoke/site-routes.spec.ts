@@ -64,9 +64,10 @@ for (const path of ["/", "/privacy", ...LOCATION_UIDS.map((uid) => `/${uid}`)]) 
 // The robots meta is a production contract the vite dev server deliberately
 // does not enforce (NOINDEX_ENFORCED, src/lib/seo.ts), and the gate runs on
 // dev unless REDDOOR_GATE_SERVER or package.json `reddoor.gateServer` says
-// "preview". On dev the contract's two halves are unit tests instead: the
-// route's `noindex: true` ([uid]/server.test.ts) and the layout's composition
-// (seo.test.ts). Run this with REDDOOR_GATE_SERVER=preview.
+// "preview", and no CI job sets either, so CI skips this. On dev only the
+// route's half is a unit test (`noindex: true`, [uid]/server.test.ts); the
+// layout passing it on to the robots meta is not (fit-health-club#7). Run this
+// with REDDOOR_GATE_SERVER=preview on a build.
 const gateServer =
   process.env.REDDOOR_GATE_SERVER ??
   JSON.parse(readFileSync("package.json", "utf-8")).reddoor?.gateServer ??

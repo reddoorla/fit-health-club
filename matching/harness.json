@@ -19,7 +19,7 @@
     "home": {
       "uid": "home",
       "ref": "/",
-      "cand": "/dev/frozen/home",
+      "cand": "/",
       "published": "/",
       "anchors": [],
       "spec": "home",
@@ -28,7 +28,7 @@
     "the-pointe": {
       "uid": "the-pointe",
       "ref": "/the-pointe",
-      "cand": "/dev/frozen/the-pointe",
+      "cand": "/the-pointe",
       "published": "/the-pointe",
       "anchors": [],
       "spec": "the-pointe",
