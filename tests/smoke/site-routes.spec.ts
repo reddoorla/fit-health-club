@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { LOCATION_UIDS, smokeRoutes } from "./routes";
 
 // The site's route contract, asserted over HTTP: the pages a visitor and a
@@ -60,8 +61,19 @@ for (const path of ["/", "/privacy", ...LOCATION_UIDS.map((uid) => `/${uid}`)]) 
 }
 
 // Live's /pinnacle is not in its sitemap; it stays reachable and unindexed.
+// The robots meta is a production contract the vite dev server deliberately
+// does not enforce (NOINDEX_ENFORCED, src/lib/seo.ts), and the gate runs on
+// dev unless REDDOOR_GATE_SERVER or package.json `reddoor.gateServer` says
+// "preview". On dev the contract's two halves are unit tests instead: the
+// route's `noindex: true` ([uid]/server.test.ts) and the layout's composition
+// (seo.test.ts). Run this with REDDOOR_GATE_SERVER=preview.
+const gateServer =
+  process.env.REDDOOR_GATE_SERVER ??
+  JSON.parse(readFileSync("package.json", "utf-8")).reddoor?.gateServer ??
+  "dev";
 test("/pinnacle asks not to be indexed", { tag: "@smoke" }, async ({ request }) => {
   test.skip(homeStatus !== 200, "placeholder repo: no frozen_page documents");
+  test.skip(gateServer !== "preview", "the dev server does not enforce noindex");
   const html = await (await request.get("/pinnacle", { maxRedirects: 0 })).text();
   expect(html).toMatch(/<meta name="robots" content="[^"]*noindex/);
 });
