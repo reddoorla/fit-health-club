@@ -42,7 +42,9 @@ async function open(page: Page, uid: string, width: number) {
 
 type Renditions = { desktop?: string; phone?: string; portrait?: string };
 
-/** No photograph is fetched at its original size. */
+/** No photograph is fetched at its original size. A `media_url` slot has no
+ *  known width and is sent unsized on purpose (`sizeImage`); none is published
+ *  today, so this holds until an editor fills one. */
 function expectSized(requested: string[]) {
   expect(requested.filter((u) => !new URL(u).searchParams.has("w"))).toEqual([]);
 }

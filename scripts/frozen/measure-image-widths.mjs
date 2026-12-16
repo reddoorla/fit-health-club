@@ -28,6 +28,8 @@ import { chromium } from "@playwright/test";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const FROZEN = `${ROOT}src/lib/frozen-page/frozen/`;
 const REPO = "fit-health-club";
+// A copy of PHONE_MAX_VIEWPORT in src/lib/frozen-page/image-widths.ts (this
+// script cannot import the .ts): change both, or the tiers split.
 const PHONE_MAX_VIEWPORT = 800;
 const VIEWPORTS = Array.from({ length: (1440 - 320) / 10 + 1 }, (_, i) => 320 + i * 10);
 
@@ -116,7 +118,7 @@ async function main() {
     const page = await ctx.newPage();
     await page.goto(`${base}${uid === "home" ? "/" : `/${uid}`}`, { waitUntil: "load" });
     // The header logo animates its width over 0.25s when the header flips; a
-    // reading mid-transition caught it at 208-215px instead of 300 (review
+    // reading mid-transition caught it at 208-224px instead of 300 (review
     // round 1). With transitions and animations off, each reading is settled.
     await page.addStyleTag({
       content: "*,*::before,*::after{transition:none!important;animation:none!important}",

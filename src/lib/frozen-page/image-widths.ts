@@ -31,7 +31,8 @@ export interface PaintedWidths {
 export const DENSITY = 2;
 export const DESKTOP_CAP = 2200;
 export const PHONE_CAP = 800;
-/** The phone tier's upper bound, in CSS px (the media rule's `max-width`). */
+/** The phone tier's upper bound, in CSS px (the media rule's `max-width`).
+ *  `scripts/frozen/measure-image-widths.mjs` keeps its own copy: change both. */
 export const PHONE_MAX_VIEWPORT = 800;
 const STEP = 100;
 
@@ -69,7 +70,7 @@ function imgixUrl(url: string): URL | null {
 }
 
 /**
- * The desktop and phone URLs for one image slot. `painted` is the slot's
+ * The desktop and phone URLs for one image slot. `entry` is the slot's
  * measured entry; with none (a slot the measure never saw) each tier gets its
  * cap. A tier the slot never paints in takes the other tier's rendition. A URL
  * whose image width is unknown is returned unchanged.

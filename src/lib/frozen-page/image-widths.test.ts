@@ -25,6 +25,11 @@ describe("renditionWidth", () => {
   it("is capped only by the tier when the image's width is unknown", () => {
     expect(renditionWidth(1640, undefined, DESKTOP_CAP)).toBe(2200);
   });
+
+  it("asks for the cap when the painted width is not positive", () => {
+    expect(renditionWidth(0, 3900, PHONE_CAP)).toBe(PHONE_CAP);
+    expect(renditionWidth(-1, 3900, DESKTOP_CAP)).toBe(DESKTOP_CAP);
+  });
 });
 
 describe("withWidth", () => {
