@@ -2,6 +2,7 @@ import { NAV_IN_FLOW, STUCK_CLASS } from "./nav";
 import { FORM_CSS, wireContactForm, type ContactFormOptions } from "./form";
 import { PHONE_MAX_VIEWPORT } from "./image-widths";
 import { PHONE_VAR } from "./substitute";
+import { DEFER_CSS } from "./defer";
 
 // Render-time repairs for the frozen live-page markup, each one a line in the
 // matching ledger (`matching/LEDGER.md`), run on every render after token
@@ -304,4 +305,6 @@ export const FROZEN_ENHANCE_CSS = [
   "@media (max-width:559.98px){.cagriditem.grid-5-140{width:33.3333%!important}}",
   "@media (max-width:419.98px){.cagriditem.grid-5-140{width:50%!important}}",
   FORM_CSS,
+  // Photographs well below the fold wait for the page's script (defer.ts).
+  DEFER_CSS,
 ].join("");

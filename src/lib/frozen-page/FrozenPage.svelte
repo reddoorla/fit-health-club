@@ -14,6 +14,7 @@
   import type { ContactFormState } from "$lib/frozen-page/form";
   import { hydrateLocationTabs } from "$lib/frozen-page/tabs";
   import { hydrateReadMore } from "$lib/frozen-page/feeds";
+  import { hydrateDeferredPhotos } from "$lib/frozen-page/defer";
   import { LOCATIONS_OVERLAY_ID } from "$lib/frozen-page/enhance";
   import * as env from "$app/env/public";
   import { substitute, styleTag, type SlotValue } from "$lib/frozen-page/substitute";
@@ -30,6 +31,7 @@
     url?: string;
     alt?: string;
     phoneUrl?: string;
+    defer?: boolean;
   }
 
   let {
@@ -61,7 +63,9 @@
     new Map<string, SlotValue>(
       slots.map((s) => [
         s.key,
-        s.kind === "image" ? { url: s.url, alt: s.alt, phoneUrl: s.phoneUrl } : { text: s.text },
+        s.kind === "image"
+          ? { url: s.url, alt: s.alt, phoneUrl: s.phoneUrl, defer: s.defer }
+          : { text: s.text },
       ]),
     ),
   );
@@ -131,6 +135,9 @@
       }
       cleanups.push(() => io.disconnect());
     }
+
+    // Photographs well below the fold load as they near the viewport (defer.ts).
+    cleanups.push(hydrateDeferredPhotos());
 
     // The header: in the flow under the first band, fixed once past it (nav.ts).
     cleanups.push(hydrateStickyOverNav());

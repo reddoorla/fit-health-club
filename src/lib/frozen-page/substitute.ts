@@ -1,3 +1,5 @@
+import { DEFER_ATTR } from "./defer";
+
 // Frozen-page render: substitute the freeze template's slot tokens with current
 // content values. The freeze (reddoor-maintenance freeze command) tokenizes every
 // editable leaf — text runs as `⟦t:KEY⟧`, image urls as `⟦i:KEY⟧` (inside a CSS
@@ -13,6 +15,8 @@ export interface SlotValue {
   alt?: string;
   /** For image slots — the phone rendition, when it differs (image-widths.ts). */
   phoneUrl?: string;
+  /** For image slots — held back until it nears the viewport (defer.ts). */
+  defer?: boolean;
 }
 
 const TEXT_RE = /⟦t:([^⟧]+)⟧/g;
@@ -78,6 +82,22 @@ export function annotateAlts(template: string, values: Map<string, SlotValue>): 
 
 const CONTROL_RE = /<(?:a|button|input|select|textarea)\b/i;
 
+// An opening tag whose own background is an image slot.
+const OWN_BG_TAG_RE =
+  /<([a-z][\w-]*)\b((?:[^>"]|"[^"]*")*?\bstyle="[^"]*background-image:url\(⟦i:([^⟧]+)⟧\)[^"]*")([^>]*)>/g;
+
+/**
+ * Mark each element whose own background's slot is deferred with DEFER_ATTR
+ * (defer.ts). Runs before substitution, while the token still names the slot.
+ */
+export function markDeferred(template: string, values: Map<string, SlotValue>): string {
+  return template.replace(
+    OWN_BG_TAG_RE,
+    (tag, name: string, attrs: string, key: string, rest: string) =>
+      values.get(key)?.defer ? `<${name}${attrs}${rest} ${DEFER_ATTR}>` : tag,
+  );
+}
+
 /** The markup inside the element whose opening tag ends at `from`, found by
  *  counting that tag name's opens and closes (the templates are well formed). */
 export function innerOf(html: string, from: number, name: string): string {
@@ -124,7 +144,7 @@ export const PHONE_VAR = "--rd-phone";
  * PHONE_VAR beside the desktop one (image-widths.ts).
  */
 export function substitute(template: string, values: Map<string, SlotValue>): string {
-  return annotateAlts(template, values)
+  return markDeferred(annotateAlts(template, values), values)
     .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
     .replace(BG_IMG_RE, (_, key: string) => {
       const v = values.get(key);

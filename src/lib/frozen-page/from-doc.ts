@@ -30,6 +30,8 @@ export interface FrozenRenderSlot {
   width?: number;
   /** The rendition for screens 800px wide and narrower, when it differs (load.ts). */
   phoneUrl?: string;
+  /** Held back until it nears the viewport (load.ts, defer.ts). */
+  defer?: boolean;
 }
 
 /** A coach's Contact address slot (scripts/frozen/clean-template.mjs). */

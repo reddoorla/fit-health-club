@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { NotFoundError } from "@prismicio/client";
 import { buildFrozenData, resolveFrozen } from "./load";
+import { DEFER_BELOW } from "./defer";
 import type { FrozenArtifact } from "./artifacts";
 import type { FrozenPageDoc } from "./frozen-page-doc";
 
@@ -157,5 +158,25 @@ describe("resolveFrozen — the Blux-only fall-through guarantee", () => {
     };
     await resolveFrozen(spyClient, "home", {});
     expect(queried).toBe(false);
+  });
+});
+
+describe("buildFrozenData defers an image well below the fold (defer.ts)", () => {
+  const deferOf = (top?: number) =>
+    buildFrozenData(
+      { ...art, widths: { "s0.i0": { desktop: 400, phone: 400, top } } },
+      doc,
+    ).slots.find((s) => s.key === "s0.i0")!.defer;
+
+  it("defers a slot measured at or below DEFER_BELOW", () => {
+    expect(deferOf(DEFER_BELOW)).toBe(true);
+    expect(deferOf(5000)).toBe(true);
+  });
+
+  it("keeps a slot above it, or never measured, eager", () => {
+    expect(deferOf(0)).toBe(false);
+    expect(deferOf(DEFER_BELOW - 1)).toBe(false);
+    expect(deferOf(undefined)).toBe(false);
+    expect(buildFrozenData(art, doc).slots.find((s) => s.key === "s0.i0")!.defer).toBe(false);
   });
 });
