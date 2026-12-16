@@ -79,6 +79,18 @@ describe("sizeImage", () => {
     expect(w(out.phoneUrl)).toBe(String(PHONE_CAP));
   });
 
+  it("leaves a Prismic URL unsized when the image's own width is unknown", () => {
+    // A `media_url` slot carries no dimensions; imgix would scale a 600px logo
+    // up to 2200 (review round 1, F2).
+    expect(sizeImage(PRISMIC, undefined, { desktop: 1440, phone: 800 })).toEqual({ url: PRISMIC });
+  });
+
+  it("asks for the caps when an entry has no positive width", () => {
+    const out = sizeImage(PRISMIC, 3900, { desktop: 0, phone: 0 });
+    expect(w(out.url)).toBe(String(DESKTOP_CAP));
+    expect(w(out.phoneUrl)).toBe(String(PHONE_CAP));
+  });
+
   it("leaves an empty slot and a non-Prismic URL as they are", () => {
     expect(sizeImage(undefined, 100, { desktop: 1, phone: 1 })).toEqual({ url: undefined });
     expect(sizeImage("https://cdn/v.mp4", undefined, undefined)).toEqual({

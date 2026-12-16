@@ -38,9 +38,10 @@ const STEP = 100;
 const IMGIX_HOST = "images.prismic.io";
 
 /** The `w` to ask for: `painted` px at DENSITY, rounded up to STEP, capped at
- *  `cap` and at the image's own width when it is known. */
+ *  `cap` and at the image's own width when it is known. A painted width that
+ *  is not a positive number asks for the cap. */
 export function renditionWidth(painted: number, own: number | undefined, cap: number): number {
-  const wanted = Math.ceil((painted * DENSITY) / STEP) * STEP;
+  const wanted = painted > 0 ? Math.ceil((painted * DENSITY) / STEP) * STEP : cap;
   return Math.min(wanted, cap, own && own > 0 ? own : Infinity);
 }
 
@@ -70,14 +71,19 @@ function imgixUrl(url: string): URL | null {
 /**
  * The desktop and phone URLs for one image slot. `painted` is the slot's
  * measured entry; with none (a slot the measure never saw) each tier gets its
- * cap. A tier the slot never paints in takes the other tier's rendition.
+ * cap. A tier the slot never paints in takes the other tier's rendition. A URL
+ * whose image width is unknown is returned unchanged.
  */
 export function sizeImage(
   url: string | undefined,
   own: number | undefined,
-  painted: PaintedWidths | undefined,
+  entry: PaintedWidths | undefined,
 ): { url?: string; phoneUrl?: string } {
-  if (!url || !imgixUrl(url)) return { url };
+  // An entry with no positive width in either tier is no measurement.
+  const painted = entry && (entry.desktop > 0 || entry.phone > 0) ? entry : undefined;
+  // Without the image's own width nothing stops imgix scaling it up (a
+  // `media_url` slot has none), so such a URL is left as it is.
+  if (!url || !imgixUrl(url) || !own) return { url };
   const pw0 = renditionWidth(painted ? painted.phone : PHONE_CAP / DENSITY, own, PHONE_CAP);
   const dw0 = renditionWidth(painted ? painted.desktop : DESKTOP_CAP / DENSITY, own, DESKTOP_CAP);
   // A tier the slot never paints in (0) takes the other tier's rendition.

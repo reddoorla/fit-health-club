@@ -11,8 +11,9 @@
 //
 // Elements are matched to slots by the template tag they came from: its
 // `data-media` (live's file name, kept by the freeze) and the files its slots
-// hold. A slot that never paints at any probe falls back to its tag's own
-// `width: Npx`; with none it is left out, and image-widths.ts gives it the caps.
+// hold. A slot no probe sees painted falls back to its tag's own `width: Npx`
+// (the white header logo, `h.i0`, which shows only in the open mobile menu,
+// at 200px); with none it is left out, and image-widths.ts gives it the caps.
 //
 //   pnpm build && pnpm exec vite preview --port 4173   (another shell)
 //   node scripts/frozen/measure-image-widths.mjs [http://localhost:4173]
@@ -114,6 +115,12 @@ async function main() {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(`${base}${uid === "home" ? "/" : `/${uid}`}`, { waitUntil: "load" });
+    // The header logo animates its width over 0.25s when the header flips; a
+    // reading mid-transition caught it at 208-215px instead of 300 (review
+    // round 1). With transitions and animations off, each reading is settled.
+    await page.addStyleTag({
+      content: "*,*::before,*::after{transition:none!important;animation:none!important}",
+    });
     for (const vw of VIEWPORTS) {
       await page.setViewportSize({ width: vw, height: 900 });
       for (const y of [0, 1500]) {
@@ -145,7 +152,7 @@ async function main() {
       for (const key of [t.bg, t.swap].filter(Boolean)) {
         if (widest[key] || !t.width || key !== t.bg) continue;
         widest[key] = { desktop: t.width, phone: t.width };
-        console.log(`${uid} ${key}: never painted; its tag's own width, ${t.width}px`);
+        console.log(`${uid} ${key}: not seen painted; its tag's own width, ${t.width}px`);
       }
     }
     const sorted = Object.fromEntries(

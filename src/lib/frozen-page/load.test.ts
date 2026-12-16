@@ -44,10 +44,7 @@ describe("buildFrozenData", () => {
     expect(d.meta_description).toBe("desc");
     expect(d.meta_image).toBe("https://images.prismic.io/og.jpg");
     expect(d.meta_image_alt).toBe("Storefront");
-    // No measured width for s0.i0, so it gets the desktop cap (image-widths.ts).
-    expect(d.slots.find((s) => s.key === "s0.i0")?.url).toBe(
-      "https://images.prismic.io/x.jpg?w=2200",
-    );
+    expect(d.slots.find((s) => s.key === "s0.i0")?.url).toBe("https://images.prismic.io/x.jpg");
     expect(d.slots.find((s) => s.key === "s0.t0")?.text).toBe("Hi");
   });
 });
@@ -92,6 +89,13 @@ describe("buildFrozenData sizes each image by its slot's painted width", () => {
   it("caps at the image's own width from Prismic", () => {
     expect(sized({ "s0.i0": { desktop: 413, phone: 427 } }, 400)).toEqual({
       desktop: "400",
+      phone: null,
+    });
+  });
+
+  it("leaves an image with no known width unsized", () => {
+    expect(sized({ "s0.i0": { desktop: 1440, phone: 800 } })).toEqual({
+      desktop: null,
       phone: null,
     });
   });

@@ -1,5 +1,7 @@
 import { NAV_IN_FLOW, STUCK_CLASS } from "./nav";
 import { FORM_CSS, wireContactForm, type ContactFormOptions } from "./form";
+import { PHONE_MAX_VIEWPORT } from "./image-widths";
+import { PHONE_VAR } from "./substitute";
 
 // Render-time repairs for the frozen live-page markup, each one a line in the
 // matching ledger (`matching/LEDGER.md`), run on every render after token
@@ -288,7 +290,7 @@ export const FROZEN_ENHANCE_CSS = [
   '.forms0-form button[type="submit"]:focus-visible{outline:2px solid #00233f;outline-offset:3px}',
   // Each photograph's phone rendition (image-widths.ts), for screens up to
   // 800px. Before the slider's portrait swap below, which must win under 600.
-  '@media (max-width:800px){[style*="--rd-phone:"]{background-image:var(--rd-phone)!important}}',
+  `@media (max-width:${PHONE_MAX_VIEWPORT}px){[style*="${PHONE_VAR}:"]{background-image:var(${PHONE_VAR})!important}}`,
   // Live's home slider shows a portrait photograph on each slide below 600px
   // (at 600 itself live keeps the landscape one; review round 2);
   // scripts/frozen/mobile-swaps.mjs carries it in this property.
