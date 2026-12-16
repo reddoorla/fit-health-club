@@ -40,7 +40,7 @@ export type SmokeRoute = {
 // process, so read process.env rather than import.meta.env.
 const PLACEHOLDER_SENTINEL = "your-prismic-repo-name";
 const repositoryName = process.env.VITE_PRISMIC_ENVIRONMENT || prismicConfig.repositoryName;
-const isPlaceholderRepo = repositoryName === PLACEHOLDER_SENTINEL;
+export const isPlaceholderRepo = repositoryName === PLACEHOLDER_SENTINEL;
 
 // The env-var route to the sentinel is a LOCAL-ONLY hatch (#120). Under CI or
 // Netlify it would flip `/`'s expectation to 404 and pass — the smoke half of a
@@ -67,6 +67,17 @@ export const HYDRATED = "html[data-hydrated]";
  *  roalson-interests), and the old server-rendered marker never paid for it. */
 export const HYDRATION_TIMEOUT = 20_000;
 
+/** Live's four location pages, by the uid their path gives (tbpfit.com/<uid>). */
+export const LOCATION_UIDS = ["the-pointe", "the-tower", "media-studios", "pinnacle"];
+
+/** Where a frozen page is served. In a real build that is its live path. The
+ *  placeholder repo, a local-only hatch (it throws under CI above), has no
+ *  documents, so there the specs read the fixture route instead, which renders
+ *  the same template from matching/spec/frozen-docs.json and needs a build
+ *  with VITE_REDDOOR_GATE_FIXTURES=1. */
+export const frozenPath = (uid: string) =>
+  isPlaceholderRepo ? `/dev/frozen/${uid}` : uid === "home" ? "/" : `/${uid}`;
+
 export const smokeRoutes: SmokeRoute[] = [
   isPlaceholderRepo
     ? // Bare starter: home intentionally 404s until Prismic is wired (see the
@@ -80,4 +91,9 @@ export const smokeRoutes: SmokeRoute[] = [
       }
     : { path: "/", name: "home", hydrationMarker: HYDRATED },
   { path: "/privacy", name: "privacy policy", hydrationMarker: HYDRATED },
+  // The four location pages are frozen_page documents too. A placeholder repo
+  // has none, so they are listed only once a real repository is wired.
+  ...(isPlaceholderRepo
+    ? []
+    : LOCATION_UIDS.map((uid) => ({ path: `/${uid}`, name: uid, hydrationMarker: HYDRATED }))),
 ];

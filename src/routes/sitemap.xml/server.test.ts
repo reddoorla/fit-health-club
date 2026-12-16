@@ -1,12 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
 
 // The placeholder starter: no Prismic documents at all. What must still appear
-// is the hand-built /contact route — see STATIC_ROUTES in +server.ts.
+// is the hand-built /privacy route — see STATIC_ROUTES in +server.ts. FIT has
+// no /contact: its form is on the home page.
 // `getAllByType` is a spy so the netlify.app cases can assert the CMS is never
 // asked for documents the response would not list.
 const prismic = vi.hoisted(() => ({
   isPlaceholderRepo: true,
-  getAllByType: vi.fn(async () => [] as unknown[]),
+  getAllByType: vi.fn(async (_type: string) => [] as unknown[]),
 }));
 vi.mock("$lib/prismicio", () => ({
   get isPlaceholderRepo() {
@@ -31,16 +32,13 @@ const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) 
 
 describe("GET /sitemap.xml", () => {
   // Every other entry is discovered by querying the CMS, which structurally
-  // cannot see a route that exists only in the filesystem. /contact is linked
-  // from the template's own chrome and returns 200, and it is `prerender =
-  // false` (a form action cannot live on a prerendered route), so no
-  // build-output census would have caught its absence either.
-  it("keeps the privacy page out while its policy is a DRAFT", async () => {
-    expect(await body()).not.toContain("/privacy");
-  });
-
-  it("lists the filesystem-only /contact route", async () => {
-    expect(await body()).toContain("<loc>https://example.com/contact</loc>");
+  // cannot see a route that exists only in the filesystem. The privacy policy
+  // is published (PRIVACY_POLICY_DRAFT is false), so it is listed; /contact is
+  // gone and stays out.
+  it("lists the published privacy page, and no /contact", async () => {
+    const xml = await body();
+    expect(xml).toContain("<loc>https://example.com/privacy</loc>");
+    expect(xml).not.toContain("/contact");
   });
 
   it("still emits a well-formed urlset with no Prismic documents", async () => {
@@ -55,13 +53,21 @@ describe("GET /sitemap.xml", () => {
 // from the production domain — a prerendered sitemap lists the build origin's
 // URLs on every host the build is served from.
 describe("GET /sitemap.xml on a netlify.app host", () => {
+  // The mock answers by type: the frozen pages are `frozen_page` documents,
+  // and a `page` document is listed too should one ever be published.
   const wired = () => {
     prismic.isPlaceholderRepo = false;
     prismic.getAllByType.mockClear();
-    prismic.getAllByType.mockResolvedValue([
-      { uid: "home", last_publication_date: "2026-09-01T00:00:00Z" },
-      { uid: "about", last_publication_date: "2026-09-01T00:00:00Z" },
-    ]);
+    prismic.getAllByType.mockImplementation(async (type: string) =>
+      type === "frozen_page"
+        ? ["home", "the-pointe", "the-tower", "media-studios", "pinnacle"].map((uid) => ({
+            uid,
+            last_publication_date: "2026-09-01T00:00:00Z",
+          }))
+        : type === "page"
+          ? [{ uid: "about", last_publication_date: "2026-09-01T00:00:00Z" }]
+          : [],
+    );
   };
 
   it("is rendered per request, not baked at build time", () => {
@@ -84,16 +90,24 @@ describe("GET /sitemap.xml on a netlify.app host", () => {
   it("gives a per-request static route no lastmod, which would change on every fetch", async () => {
     wired();
     const xml = await body("https://www.example.com");
-    expect(xml).toMatch(/<loc>https:\/\/www\.example\.com\/contact<\/loc>\s*<\/url>/);
+    expect(xml).toMatch(/<loc>https:\/\/www\.example\.com\/privacy<\/loc>\s*<\/url>/);
     expect(xml).toContain("<lastmod>2026-09-01T00:00:00.000Z</lastmod>");
   });
 
-  it("lists every page on the production domain, on that domain's origin", async () => {
+  it("lists every indexable page on the production domain, on that domain's origin", async () => {
     wired();
     expect(locs(await body("https://www.example.com"))).toEqual([
       "https://www.example.com/",
+      "https://www.example.com/the-pointe",
+      "https://www.example.com/the-tower",
+      "https://www.example.com/media-studios",
       "https://www.example.com/about",
-      "https://www.example.com/contact",
+      "https://www.example.com/privacy",
     ]);
+  });
+
+  it("leaves /pinnacle out, as live's sitemap does (it is noindex)", async () => {
+    wired();
+    expect(await body("https://www.example.com")).not.toContain("/pinnacle");
   });
 });

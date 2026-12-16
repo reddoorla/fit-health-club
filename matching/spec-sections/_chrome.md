@@ -1,0 +1,7 @@
+## shared chrome
+
+Measured on www.tbpfit.com, 2026-12-15, at 1440, 1280, 900 and 390 (Playwright, settled), with the capture (`matching/spec/capture/pages/*.html`) for the markup and the builder's scripts.
+
+- Header: the builder's `sticky-over` nav (`#navigation0`), the same on all five pages. A custom script (`custom_0021441c`) moves it at load into `#page-content` after the first band, `position:relative; margin-top:5px` (y 725 at 1280, 224 at 390); fixes it to the top once the scroll passes the first band's height + 80px; returns it to the flow below the band's height. Its logo is 300px wide in the flow from 600px, 200px when fixed, open or narrower; fixed, the bar is 56px tall at every width. The builder treats every width as mobile (`mobileWidth:128000`): a hamburger always, its menu (`.navigation0h-d`, slate `#3E526E`) over the whole screen when open, close button 27px down, logo (white) first, the four locations 80px lower, two white rules, then Rates & Packages, Locations, Classes, Contact Us (`/#8`, `/#2`, `/#10`, `/#12`: home's bands from every page).
+- Footer (`footer0`, 401px at 1440): Rates & Packages, Classes, Locations, Contact Us; Terms And Conditions, Privacy Policy, Disclaimer (plain text on live, no pages behind them); then LOCATIONS with the four clubs' addresses and phones.
+- Type: Montserrat (self-hosted here; Google Fonts on live) and FreightText Pro (Typekit `lstb` on live; no licence here, the browser's serif stands in).

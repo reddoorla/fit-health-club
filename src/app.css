@@ -362,3 +362,67 @@ main > section.hero-band:first-child {
     filter: blur(0.5px);
   }
 }
+
+/* Montserrat variable (wght 100-900), latin and latin-ext subsets
+   (fonts.gstatic.com v31, OFL). The frozen pages ask for Montserrat 200, 400
+   and 500 through a Google Fonts link, which enhance.ts drops so no font
+   request leaves the site. These are the hinted files Google sends Windows
+   and Linux desktops (latin sha256 06b16db7…); Mac, iOS and Android get an
+   unhinted cut and ignore hinting, so these set as live's do everywhere. The
+   unhinted latin file set narrower on Chrome 160 (Linux) and rewrapped lines
+   on all five pages, home 24px shorter at 1280 and 390 (review round 2). */
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/montserrat-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/montserrat-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* "lstb" is live's serif: Blux's Adobe Fonts kit serves FreightText Pro under
+   that name (the kit's eula 7735d61f), licensed to Blux, not to us. The operator
+   chose an open substitute on 12-15 (home base
+   decisions/2026-12-15-2032-p1-145-fit-health-club-morning-stop.md, (f)), as for
+   the Pinnacle: Source Serif 4, SIL OFL 1.1, from @fontsource-variable/source-serif-4
+   5.3.2, the file with the optical-size axis. At the frozen pages' 40px its
+   display cut is 3.5% wider than FreightText at 400 (the kit's one face, `n4`);
+   `size-adjust: 96%` brings the width level, and with it all 15 page heights
+   (5 pages at 1280, 900 and 390) match live's to the pixel, measured 12-15.
+   The static 500 cut the Pinnacle uses ran 16% wider: one extra line per page. */
+@font-face {
+  font-family: "lstb";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 96%;
+  src: url("/fonts/source-serif-4-latin-ext-opsz-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: "lstb";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 96%;
+  src: url("/fonts/source-serif-4-latin-opsz-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

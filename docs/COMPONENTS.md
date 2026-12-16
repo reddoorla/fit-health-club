@@ -8,9 +8,12 @@ Read this **before writing interactive behaviour into a slice** — a carousel, 
 dialog, a disclosure, a focus trap, a reduced-motion check. Not as a rule, as a
 list: the failure it exists to stop is never disagreement, it is not knowing.
 
-Reuse is not always the answer — a component whose markup fights the design is
-a reason to lift its LOGIC, not to reach for it whole. But that is a decision to
-make after reading the module, not instead of reading it.
+Reuse is not always possible here: this site has a matching harness, and its
+geometry gate diffs slice DOM against transcribed reference markup — a component
+that owns its own markup often cannot be dropped in. That is an argument against
+reusing the **component** and never against reading it: the logic is usually
+liftable when the markup is not. Declining one gets a line in
+`matching/LEDGER.md` naming the module and why.
 
 The **surface** column is the module's real prop/export names, extracted from the
 source. It is the fastest way to recognise what a thing does.
@@ -51,9 +54,24 @@ source. It is the fastest way to recognise what a thing does.
 | [`TransitionOverlay.svelte`](../src/lib/components/TransitionOverlay.svelte) | `visibleDuration`, `fadeInDuration`, `fadeOutDuration`, `so` | 9 | ms the cover holds once the incoming route has arrived |
 | [`TurnstileWidget.svelte`](../src/lib/components/TurnstileWidget.svelte) | — | 6 |  |
 | [`VimeoBanner.svelte`](../src/lib/components/VimeoBanner.svelte) | `vimeoId`, `poster`, `alt` | 7 | Full-bleed background-video banner. A static poster sits underneath; the muted/looping Vimeo iframe is layered on top and only revealed while playback is actually progressing. iOS/iPadOS suspends muted background autoplay after firing an initial play, so we gate the reveal on a continuous playback-progress heartbeat (not a one-shot) and fall back to the poster if the beat stops. The iframe is created only after the visitor first engages with the page AND the banner nears the viewport, and never under prefers-reduced-motion (see the mount effect for why) |
+| [`FrozenPage.svelte`](../src/lib/frozen-page/FrozenPage.svelte) | `template`, `styleCss`, `slots`, `formTs`, `form`, `home`, `testMode` | 2 |  |
+| [`artifacts.ts`](../src/lib/frozen-page/artifacts.ts) | `frozenArtifacts` | 4 | Per-site frozen build artifacts, committed under `./frozen/<uid>.{html,style.css}`. The freeze's `<uid>.fonts.json` (Google Fonts links) is not carried: this site self-hosts Montserrat (src/app.css), so no font request leaves it. The starter TEMPLATE ships this directory EMPTY (only `.gitkeep`), so a native `page` / `catalog_page` repo has no artifacts and the production frozen route branch never fires — that empty map is the scoping gate. A frozen site's own repo commits its `<uid>.*` here (produced by the freeze) |
+| [`carousel.ts`](../src/lib/frozen-page/carousel.ts) | `FADE_MS`, `holdTallest`, `AUTO_MS`, `READY_CAP_MS`, `hydrateCarousels` | 38 | Bring the amenities slider back to life (ported from the-pointe-burbank-poc src/lib/frozen-page/carousel.ts, where it was built for that site's slider; the Tower's timing below is its own, measured on live) |
+| [`enhance.ts`](../src/lib/frozen-page/enhance.ts) | `addPrivacyLink`, `prepareFrozenTemplate`, `nameMenuToggle`, `markMainLandmark`, `fixMenuButton`, `placeStickyOverNav`, `LOCATIONS_OVERLAY_ID`, `wireLocationsOverlay`, `LIVE_ORANGE`, `TEXT_ORANGE`, `TEXT_ORANGE_ON_SLATE`, `darkenOrangeText`, `pointAnchorsHome`, `darkenInlineOrange`, `enhanceFrozenHtml`, `FROZEN_ENHANCE_CSS` | 17 |  |
+| [`feeds.ts`](../src/lib/frozen-page/feeds.ts) | `CLOSED`, `OPEN`, `EXPAND_MS`, `READ_LESS`, `hydrateReadMore` | — | The location pages' coaches. Each bio is cut at 180px; live's script makes the coach's "Read More" open it in place (max-height 180px to 2000px, 250ms) and become "Read Less", and close it again. Without a script the link stays as live's would be without one: a link to `#`. LEDGER "[patch] Read More" |
+| [`form-client.ts`](../src/lib/frozen-page/form-client.ts) | `hydrateContactForm` | — |  |
+| [`form.ts`](../src/lib/frozen-page/form.ts) | `HONEYPOT`, `FIELD_NAMES`, `FORM_ERROR_ID`, `errorMarkup`, `wireContactForm`, `FORM_CSS` | 11 | The home page's contact form, rewired from the site builder's `/__post` to this site's own action (`src/routes/[[preview=preview]]/+page.server.ts`), which forwards through `@reddoorla/maintenance/forms` to the central ingest. The frozen template keeps live's markup; these repairs run on every render, after token substitution. LEDGER "[patch] form" |
+| [`from-doc.ts`](../src/lib/frozen-page/from-doc.ts) | `frozenSlotsFromDoc` | 5 |  |
+| [`frozen-page-doc.ts`](../src/lib/frozen-page/frozen-page-doc.ts) | `FROZEN_PAGE_TYPE`, `getFrozenPageDoc` | 3 |  |
+| [`indexing.ts`](../src/lib/frozen-page/indexing.ts) | `NOINDEX_UIDS`, `isNoindexUid` | — | Which frozen pages search engines are asked to leave out. Live's `/pinnacle` carries `noindex, follow` and is outside live's sitemap (the native brief), and stays that way here: the page answers, says `noindex` (follow is the default), and the sitemap skips it |
+| [`load.ts`](../src/lib/frozen-page/load.ts) | `buildFrozenData`, `resolveFrozen` | 6 |  |
+| [`nav.ts`](../src/lib/frozen-page/nav.ts) | `NAV_IN_FLOW`, `NAV_STUCK`, `STUCK_CLASS`, `STICK_AFTER`, `shouldStick`, `hydrateStickyOverNav` | 3 | Live's header is the site builder's "sticky-over" nav moved by a custom script on every page (custom_0021441c, read from matching/spec/capture/pages/index.html): |
+| [`strip.ts`](../src/lib/frozen-page/strip.ts) | `isStrip`, `perView`, `nextPage`, `hydrateStrips` | 5 | The location pages' photo strips: a row of thumbnails (`grid-5-140`) of which live shows as many as fit (enhance.ts sizes them), with a left and a right arrow when there are more than fit. Live pages them: a click moves the whole row by one view's worth, and nothing moves on its own (measured on /media-studios, 12-15: seven thumbnails, five in view at 1280, the right arrow shifts all seven by 1280px). carousel.ts is the Tower's one-at-a-time slider and is not used for these |
+| [`substitute.ts`](../src/lib/frozen-page/substitute.ts) | `ANY_TOKEN_RE`, `DECORATIVE_MEDIA`, `annotateAlts`, `innerOf`, `substitute`, `styleTag` | 19 | Frozen-page render: substitute the freeze template's slot tokens with current content values. The freeze (reddoor-maintenance freeze command) tokenizes every editable leaf — text runs as `⟦t:KEY⟧`, image urls as `⟦i:KEY⟧` (inside a CSS `url(...)` for backgrounds, or bare in a `src`/`href`). This is the inverse. The token grammar is single-sourced there; kept in lockstep by the gate tests |
+| [`tabs.ts`](../src/lib/frozen-page/tabs.ts) | `SLIDE_MS`, `hydrateLocationTabs` | — | Home's "Four Locations" tabs. On live a custom script makes the four links in the band (`.buttons2` is the current one, `.buttons3` the others) choose the slide of the slider in the band after it: a click moves the underline and slides that location in (500ms, left to right as the tabs run). The slider has no arrows, dots or autoplay of its own, so carousel.ts leaves it alone. LEDGER "[patch] location tabs" |
 | [`index.ts`](../src/lib/index.ts) | — | — | place files you want to import through the `$lib` alias in this folder |
 | [`indexability.ts`](../src/lib/indexability.ts) | `MIRROR_ROBOTS_TAG`, `isNetlifyMirrorHost` | 6 | Which HOST a request arrived on decides whether it may be indexed (#140) |
-| [`page-load.ts`](../src/lib/page-load.ts) | `loadPage` | 5 |  |
+| [`page-load.ts`](../src/lib/page-load.ts) | `loadPage` | 7 |  |
 | [`page-meta.ts`](../src/lib/page-meta.ts) | `pageMeta` | 2 |  |
 | [`prismicio.ts`](../src/lib/prismicio.ts) | `repositoryName`, `isPlaceholderRepo`, `linkResolver`, `createClient` | 4 |  |
 | [`policy.ts`](../src/lib/privacy/policy.ts) | `PRIVACY_POLICY_DRAFT`, `PRIVACY_PATH`, `formatEffectiveDate` | 2 |  |
@@ -62,6 +80,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`seo.ts`](../src/lib/seo.ts) | `SITE_NAME`, `SITE_LOCALE`, `DEFAULT_DESCRIPTION`, `DEFAULT_OG_IMAGE`, `OG_IMAGE_WIDTH`, `OG_IMAGE_HEIGHT`, `NOINDEX_PREFIXES`, `isNoindexPath`, `isNoindexPage`, `NOINDEX_ENFORCED`, `composeTitle`, `jsonLdScript`, `PRERENDER_PLACEHOLDER_ORIGIN`, `siteOrigin`, `canonicalUrl`, `resolveOgImage`, `organizationJsonLd` | 29 | Site-wide SEO configuration + helpers. PER-SITE: `/new-site` sets SITE_NAME, SITE_LOCALE and DEFAULT_OG_IMAGE (and sites with a social presence fill in organizationJsonLd in the layout) |
 | [`reply-copy.ts`](../src/lib/server/reply-copy.ts) | `replyCopyFor` | — |  |
 | [`site-config.ts`](../src/lib/site-config.ts) | `loadSiteConfig`, `footerColumns` | 4 | Site chrome (navigation + footer) from a checked-in JSON stub. The starter ships it empty, so a fresh site renders the logo-only Nav + placeholder Footer; a site fills it in, or swaps this module for a Prismic `settings`-document loader behind the same exports |
+| [`site-pages.js`](../src/lib/site-pages.js) | `lang`, `documents` | 3 | The page assemblies for this site — the SINGLE source of truth for both consumers: a Prismic Migration API script, which publishes them (start from the starter's scripts/import/migrate.example.ts — no `reddoor-maint` command does this; the seed is per-site work), and src/routes/dev/match/[uid], the local matching surface. Because both read from here, any fix made to pass a gate is a fix to what ships |
 | [`viewport.svelte.ts`](../src/lib/stores/viewport.svelte.ts) | `viewport` | — |  |
 | [`transitions.ts`](../src/lib/transitions.ts) | `prefersReducedMotion`, `reducedMotion`, `fade`, `fly`, `slide` | 17 |  |
 | [`turnstile.ts`](../src/lib/turnstile.ts) | `loadTurnstile` | — | Cloudflare Turnstile explicit-render helper |
@@ -73,4 +92,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`richTextHeadings.ts`](../src/lib/utils/richTextHeadings.ts) | `RT_HEADING_CTX`, `defaultLevel`, `buildHeadingLevelMap` | 9 | Editors author arbitrary heading levels inside Prismic rich-text bodies (heading1–6 are all enabled in the slice models). Rendered verbatim, those break the page's heading-order — e.g. a page <h1> title followed by an editor <h3>, or an editor who skips from <h3> to <h5>. axe/Lighthouse flag both |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-55 modules, 401 tests behind them.
+71 modules, 519 tests behind them.

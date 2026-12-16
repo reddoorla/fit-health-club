@@ -1,0 +1,11 @@
+{
+  "_note": "The coaches' Contact addresses, slot e.N per page in page order, as live's feed script shows them (read from www.tbpfit.com after its scripts ran, 2026-12-15). The last on each page is the feed's hidden prototype, which live leaves as {{email}}.",
+  "the-pointe": {
+    "e.1": "thepointe@lifestart.net",
+    "e.2": "rguess@aagfitness.com",
+    "e.3": "{{email}}"
+  },
+  "the-tower": { "e.1": "rguess@aagfitness.com", "e.2": "{{email}}" },
+  "media-studios": { "e.1": "rguess@aagfitness.com", "e.2": "{{email}}" },
+  "pinnacle": { "e.1": "rguess@aagfitness.com", "e.2": "{{email}}" }
+}

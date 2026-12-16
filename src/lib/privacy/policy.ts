@@ -1,4 +1,4 @@
-export const PRIVACY_POLICY_DRAFT = true;
+export const PRIVACY_POLICY_DRAFT = false;
 
 export const PRIVACY_PATH = "/privacy";
 
