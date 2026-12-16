@@ -119,6 +119,130 @@ interface FormRepliesDocumentData {
  */
 export type FormRepliesDocument<Lang extends string = string> = prismic.PrismicDocumentWithoutUID<Simplify<FormRepliesDocumentData>, "form_replies", Lang>;
 
+/**
+ * Item in *Frozen Page (Blux migration) → Slots*
+ */
+export interface FrozenPageDocumentDataSlotsItem {
+	/**
+	 * Key field in *Frozen Page (Blux migration) → Slots*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: frozen_page.slots[].key
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	key: prismic.KeyTextField;
+	
+	/**
+	 * Kind field in *Frozen Page (Blux migration) → Slots*
+	 *
+	 * - **Field Type**: Select
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: frozen_page.slots[].kind
+	 * - **Documentation**: https://prismic.io/docs/fields/select
+	 */
+	kind: prismic.SelectField<"text" | "image">;
+	
+	/**
+	 * Text field in *Frozen Page (Blux migration) → Slots*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: frozen_page.slots[].text
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	text: prismic.RichTextField;
+	
+	/**
+	 * Image field in *Frozen Page (Blux migration) → Slots*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: frozen_page.slots[].image
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	image: prismic.ImageField<never>;
+	
+	/**
+	 * Media URL field in *Frozen Page (Blux migration) → Slots*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: frozen_page.slots[].media_url
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	media_url: prismic.KeyTextField;
+}
+
+/**
+ * Content for Frozen Page (Blux migration) documents
+ */
+interface FrozenPageDocumentData {
+	/**
+	 * Title field in *Frozen Page (Blux migration)*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: frozen_page.title
+	 * - **Tab**: Main
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	title: prismic.KeyTextField;
+	
+	/**
+	 * Slots field in *Frozen Page (Blux migration)*
+	 *
+	 * - **Field Type**: Group
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: frozen_page.slots[]
+	 * - **Tab**: Main
+	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
+	 */
+	slots: prismic.GroupField<Simplify<FrozenPageDocumentDataSlotsItem>>;/**
+	 * Meta Title field in *Frozen Page (Blux migration)*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: A title of the page used for social media and search engines
+	 * - **API ID Path**: frozen_page.meta_title
+	 * - **Tab**: SEO & Metadata
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	meta_title: prismic.KeyTextField;
+	
+	/**
+	 * Meta Description field in *Frozen Page (Blux migration)*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: A brief summary of the page
+	 * - **API ID Path**: frozen_page.meta_description
+	 * - **Tab**: SEO & Metadata
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	meta_description: prismic.KeyTextField;
+	
+	/**
+	 * Meta Image field in *Frozen Page (Blux migration)*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: frozen_page.meta_image
+	 * - **Tab**: SEO & Metadata
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	meta_image: prismic.ImageField<never>;
+}
+
+/**
+ * Frozen Page (Blux migration) document from Prismic
+ *
+ * - **API ID**: `frozen_page`
+ * - **Repeatable**: `true`
+ * - **Documentation**: https://prismic.io/docs/content-modeling
+ *
+ * @typeParam Lang - Language API ID of the document.
+ */
+export type FrozenPageDocument<Lang extends string = string> = prismic.PrismicDocumentWithUID<Simplify<FrozenPageDocumentData>, "frozen_page", Lang>;
+
 type PageDocumentDataSlicesSlice = LeadTextSlice | TextColumnsSlice | AccordionSlice | RichTextSlice | HeroSlice | MediaTextSlice | SectionGridSlice | TestimonialSlice | CtaBannerSlice
 
 /**
@@ -190,7 +314,7 @@ interface PageDocumentData {
  */
 export type PageDocument<Lang extends string = string> = prismic.PrismicDocumentWithUID<Simplify<PageDocumentData>, "page", Lang>;
 
-export type AllDocumentTypes = FormRepliesDocument | PageDocument;
+export type AllDocumentTypes = FormRepliesDocument | FrozenPageDocument | PageDocument;
 
 /**
  * Item in *Accordion → Default → Primary → items*
@@ -885,6 +1009,9 @@ declare module "@prismicio/client" {
 			FormRepliesDocument,
 			FormRepliesDocumentData,
 			FormRepliesDocumentDataRepliesItem,
+			FrozenPageDocument,
+			FrozenPageDocumentData,
+			FrozenPageDocumentDataSlotsItem,
 			PageDocument,
 			PageDocumentData,
 			PageDocumentDataSlicesSlice,
