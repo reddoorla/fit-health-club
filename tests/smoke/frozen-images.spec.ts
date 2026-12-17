@@ -288,9 +288,10 @@ test(
 );
 
 /** Aborts every script the page asks for, and returns the list of those
- *  asked for: a test that relies on the block asserts it is not empty, since a
- *  script that arrived some other way would run unseen (review round 2,
- *  records R1; a page that has not hydrated yet proves nothing). */
+ *  asked for: a test that relies on the block asserts it is not empty, so a
+ *  route that stops matching the page's scripts fails rather than passes
+ *  (review round 2, records R1; a page that has not hydrated yet proves
+ *  nothing). It cannot see a script that arrives inline. */
 async function blockScripts(page: Page) {
   const blocked: string[] = [];
   await page.route("**/*", (route) => {

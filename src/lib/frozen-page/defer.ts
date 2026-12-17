@@ -35,8 +35,9 @@ export const DEFER_ATTR = "data-rd-defer";
  *  every measured width, is deferred: a 900px screen and one more. */
 export const DEFER_BELOW = 1800;
 
-/** Set on `<html>` while hydrateDeferredPhotos runs: from then on the script,
- *  not `:target`, decides what is held. */
+/** Set on `<html>` while hydrateDeferredPhotos holds photographs: from then
+ *  on the script, not `:target`, decides what is held. A page that arrived by
+ *  a deep link, or has nothing marked, never sets it: nothing is held there. */
 export const DEFER_LIVE_ATTR = "data-rd-defer-live";
 
 /** `[style]` lifts it over the phone and portrait swaps (one attribute
@@ -55,8 +56,14 @@ export const DEFER_LIVE_ATTR = "data-rd-defer-live";
  *  left is still in place, and every frozen page shares the `page-block-N`
  *  ids, so Back to `/#page-block-8` from /the-tower fetched the-tower's 13
  *  held photographs; the skip link and the in-page links also let the whole
- *  page go at once). */
-export const DEFER_CSS = `@media screen and (scripting:enabled) and (max-height:${DEFER_BELOW - 0.02}px){html:is(:not(:has(:target)),[${DEFER_LIVE_ATTR}]) [${DEFER_ATTR}][style]{background-image:none!important}}`;
+ *  page go at once).
+ *
+ *  Two selectors in a plain list, not `html:is(…)`: `:is()` forgives an
+ *  argument it cannot parse, so a browser with `(scripting)` but no `:has()`
+ *  (Firefox 113 to 120) would keep the live arm alone and hide photographs
+ *  it had already requested. In a plain list the unknown `:has()` drops the
+ *  whole rule, and such a browser loads everything eagerly (review round 3). */
+export const DEFER_CSS = `@media screen and (scripting:enabled) and (max-height:${DEFER_BELOW - 0.02}px){html:not(:has(:target)) [${DEFER_ATTR}][style],html[${DEFER_LIVE_ATTR}] [${DEFER_ATTR}][style]{background-image:none!important}}`;
 
 /** Whether a slot at document `top` (its measured highest) is deferred. A slot
  *  never measured has no top and stays eager. */
