@@ -8,6 +8,7 @@ import {
   innerOf,
   type SlotValue,
 } from "./substitute";
+import { DEFER_ATTR } from "./defer";
 
 const vals = (o: Record<string, SlotValue>) => new Map(Object.entries(o));
 
@@ -222,5 +223,33 @@ describe("substitute — an image behind links", () => {
   it("innerOf reads to the element's own close, past nested ones", () => {
     const html = "<div a><div><div></div></div><a></a></div><div>after</div>";
     expect(innerOf(html, "<div a>".length, "div")).toBe("<div><div></div></div><a></a>");
+  });
+});
+
+describe("markDeferred (defer.ts)", () => {
+  const tpl =
+    `<div class="a" style="background-size:cover;background-image:url(⟦i:s0.i0⟧)"><b>x</b></div>` +
+    `<div class="b" style="--rd-swap-600:url(⟦i:m.i0⟧);background-image:url(⟦i:s0.i1⟧)"></div>`;
+
+  it("marks the element of a deferred slot, and only that one", () => {
+    const out = substitute(
+      tpl,
+      vals({
+        "s0.i0": { url: "https://img/a.jpg", defer: true },
+        "s0.i1": { url: "https://img/b.jpg" },
+        "m.i0": { url: "https://img/p.jpg", defer: true },
+      }),
+    );
+    expect(out.match(new RegExp(DEFER_ATTR, "g"))).toHaveLength(1);
+    expect(out).toMatch(new RegExp(`<div class="a" style="[^"]*a\\.jpg'\\)" ${DEFER_ATTR}>`));
+    // The portrait swap's slot is not the element's own background: no mark.
+    expect(out).toMatch(/<div class="b" style="[^"]*"><\/div>/);
+    // Its photograph is still in the markup, for a browser without script.
+    expect(out).toContain(`background-image:url('https://img/a.jpg')`);
+  });
+
+  it("marks nothing when no slot is deferred", () => {
+    const out = substitute(tpl, vals({ "s0.i0": { url: "https://img/a.jpg" } }));
+    expect(out).not.toContain(DEFER_ATTR);
   });
 });

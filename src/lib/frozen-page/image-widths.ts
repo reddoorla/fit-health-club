@@ -26,6 +26,8 @@
 export interface PaintedWidths {
   desktop: number;
   phone: number;
+  /** The highest its element sits on the page at any width, in CSS px (defer.ts). */
+  top?: number;
 }
 
 export const DENSITY = 2;

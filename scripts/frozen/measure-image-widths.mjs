@@ -7,7 +7,9 @@
 // box, its `background-size` (`cover`, `contain`, a length or a percentage)
 // and the image's own aspect. A carousel slide parked out of view is measured
 // in the box of the slide that is showing, since the slides share one frame.
-// Each slot keeps its widest value above PHONE_MAX_VIEWPORT and at or below it.
+// Each slot keeps its widest value above PHONE_MAX_VIEWPORT and at or below it,
+// and, as `top`, the highest its element sits on the page at any width (the
+// photo deferral's input, defer.ts).
 //
 // Elements are matched to slots by the template tag they came from: its
 // `data-media` (live's file name, kept by the freeze) and the files its slots
@@ -79,6 +81,7 @@ function probe() {
       size: cs.backgroundSize.split(",")[0].trim(),
       W: r?.width ?? 0,
       H: r?.height ?? 0,
+      top: r ? r.top + window.scrollY : 0,
     });
   }
   return out;
@@ -146,6 +149,13 @@ async function main() {
           const w = Math.ceil(drawnWidth(e, dims[e.painted]));
           const slot = (widest[key] ??= { desktop: 0, phone: 0 });
           slot[tier] = Math.max(slot[tier], w);
+          // The element's highest document top, at any width, for the photo
+          // deferral (defer.ts): kept on its background's slot, read at the
+          // top of the page, where the header is still in the flow.
+          if (y === 0) {
+            const own = (widest[t.bg] ??= { desktop: 0, phone: 0 });
+            own.top = Math.min(own.top ?? Infinity, Math.floor(e.top));
+          }
         }
       }
     }
