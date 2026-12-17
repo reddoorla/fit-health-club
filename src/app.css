@@ -406,8 +406,13 @@ main > section.hero-band:first-child {
    Both files are that variable font with its weight axis (200 to 900) pinned
    at the 400 this face declares, optical size kept whole: fontTools 4.69.1
    `varLib.instancer` with `{"wght": 400}`. Latin 122,360 to 47,060 bytes,
-   latin-ext 100,872 to 40,288. They render the same: 0px differ on all five
-   pages at 1280, 900 and 390. The latin file was the largest request before
+   latin-ext 100,872 to 40,288. They render the same: with the latin file,
+   0px differ on all five pages at 1280, 900 and 390 (no page loads
+   latin-ext); latin-ext alone, at 20, 30 and 40px over Polish, Czech,
+   Hungarian, Latvian and Turkish text, gives identical PNGs. The evidence is
+   in the home base's
+   plans/2026-12-10-p1-145-tbp-blux/evidence/2026-12-17-fit-health-club-hero-lcp-cause/.
+   The latin file was the largest request before
    the location pages' LCP, and Lighthouse's slow-mode LCP counts it (P1-145,
    home base decisions/2026-12-17-0152-p1-145-fit-health-club-hero-lcp-cause.md).
    scripts/fonts.test.ts keeps any single-weight face free of a weight axis. */

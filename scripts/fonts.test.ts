@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { brotliDecompressSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
@@ -81,20 +81,36 @@ interface Face {
   file: string;
 }
 
-function singleWeightFaces(css: string): Face[] {
+const KEYWORD_WEIGHTS: Record<string, string> = { normal: "400", bold: "700" };
+
+/** Every self-hosted woff2 an `@font-face` in `css` names, with its declared
+ *  weight: one number for a single weight, two for a range. */
+function faces(css: string): Face[] {
   return [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].flatMap(([, body]) => {
     const family = /font-family:\s*"?([^";]+)"?/.exec(body!)?.[1] ?? "";
-    const weight = /font-weight:\s*([^;]+);/.exec(body!)?.[1]?.trim() ?? "";
-    const file = /url\("?\/(fonts\/[^")]+\.woff2)"?\)/.exec(body!)?.[1];
-    return file && /^\d+$/.test(weight) ? [{ family, weight, file }] : [];
+    const declared = /font-weight:\s*([^;}]+)/.exec(body!)?.[1]?.trim() ?? "normal";
+    const weight = declared
+      .split(/\s+/)
+      .map((w) => KEYWORD_WEIGHTS[w] ?? w)
+      .join(" ");
+    return [...body!.matchAll(/url\(\s*["']?\/?(fonts\/[^"')]+\.woff2)["']?\s*\)/g)].map((m) => ({
+      family,
+      weight,
+      file: m[1]!,
+    }));
   });
 }
 
-const faces = singleWeightFaces(readFileSync("src/app.css", "utf-8"));
+const declared = faces(readFileSync("src/app.css", "utf-8"));
+const isSingle = (f: Face) => /^\d+$/.test(f.weight) || /^(\d+) \1$/.test(f.weight);
+const shipped = readdirSync("static/fonts")
+  .filter((name) => name.endsWith(".woff2"))
+  .map((name) => `fonts/${name}`);
 
 describe("self-hosted font files", () => {
-  it("finds the single-weight faces it checks", () => {
-    expect(faces.map((f) => f.file)).toContain("fonts/source-serif-4-latin-opsz-normal.woff2");
+  it("every shipped woff2 is named by an @font-face it can read", () => {
+    expect(shipped.length).toBeGreaterThan(0);
+    expect(shipped.filter((file) => !declared.some((f) => f.file === file))).toEqual([]);
   });
 
   it("reads a variable font's axes", () => {
@@ -102,7 +118,7 @@ describe("self-hosted font files", () => {
     expect(axes.map((a) => a.tag)).toContain("wght");
   });
 
-  for (const face of faces) {
+  for (const face of declared.filter(isSingle)) {
     it(`${face.family} (${face.file}), declared at ${face.weight}, ships no weight axis`, () => {
       const axes = woff2Axes(readFileSync(`static/${face.file}`));
       expect(axes.filter((a) => a.tag === "wght")).toEqual([]);
