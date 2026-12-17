@@ -7,7 +7,9 @@ import { describe, expect, it } from "vitest";
 // downloads for nothing. The serif's was 75KB of the 122KB file that held the
 // location pages' Lighthouse LCP under live's (P1-145). Each `@font-face` in
 // src/app.css whose `font-weight` is one value is read here, and its woff2's
-// `fvar` table must list no `wght` axis.
+// `fvar` table must list no `wght` axis. Only src/app.css and the top level of
+// static/fonts are scanned. A face with no `font-weight` is read as 400, though
+// the CSS initial value is `auto`: that only ever adds a face to the check.
 
 const KNOWN_TAGS = (
   "cmap head hhea hmtx maxp name OS/2 post cvt  fpgm glyf loca prep CFF  VORG EBDT EBLC gasp " +
@@ -86,10 +88,12 @@ const KEYWORD_WEIGHTS: Record<string, string> = { normal: "400", bold: "700" };
 /** Every self-hosted woff2 an `@font-face` in `css` names, with its declared
  *  weight: one number for a single weight, two for a range. */
 function faces(css: string): Face[] {
-  return [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].flatMap(([, body]) => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...bare.matchAll(/@font-face\s*\{([^}]*)\}/g)].flatMap(([, body]) => {
     const family = /font-family:\s*"?([^";]+)"?/.exec(body!)?.[1] ?? "";
     const declared = /font-weight:\s*([^;}]+)/.exec(body!)?.[1]?.trim() ?? "normal";
     const weight = declared
+      .toLowerCase()
       .split(/\s+/)
       .map((w) => KEYWORD_WEIGHTS[w] ?? w)
       .join(" ");
@@ -102,7 +106,12 @@ function faces(css: string): Face[] {
 }
 
 const declared = faces(readFileSync("src/app.css", "utf-8"));
-const isSingle = (f: Face) => /^\d+$/.test(f.weight) || /^(\d+) \1$/.test(f.weight);
+const NUMBER = String.raw`\d+(?:\.\d+)?`;
+const isSingle = (f: Face) =>
+  new RegExp(`^${NUMBER}$`).test(f.weight) ||
+  (new RegExp(`^${NUMBER} ${NUMBER}$`).test(f.weight) &&
+    Number(f.weight.split(" ")[0]) === Number(f.weight.split(" ")[1]));
+const isReadable = (f: Face) => isSingle(f) || new RegExp(`^${NUMBER} ${NUMBER}$`).test(f.weight);
 const shipped = readdirSync("static/fonts")
   .filter((name) => name.endsWith(".woff2"))
   .map((name) => `fonts/${name}`);
@@ -111,6 +120,11 @@ describe("self-hosted font files", () => {
   it("every shipped woff2 is named by an @font-face it can read", () => {
     expect(shipped.length).toBeGreaterThan(0);
     expect(shipped.filter((file) => !declared.some((f) => f.file === file))).toEqual([]);
+  });
+
+  it("every face naming a shipped file has a weight it can read: one value or a range", () => {
+    const unreadable = declared.filter((f) => shipped.includes(f.file) && !isReadable(f));
+    expect(unreadable.map((f) => `${f.file}: ${f.weight}`)).toEqual([]);
   });
 
   it("reads a variable font's axes", () => {
