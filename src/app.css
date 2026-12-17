@@ -402,7 +402,22 @@ main > section.hero-band:first-child {
    display cut is 3.5% wider than FreightText at 400 (the kit's one face, `n4`);
    `size-adjust: 96%` brings the width level, and with it all 15 page heights
    (5 pages at 1280, 900 and 390) match live's to the pixel, measured 12-15.
-   The static 500 cut the Pinnacle uses ran 16% wider: one extra line per page. */
+   The static 500 cut the Pinnacle uses ran 16% wider: one extra line per page.
+   Both files are that variable font with its weight axis (200 to 900) pinned
+   at the 400 this face declares, optical size kept whole: fontTools 4.69.1
+   `varLib.instancer` with `{"wght": 400}`. Latin 122,360 to 47,060 bytes,
+   latin-ext 100,872 to 40,288. With the latin file, 0px differ on all five
+   pages at 1280, 900 and 390. Not every glyph is identical: set alone at this
+   face's 96%, a few with a ring render their anti-aliasing a little
+   differently at some sizes of 36px and up (latin "å", "©" and "°";
+   latin-ext "ů"), and no page has those characters in this face today (no
+   page loads latin-ext at all). Every other glyph checked, at 24 to 72px, is identical. The
+   evidence is in the home base's
+   plans/2026-12-10-p1-145-tbp-blux/evidence/2026-12-17-fit-health-club-hero-lcp-cause/.
+   The latin file was the largest request before
+   the location pages' LCP, and Lighthouse's slow-mode LCP counts it (P1-145,
+   home base decisions/2026-12-17-0152-p1-145-fit-health-club-hero-lcp-cause.md).
+   scripts/fonts.test.ts keeps any single-weight face free of a weight axis. */
 @font-face {
   font-family: "lstb";
   font-style: normal;
