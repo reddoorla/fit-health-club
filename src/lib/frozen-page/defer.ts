@@ -13,11 +13,12 @@
 //   DEFER_BELOW px down the page at every width from 320 to 1440 (the `top`
 //   in `<uid>.widths.json`, scripts/frozen/measure-image-widths.mjs): a 900px
 //   screen and one more below it. The hero and everything near it stay eager.
-// - DEFER_CSS hides a marked element's background, but only under
-//   `@media (scripting: enabled)`. With scripting off the rule never applies
-//   and every photograph loads from the markup as before; a browser that does
-//   not know the feature does the same. No inline script, so the CSP needs
-//   nothing (app.html says why the template avoids one).
+// - DEFER_CSS hides a marked element's background, but only on a screen
+//   shorter than DEFER_BELOW with `(scripting: enabled)`, and before the
+//   script runs only while the URL names no element. With scripting off the
+//   rule never applies and every photograph loads from the markup as before;
+//   a browser that does not know the feature does the same. No inline script,
+//   so the CSP needs nothing (app.html says why the template avoids one).
 // - hydrateDeferredPhotos drops the mark once the element is within a screen
 //   of the viewport, and the browser fetches the one URL the cascade then
 //   picks: the inline desktop rendition, or `--rd-phone` / `--rd-swap-600`
@@ -34,17 +35,28 @@ export const DEFER_ATTR = "data-rd-defer";
  *  every measured width, is deferred: a 900px screen and one more. */
 export const DEFER_BELOW = 1800;
 
+/** Set on `<html>` while hydrateDeferredPhotos runs: from then on the script,
+ *  not `:target`, decides what is held. */
+export const DEFER_LIVE_ATTR = "data-rd-defer-live";
+
 /** `[style]` lifts it over the phone and portrait swaps (one attribute
  *  selector each), whatever their order in FROZEN_ENHANCE_CSS. Screen only,
  *  so a printed page keeps its photographs; and only on a screen shorter
  *  than DEFER_BELOW, where a marked photograph is always below the first
  *  screen (review round 1: on a 2560px-tall screen one showed blank until
- *  the script ran). And never while the URL names an element: a deep link
- *  (`/pinnacle#page-block-8`) lands mid-page before the script can release
- *  anything, so the page loads as it did before deferral (review round 1:
- *  the linked band stayed blank about half a second longer than on live).
- *  Once a visitor follows an in-page link, the rest loads at once. */
-export const DEFER_CSS = `@media screen and (scripting:enabled) and (max-height:${DEFER_BELOW - 0.02}px){html:not(:has(:target)) [${DEFER_ATTR}][style]{background-image:none!important}}`;
+ *  the script ran).
+ *
+ *  Before the script runs, nothing is held while the URL names an element: a
+ *  deep link (`/pinnacle#page-block-8`) lands mid-page before the script can
+ *  release anything, so the page loads as it did before deferral (review
+ *  round 1: the linked band stayed blank about half a second longer than on
+ *  live). Once the script runs, DEFER_LIVE_ATTR takes `:target` out of it
+ *  (review round 2: Chromium sets `:target` at popstate while the page being
+ *  left is still in place, and every frozen page shares the `page-block-N`
+ *  ids, so Back to `/#page-block-8` from /the-tower fetched the-tower's 13
+ *  held photographs; the skip link and the in-page links also let the whole
+ *  page go at once). */
+export const DEFER_CSS = `@media screen and (scripting:enabled) and (max-height:${DEFER_BELOW - 0.02}px){html:is(:not(:has(:target)),[${DEFER_LIVE_ATTR}]) [${DEFER_ATTR}][style]{background-image:none!important}}`;
 
 /** Whether a slot at document `top` (its measured highest) is deferred. A slot
  *  never measured has no top and stays eager. */
@@ -59,15 +71,28 @@ function boxOf(el: HTMLElement): Element | null {
   return box;
 }
 
+/** How many pages are running hydrateDeferredPhotos: DEFER_LIVE_ATTR comes
+ *  off only when the last one is cleaned up, whatever order a `{#key}`
+ *  remount runs the old cleanup and the new mount in. */
+let live = 0;
+
 /**
  * Release each deferred photograph once it is within a screen of the viewport,
- * above or below, checked at mount and on every scroll and resize (one check a
- * frame). Measured by its vertical place alone: a photo-strip thumbnail parked
- * to the side of its strip comes with the strip, never blank as it slides in.
- * Returns the cleanup; the listeners go once every photograph is released.
+ * above or below, checked a frame after mount and then on every scroll and
+ * resize (one check a frame). Measured by its vertical place alone: a
+ * photo-strip thumbnail parked to the side of its strip comes with the strip,
+ * never blank as it slides in. A page that arrives by a deep link (`:target`
+ * matches at mount) releases everything, since DEFER_CSS already let it all
+ * load. Returns the cleanup; the listeners go once every photograph is
+ * released.
  */
 export function hydrateDeferredPhotos(): () => void {
   let waiting = [...document.querySelectorAll<HTMLElement>(`[${DEFER_ATTR}]`)];
+  if (document.querySelector(":target")) {
+    for (const el of waiting) el.removeAttribute(DEFER_ATTR);
+    waiting = [];
+  }
+  if (!waiting.length) return () => {};
   let frame = 0;
   const stop = () => {
     removeEventListener("scroll", schedule);
@@ -89,7 +114,8 @@ export function hydrateDeferredPhotos(): () => void {
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(check);
   };
-  if (!waiting.length) return () => {};
+  live++;
+  document.documentElement.setAttribute(DEFER_LIVE_ATTR, "");
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", schedule);
   // The first check waits a frame: on a client-side navigation the page mounts
@@ -97,5 +123,11 @@ export function hydrateDeferredPhotos(): () => void {
   // new page at the old page's scroll (review round 1: arriving at /the-tower
   // from 30% down home fetched 15 photographs where a fresh load fetches 7).
   schedule();
-  return stop;
+  let cleaned = false;
+  return () => {
+    stop();
+    if (cleaned) return;
+    cleaned = true;
+    if (--live === 0) document.documentElement.removeAttribute(DEFER_LIVE_ATTR);
+  };
 }

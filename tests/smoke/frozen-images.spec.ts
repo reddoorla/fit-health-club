@@ -104,8 +104,10 @@ for (const uid of ["home", "the-pointe"]) {
 
 // Photographs well below the fold wait for the page's script and load as they
 // near the viewport (src/lib/frozen-page/defer.ts), as live's loader does. The
-// server marks them `data-rd-defer`; a rule under `@media (scripting:enabled)`
-// holds them back, so with scripting off every one loads from the markup.
+// server marks them `data-rd-defer`; a rule under `@media screen and
+// (scripting:enabled) and (max-height:1799.98px)` holds them back, before the
+// script runs only while the URL names no element. So with scripting off, in
+// print, or on a screen 1,800px tall, every one loads from the markup.
 
 /** The rendition a screen `width` wide fetches for an element: the slider's
  *  portrait below 600px, the phone one to 800px, else the desktop one. */
@@ -268,16 +270,36 @@ test(
     await page.goto(frozenPath("home"));
     await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight * 0.3));
-    await page.evaluate(() =>
-      document.querySelector<HTMLAnchorElement>(`a[href="/the-tower"]`)!.click(),
-    );
+    // A marker on `window` survives only a client-side navigation: if the
+    // link ever loaded a fresh document, this would compare two fresh loads.
+    await page.evaluate(() => {
+      (window as unknown as { rdSameDocument: boolean }).rdSameDocument = true;
+      document.querySelector<HTMLAnchorElement>(`a[href="/the-tower"]`)!.click();
+    });
     await page.waitForURL(/\/the-tower$/);
+    expect(
+      await page.evaluate(() => (window as unknown as { rdSameDocument?: boolean }).rdSameDocument),
+    ).toBe(true);
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
     await expect
       .poll(async () => (await placements(page)).filter((p) => p.deferred).length)
       .toBe(held);
   },
 );
+
+/** Aborts every script the page asks for, and returns the list of those
+ *  asked for: a test that relies on the block asserts it is not empty, since a
+ *  script that arrived some other way would run unseen (review round 2,
+ *  records R1; a page that has not hydrated yet proves nothing). */
+async function blockScripts(page: Page) {
+  const blocked: string[] = [];
+  await page.route("**/*", (route) => {
+    if (route.request().resourceType() !== "script") return route.fallback();
+    blocked.push(route.request().url());
+    return route.abort();
+  });
+  return blocked;
+}
 
 for (const hash of ["#page-block-8", ""]) {
   test(
@@ -287,12 +309,12 @@ for (const hash of ["#page-block-8", ""]) {
       // Scripting on but no script ever runs: what a deep link shows before
       // the script can release anything (review round 1: the linked band
       // stayed blank about half a second longer than on live).
-      await page.route("**/*", (route) =>
-        route.request().resourceType() === "script" ? route.abort() : route.fallback(),
-      );
+      const blocked = await blockScripts(page);
       const requested = await routeImages(page);
       await page.setViewportSize({ width: 390, height: 800 });
       await page.goto(frozenPath("the-pointe") + hash);
+      // The block took (review round 2, records R1).
+      expect(blocked.length).toBeGreaterThan(0);
       const band = await page.evaluate(() =>
         [
           ...document.querySelectorAll<HTMLElement>(
@@ -312,10 +334,122 @@ for (const hash of ["#page-block-8", ""]) {
       if (hash) {
         await expect.poll(() => urls.filter((u) => !requested.includes(u)).length).toBe(0);
       } else {
-        // Wait for the page's load, then check nothing of the band was asked for.
-        await page.waitForLoadState("load");
+        // `goto` has waited for the page's load, by which time a background
+        // the CSS lets through is already asked for.
         expect(requested.filter((u) => urls.includes(u))).toEqual([]);
       }
     },
   );
 }
+
+/** Marked photographs a page shows, with the rendition a `width` screen
+ *  paints, read before any script runs. */
+const heldShown = (page: Page, width: number) =>
+  placements(page).then((all) =>
+    all.filter((p) => p.deferred && p.shown).map((p) => applicable(p, width)),
+  );
+
+test(
+  "the-pointe on a screen 1,800px tall, its script blocked: nothing is held",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // Every marked photograph sits at least 1,800px down, so on a screen that
+    // tall one can be in the first view; the rule stands aside rather than
+    // leave it blank until the script runs (review round 2, records R2).
+    const blocked = await blockScripts(page);
+    const requested = await routeImages(page);
+    await page.setViewportSize({ width: 390, height: 1800 });
+    await page.goto(frozenPath("the-pointe"));
+    expect(blocked.length).toBeGreaterThan(0);
+    const urls = await heldShown(page, 390);
+    expect(urls.length, "the server marks photographs below the fold").toBeGreaterThan(0);
+    await expect.poll(() => urls.filter((u) => !requested.includes(u)).length).toBe(0);
+  },
+);
+
+test(
+  "the-pointe in print, its script blocked: a marked photograph prints",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // Printing never scrolls, so a held photograph would print blank.
+    const blocked = await blockScripts(page);
+    await routeImages(page);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.emulateMedia({ media: "print" });
+    await page.goto(frozenPath("the-pointe"));
+    expect(blocked.length).toBeGreaterThan(0);
+    const images = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("[data-rd-defer]")]
+        .filter((el) => el.getClientRects().length)
+        .map((el) => getComputedStyle(el).backgroundImage),
+    );
+    expect(images.length).toBeGreaterThan(0);
+    expect(images.filter((b) => b === "none")).toEqual([]);
+  },
+);
+
+test(
+  "the-pointe at 390: a deep link, once the script runs, leaves nothing held",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // The CSS let every photograph load for the deep link; the script takes
+    // over without holding any of them back again (review round 2).
+    await routeImages(page);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(frozenPath("the-pointe") + "#page-block-8");
+    await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
+    await expect
+      .poll(async () => (await placements(page)).filter((p) => p.deferred).length)
+      .toBe(0);
+  },
+);
+
+test(
+  "390: Back to a home band from the-tower fetches none of the-tower's held photographs",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // Chromium sets `:target` at popstate while the page being left is still
+    // in place, and every frozen page has the same `page-block-N` ids (review
+    // round 2: Back fetched the-tower's 13 held photographs).
+    const requested = await routeImages(page);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(frozenPath("home") + "#page-block-8");
+    await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
+    const home = new Set((await placements(page)).map((p) => applicable(p, 390)));
+    await page.evaluate(() => {
+      (window as unknown as { rdSameDocument: boolean }).rdSameDocument = true;
+      document.querySelector<HTMLAnchorElement>(`a[href="/the-tower"]`)!.click();
+    });
+    await page.waitForURL(/\/the-tower$/);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    const before = await placements(page);
+    const free = new Set(before.filter((p) => !p.deferred).map((p) => applicable(p, 390)));
+    // Held, not yet fetched, and not a photograph home shows too.
+    const held = before
+      .filter((p) => p.deferred && p.shown)
+      .map((p) => applicable(p, 390))
+      .filter((u) => !free.has(u) && !home.has(u) && !requested.includes(u));
+    expect(held.length, "the-tower holds photographs at its top").toBeGreaterThan(0);
+
+    const from = requested.length;
+    await page.goBack();
+    await page.waitForURL(/#page-block-8$/);
+    // The-tower is gone and home is back, in the same document.
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (urls) =>
+            [...document.querySelectorAll<HTMLElement>('[style*="images.prismic.io"]')].filter(
+              (el) =>
+                urls.some((u) => el.getAttribute("style")!.replace(/&amp;/g, "&").includes(u)),
+            ).length,
+          held,
+        ),
+      )
+      .toBe(0);
+    expect(
+      await page.evaluate(() => (window as unknown as { rdSameDocument?: boolean }).rdSameDocument),
+    ).toBe(true);
+    expect(requested.slice(from).filter((u) => held.includes(u))).toEqual([]);
+  },
+);
