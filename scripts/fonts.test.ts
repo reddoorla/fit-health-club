@@ -91,7 +91,9 @@ function faces(css: string): Face[] {
   const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
   return [...bare.matchAll(/@font-face\s*\{([^}]*)\}/g)].flatMap(([, body]) => {
     const family = /font-family:\s*"?([^";]+)"?/.exec(body!)?.[1] ?? "";
-    const declared = /font-weight:\s*([^;}]+)/.exec(body!)?.[1]?.trim() ?? "normal";
+    // The last declaration wins in CSS, so the last one is read.
+    const declared =
+      [...body!.matchAll(/font-weight:\s*([^;}]+)/g)].at(-1)?.[1]?.trim() ?? "normal";
     const weight = declared
       .toLowerCase()
       .split(/\s+/)
