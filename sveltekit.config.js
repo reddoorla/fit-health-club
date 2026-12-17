@@ -215,6 +215,10 @@ const config = {
       "report-uri": ["/api/csp-report"],
     },
   },
+  // The root layout's stylesheet (8KB over the wire) was the location pages'
+  // one render-blocking request; inlined, the first paint waits on no CSS
+  // request (P1-145, the hero card).
+  inlineStyleThreshold: 64 * 1024,
   preprocess: vitePreprocess(),
 };
 
