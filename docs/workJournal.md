@@ -850,3 +850,31 @@ P1-145, six sessions from 12-15 to 12-16 (session 1 and continuations 1 to 5; th
 **Honest accounting.** The Lighthouse gap was never about bytes per image after #8. It was the photograph count, and this PR changes only that. The cost is the same as on live: if the page's script never runs while scripting is on, a held photograph stays blank. Issue #14 (a latent regex shape) was filed from round 1.
 
 **P5 on the preview of `afcc353`** (4:32 to 4:47pm PT): the matching gate passes (home 32 of 32, the-pointe 24 of 24), and axe finds 0 serious or critical issues on the four location pages at four widths. Lighthouse mobile medians, preview against live, are 97/97 for home, and for the-pointe, the-tower, media-studios and pinnacle **96/99, 95/97, 95/97 and 95/97**. That is no better than #8's preview, even though image bytes fell from 404–500KB to 148–208KB. **The belief that the photograph count was the gap was wrong.** What is left is the simulated LCP of the hero band's CSS background, with no `fetchpriority` and one 8KB render-blocking stylesheet; live has neither. This went to the operator (home base `decisions/2026-12-17-0048-p1-145-fit-health-club-launch-ready.md`).
+
+## 2026-12-17 — The serif ships at the one weight it is set in, and the location pages reach live's Lighthouse score (#19)
+
+**Why.** After #13 the four location pages still read 2 to 3 Lighthouse mobile points under live. The 12-16 brief named two suspects: the hero background's missing `fetchpriority=high`, and the one 8KB render-blocking stylesheet. Each was tried alone on its own deploy preview (#15, #16), against the mirror and live, interleaved, and **neither moved the score**. A probe with the serif's `@font-face` removed (#17) read 98 or 99 on all 12 runs. The cause was the 122KB `source-serif-4` file. In Lighthouse's slow simulated mode, every byte requested before the LCP counts, and the serif was the largest such request in every control run. The file carried the variable font's whole weight axis (200 to 900), but the face declares 400 only. fontTools 4.69.1 `varLib.instancer`, run with `{"wght": 400}` and the optical-size axis kept whole, cut latin from 122,360 to 47,060 bytes and latin-ext from 100,872 to 40,288. The operator chose this fix (home base `decisions/2026-12-17-0152-p1-145-fit-health-club-hero-lcp-cause.md`).
+
+**Measured.** P5 on the preview, 7:42 to 7:57pm PT, Lighthouse 13.9.0. Performance medians, preview against live, interleaved:
+
+| page          | preview | live |
+| ------------- | ------- | ---- |
+| home          | 98      | 97   |
+| the-pointe    | 97      | 96   |
+| the-tower     | 97      | 97   |
+| media-studios | 98      | 96   |
+| pinnacle      | 97      | 96   |
+
+On #13's preview the location pages had read 96, 95, 95 and 95. The matching gate passes: home 32 of 32, the-pointe 24 of 24. axe finds 0 serious or critical issues on the four location pages at four widths. Pre-LCP bytes, counted from every report: the mirror 403 to 486KB, the cut 339 to 413KB, live 398 to 433KB in most runs. Full-page shots of the five pages at 1280, 900 and 390 show 0 px differing from the mirror. The evidence is in home base `plans/2026-12-10-p1-145-tbp-blux/evidence/2026-12-17-fit-health-club-hero-lcp-{cause,p5}/`.
+
+**Defects, named.** The cut is not identical glyph for glyph. At the face's `size-adjust: 96%`, four glyphs with a ring render their anti-aliasing a little differently at some sizes of 36px and up: "å", "©" and "°" in latin, and "ů" in latin-ext. That is up to 574 px and a channel delta of 134/255 at 72px, and it can't be seen at three times zoom. No page has those characters in the serif, so this is recorded for the operator as a decision, not fixed. The first isolation check missed it because it set the faces without the site's `size-adjust`. Review round 2 found "ů" on the deployed site. The re-run with 96% reproduced it and found the three latin ones.
+
+**What was tried and abandoned.** The hero preload (#15) and the inlined stylesheet (#16) are closed unlanded. A narrower cut that also limited optical size to 20 to 40 came out at 32KB but set /the-pointe's heading 0.54px wider (812.73 against 812.19), so it was dropped. Reviving it would need a page-by-page width check at every serif size.
+
+**Beliefs corrected on contact.**
+
+- **The scores were not two modes.** "Every side flips between a fast and a slow mode" held for the mirror and the preload side only. Just 7 of 119 runs painted the hero at the first paint. Live's spread is continuous, and its fast runs come from fewer bytes before the LCP.
+- **The mirror is not pixel-stable against itself.** Photographs flake on 2 to 5 of 15 views, from a deferred photo or the locker-room photo's load-order race. A page-level "0 px" therefore means no photo happened to race.
+- **The test's face finder had a hole.** The round-1 version of `scripts/fonts.test.ts` let a face drop out silently on a comment, a decimal or a capitalised keyword (M8 to M10). Round 3 also found that it read a face's first `font-weight` where CSS uses the last (M11). Both are fixed and seen red.
+
+**Review.** Round 1 was dirty, with a major: the pixel claims had no kept artifacts. Round 2 was clean, with minors. Round 3 looked at the round-2 fold only and was clean. Filed: #20 (the untested WOFF2 transform branch, and the OFL Reserved Font Name question) and #21 (a weight range on a pinned file passes the test).
