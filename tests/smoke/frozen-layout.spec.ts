@@ -136,7 +136,7 @@ test(
             const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
             const logo = r(".navigation0h-d .navigation0center .camediaload");
             const first = r('.navigation0h-d a[href="/the-pointe"]');
-            const main = r('.navigation0h-d a[href="/#page-block-8"]');
+            const main = r('.navigation0h-d a[href="/#memberships"]');
             return {
               navTop: Math.round(r("#navigation0").top),
               closeTop: Math.round(r("#navigation0-menu").top),
@@ -390,10 +390,11 @@ for (const uid of LOCATION_UIDS) {
       const hrefs = await page.evaluate(() =>
         [...document.querySelectorAll("a[href]")]
           .map((a) => a.getAttribute("href")!)
-          .filter((h) => h.includes("page-block-")),
+          .filter((h) => /^\/?#(page-block-\d+|locations|memberships|classes|contact)$/.test(h)),
       );
+      // Named since MarkUp 12-17 (enhance.ts nameSectionAnchors).
       expect(hrefs.length).toBeGreaterThan(0);
-      expect(hrefs.filter((h) => !h.startsWith("/#page-block-"))).toEqual([]);
+      expect(hrefs.filter((h) => !h.startsWith("/#"))).toEqual([]);
     },
   );
 }
@@ -403,9 +404,11 @@ test("home's own section links stay on home", { tag: "@smoke" }, async ({ page }
   const footer = await page.evaluate(() =>
     [...document.querySelectorAll("a[href]")]
       .map((a) => a.getAttribute("href")!)
-      .filter((h) => /^#page-block-\d+$/.test(h)),
+      .filter((h) => /^#(locations|memberships|classes|contact)$/.test(h)),
   );
   expect(footer.length).toBeGreaterThan(0);
+  // Each named link lands on a target on this page (MarkUp 12-17).
+  for (const h of new Set(footer)) await expect(page.locator(h)).toBeAttached();
 });
 
 test("a malformed fragment does not break the page", { tag: "@smoke" }, async ({ page }) => {

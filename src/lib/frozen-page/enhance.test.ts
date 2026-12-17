@@ -15,6 +15,8 @@ import {
   pointAnchorsHome,
   prepareFrozenTemplate,
   wireLocationsOverlay,
+  linkFooterLocations,
+  nameSectionAnchors,
 } from "./enhance";
 import { substitute } from "./substitute";
 import { readFileSync } from "node:fs";
@@ -146,13 +148,9 @@ describe.each(UIDS)("the sticky-over nav on %s", (uid) => {
   it("sends the menu's section links to home's bands, as live's /#8 do", () => {
     const hrefs = [...render(uid).querySelectorAll("nav#navigation0 a")]
       .map((a) => a.getAttribute("href")!)
-      .filter((h) => h.includes("page-block"));
-    expect(hrefs).toEqual([
-      "/#page-block-8",
-      "/#page-block-2",
-      "/#page-block-10",
-      "/#page-block-12",
-    ]);
+      .filter((h) => /^\/#[a-z]/.test(h));
+    // Named since MarkUp 12-17 (nameSectionAnchors): band 8 is #memberships.
+    expect(hrefs).toEqual(["/#memberships", "/#locations", "/#classes", "/#contact"]);
   });
 });
 
@@ -232,7 +230,9 @@ describe("darkenOrangeText", () => {
 
 describe("a location page's section links", () => {
   const hrefs = (html: string) =>
-    [...html.matchAll(/href="([^"]*page-block-\d+)"/g)].map((m) => m[1]!);
+    [
+      ...html.matchAll(/href="(\/?#(?:page-block-\d+|locations|memberships|classes|contact))"/g),
+    ].map((m) => m[1]!);
   const page = (uid: string, home: boolean) =>
     enhanceFrozenHtml(
       substitute(prepareFrozenTemplate(frozenArtifacts[uid]!.template), new Map()),
@@ -246,11 +246,11 @@ describe("a location page's section links", () => {
   it.each(UIDS.filter((u) => u !== "home"))("%s: every one goes to home's band", (uid) => {
     const all = hrefs(page(uid, false));
     expect(all.length).toBeGreaterThanOrEqual(9);
-    expect(all.filter((h) => !h.startsWith("/#page-block-"))).toEqual([]);
+    expect(all.filter((h) => !h.startsWith("/#"))).toEqual([]);
   });
 
   it("home keeps its footer's links on its own bands", () => {
-    expect(hrefs(page("home", true))).toContain("#page-block-12");
+    expect(hrefs(page("home", true))).toContain("#contact");
   });
 });
 
@@ -278,5 +278,63 @@ describe("the form's inline orange asterisks", () => {
     const html = render("home").body.innerHTML;
     expect(html).not.toContain("rgb(253, 128, 44)");
     expect(html.split(`style="color: ${TEXT_ORANGE};"`).length - 1).toBe(3);
+  });
+});
+
+describe("home's bands are named in the URL (MarkUp 12-17)", () => {
+  const render = (uid: string, home: boolean) =>
+    new DOMParser().parseFromString(
+      enhanceFrozenHtml(
+        substitute(prepareFrozenTemplate(frozenArtifacts[uid]!.template), new Map()),
+        {},
+        { home },
+      ),
+      "text/html",
+    );
+
+  it("on home, the menu's Rates & Packages link is #memberships and lands on band 8", () => {
+    const doc = render("home", true);
+    const hrefs = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+    for (const name of ["#memberships", "#locations", "#classes", "#contact"]) {
+      expect(hrefs).toContain(name);
+      const target = doc.getElementById(name.slice(1));
+      expect(target?.nextElementSibling?.id, name).toMatch(/^page-block-/);
+    }
+    expect(hrefs).not.toContain("#page-block-8");
+    expect(doc.getElementById("memberships")?.nextElementSibling?.id).toBe("page-block-8");
+  });
+
+  it("from a location page the same links go to home's named bands", () => {
+    const doc = render("the-tower", false);
+    const hrefs = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toContain("/#memberships");
+    expect(hrefs).not.toContain("#page-block-8");
+    expect(doc.getElementById("memberships")).toBeNull();
+  });
+
+  it("leaves a band with no name alone", () => {
+    expect(nameSectionAnchors('<a href="#page-block-3">x</a>', true)).toBe(
+      '<a href="#page-block-3">x</a>',
+    );
+  });
+});
+
+describe("the footer links every location (MarkUp 12-17)", () => {
+  it("links the Pinnacle and Media Studios to their pages, as production repairs it", () => {
+    const html =
+      '<li class="footer0ulli"><div class="footer0ullia"><u>The Pinnacle</u></div></li>' +
+      '<li class="footer0ulli"><div class="footer0ullia"><u>Media Studios</u></div></li>';
+    const doc = new DOMParser().parseFromString(enhanceFrozenHtml(html), "text/html");
+    const pairs = [...doc.querySelectorAll("a")].map((a) => [
+      a.textContent,
+      a.getAttribute("href"),
+    ]);
+    expect(pairs).toContainEqual(["The Pinnacle", "/pinnacle"]);
+    expect(pairs).toContainEqual(["Media Studios", "/media-studios"]);
+  });
+
+  it("leaves any other plain name alone", () => {
+    const html = '<div class="footer0ullia"><u>Somewhere Else</u></div>';
+    expect(linkFooterLocations(html)).toBe(html);
   });
 });

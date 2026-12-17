@@ -193,6 +193,57 @@ export function darkenInlineOrange(html: string): string {
   return html.replace(/style="color: rgb\(253, 128, 44\);"/g, `style="color: ${TEXT_ORANGE};"`);
 }
 
+/**
+ * Home's four linked bands, named (Nicole, MarkUp 12-17: "could you name the
+ * blocks so the URL reads like /memberships ? Rn it goes to #page-block-8").
+ * The names follow the menu's labels; band 8 takes Nicole's word.
+ */
+export const SECTION_NAMES: Readonly<Record<string, string>> = {
+  "page-block-2": "locations",
+  "page-block-8": "memberships",
+  "page-block-10": "classes",
+  "page-block-12": "contact",
+};
+
+/**
+ * Every link to one of home's named bands uses its name (`#memberships`, or
+ * `/#memberships` from a location page), and on home a zero-height target
+ * with that id sits just before the band. The band keeps its own id, so its
+ * stylesheet rules still match, and an old `#page-block-8` link still lands.
+ * Runs after `pointAnchorsHome`, so both forms are named.
+ */
+export function nameSectionAnchors(html: string, home: boolean): string {
+  const named = html.replace(/href="(\/?)#(page-block-\d+)"/g, (link, root: string, id: string) => {
+    const name = SECTION_NAMES[id];
+    return name ? `href="${root}#${name}"` : link;
+  });
+  if (!home) return named;
+  return named.replace(/<section id="(page-block-\d+)"/g, (tag, id: string) => {
+    const name = SECTION_NAMES[id];
+    return name ? `<span id="${name}" class="rd-anchor"></span>${tag}` : tag;
+  });
+}
+
+/** The footer's location names that live left as plain text. */
+const FOOTER_LOCATION_LINKS: ReadonlyArray<[RegExp, string]> = [
+  [/^the pinnacle$/i, "/pinnacle"],
+  [/^media studios$/i, "/media-studios"],
+];
+
+/**
+ * The footer lists the four locations, and live links only the Tower's and
+ * the Pointe's names, to their pages; the Pinnacle's and Media Studios' are
+ * plain underlined text (Nicole, MarkUp 12-17: "links not working for
+ * pinnacle or media studios"). Each becomes a link to its page, as the other
+ * two are. Matched on the substituted name, so a renamed one is left alone.
+ */
+export function linkFooterLocations(html: string): string {
+  return html.replace(/<div class="footer0ullia"><u>([^<]*)<\/u><\/div>/g, (tag, name: string) => {
+    const href = FOOTER_LOCATION_LINKS.find(([re]) => re.test(name.trim()))?.[1];
+    return href ? `<a class="footer0ullia" href="${href}"><u>${name}</u></a>` : tag;
+  });
+}
+
 /** All render-time markup repairs, applied after token substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   fixMenuButton,
@@ -201,6 +252,7 @@ const REPAIRS: ReadonlyArray<(html: string) => string> = [
   wireLocationsOverlay,
   markMainLandmark,
   darkenInlineOrange,
+  linkFooterLocations,
 ];
 
 /** All repairs, then the contact form's wiring (form.ts) on the page that has it. */
@@ -210,7 +262,9 @@ export function enhanceFrozenHtml(
   page: { home?: boolean } = {},
 ): string {
   const repaired = REPAIRS.reduce((out, repair) => repair(out), html);
-  return wireContactForm(page.home === false ? pointAnchorsHome(repaired) : repaired, form);
+  const home = page.home !== false;
+  const anchored = nameSectionAnchors(home ? repaired : pointAnchorsHome(repaired), home);
+  return wireContactForm(anchored, form);
 }
 
 /**
@@ -227,7 +281,16 @@ export const FROZEN_ENHANCE_CSS = [
   ".block-effects.rd-fx-run{opacity:1!important;transform:none!important;transition:opacity .65s cubic-bezier(.2,.55,.88,.95),transform .65s cubic-bezier(.2,.55,.88,.95)!important}",
   // Anchor targets clear the fixed nav, 56px tall at every width (its logo
   // is 200px wide once fixed). Live's script lands each band 8px under it.
-  '[id^="page-block-"]{scroll-margin-top:56px}',
+  '[id^="page-block-"],.rd-anchor{scroll-margin-top:56px}',
+  // A band's named target (nameSectionAnchors) takes no room.
+  ".rd-anchor{display:block;height:0}",
+  // A coach's photo is a portrait (Nicole, MarkUp 12-17: "Could we adjust
+  // this to be more portrait in proportion? The crop is weird"). Live sets
+  // each photo `contain` in a square, so a landscape photo showed as a short
+  // strip with white above and below. My reading: 4:5, filled, framed on the
+  // upper third where the face is.
+  ".feed-container .ib.imgfit{background-size:cover!important;background-position:50% 25%!important}",
+  ".feed-container .ib.imgfit>.mediaRatio{padding-bottom:125%!important}",
   // The starter's base `html` rule reserves a scrollbar gutter and pads anchor
   // jumps by 100px, and Tailwind's preflight sets `line-height:1.5` on html,
   // which every line box with an inline-block in it inherits. Live has none of
