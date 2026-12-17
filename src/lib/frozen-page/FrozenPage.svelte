@@ -18,6 +18,7 @@
   import { LOCATIONS_OVERLAY_ID } from "$lib/frozen-page/enhance";
   import * as env from "$app/env/public";
   import { substitute, styleTag, type SlotValue } from "$lib/frozen-page/substitute";
+  import { heroPreloadTags } from "$lib/frozen-page/hero-preload";
 
   // A frozen page = the live page's own settled markup (byte-faithful layout,
   // 316 inline styles) with editable leaves tokenized. We inject the extracted
@@ -260,6 +261,10 @@
 </script>
 
 <svelte:head>
+  {#if !home}
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -- preload links built from the substituted template's own hero URLs (hero-preload.ts) -->
+    {@html heroPreloadTags(html)}
+  {/if}
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze-emitted style block (build-time, no user input) -->
   {@html styleTag(darkenOrangeText(styleCss) + FROZEN_ENHANCE_CSS)}
 </svelte:head>
