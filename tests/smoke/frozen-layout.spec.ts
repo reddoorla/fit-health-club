@@ -602,7 +602,8 @@ test("a coach's Read More opens the bio in place", { tag: "@smoke" }, async ({ p
 for (const uid of LOCATION_UIDS) {
   test(
     `${uid}: a coach's photo is not cut off by the closed bio, at every width`,
-    { tag: "@smoke" },
+    // Untagged: it measures boxes, which the @smoke rules keep out of the gate
+    // (CLAUDE.md "Tests build; they don't freeze"). Scaffold tier.
     async ({ page }) => {
       for (const width of [1280, 900, 390]) {
         await open(page, uid, width);
