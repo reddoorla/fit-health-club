@@ -601,6 +601,35 @@ test("a coach's Read More opens the bio in place", { tag: "@smoke" }, async ({ p
 
 for (const uid of LOCATION_UIDS) {
   test(
+    `${uid}: a coach's photo is not cut off by the closed bio, at every width`,
+    { tag: "@smoke" },
+    async ({ page }) => {
+      for (const width of [1280, 900, 390]) {
+        await open(page, uid, width);
+        // What a visitor sees: the part of the photo inside the closed bio
+        // box (the clipping feed) is the whole photo, not a crop of it.
+        const boxes = await page.evaluate(() => {
+          const feed = document.querySelector<HTMLElement>(".feed-container");
+          const frame = feed?.querySelector<HTMLElement>(":scope > div > .ib.imgfit > .mediaRatio");
+          if (!feed || !frame) return null;
+          const f = frame.getBoundingClientRect();
+          const c = feed.getBoundingClientRect();
+          const w = Math.min(f.right, c.right) - Math.max(f.left, c.left);
+          const h = Math.min(f.bottom, c.bottom) - Math.max(f.top, c.top);
+          return { frame: [f.width, f.height], visible: [w, h] };
+        });
+        expect(boxes, `${uid} ${width}px: a coach photo`).not.toBeNull();
+        const [fw, fh] = boxes!.frame;
+        const [vw, vh] = boxes!.visible;
+        expect(vh, `${uid} ${width}px: visible height of the photo`).toBeGreaterThanOrEqual(fh - 1);
+        expect(vw, `${uid} ${width}px: visible width of the photo`).toBeGreaterThanOrEqual(fw - 1);
+      }
+    },
+  );
+}
+
+for (const uid of LOCATION_UIDS) {
+  test(
     `${uid}: each coach's Contact link mails a real address, not live's raw {{email}}`,
     { tag: "@smoke" },
     async ({ page }) => {

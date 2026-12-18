@@ -291,6 +291,10 @@ export const FROZEN_ENHANCE_CSS = [
   // upper third where the face is.
   ".feed-container .ib.imgfit{background-size:cover!important;background-position:50% 25%!important}",
   ".feed-container .ib.imgfit>.mediaRatio{padding-bottom:125%!important}",
+  // The bio's box is cut at 180px tall until Read More (feeds.ts CLOSED), so
+  // a 4:5 frame wider than 144px (144 x 1.25 = 180) is clipped. Cap the frame
+  // at 144px so the whole photo shows at every width; the 4:5 ratio stays.
+  ".feed-container .ib.imgfit{width:144px!important}",
   // The starter's base `html` rule reserves a scrollbar gutter and pads anchor
   // jumps by 100px, and Tailwind's preflight sets `line-height:1.5` on html,
   // which every line box with an inline-block in it inherits. Live has none of
