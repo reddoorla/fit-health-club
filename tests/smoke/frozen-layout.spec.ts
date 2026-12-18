@@ -638,24 +638,34 @@ for (const uid of LOCATION_UIDS) {
         await open(page, uid, width);
         // The bio title is beside the floated photo, so its text starts where
         // the photo and its margin end; the Read More row sits under the feed.
-        const left = await page.evaluate(() => {
-          const feed = document.querySelector<HTMLElement>(".feed-container");
-          const title = feed?.querySelector<HTMLElement>(".feed-title");
-          const link = feed?.nextElementSibling?.querySelector<HTMLElement>(".feed-read-more");
-          if (!feed || !title || !link) return null;
-          const range = document.createRange();
-          range.selectNodeContents(title);
-          const origin = feed.getBoundingClientRect().left;
-          return {
-            text: Math.round(range.getBoundingClientRect().left - origin),
-            readMore: Math.round(link.getBoundingClientRect().left - origin),
-          };
-        });
-        expect(left, `${uid} ${width}px: bio title and Read More`).not.toBeNull();
-        expect(
-          Math.abs(left!.readMore - left!.text),
-          `${uid} ${width}px: Read More at ${left!.readMore}px, bio text at ${left!.text}px`,
-        ).toBeLessThanOrEqual(2);
+        // Every visible coach on the page, not only the first.
+        const lefts = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>(".feed-container")]
+            .filter((feed) => feed.getBoundingClientRect().width > 0)
+            .map((feed) => {
+              const title = feed.querySelector<HTMLElement>(".feed-title");
+              const link = feed.nextElementSibling?.querySelector<HTMLElement>(".feed-read-more");
+              if (!title || !link) return null;
+              const range = document.createRange();
+              range.selectNodeContents(title);
+              const origin = feed.getBoundingClientRect().left;
+              return {
+                text: Math.round(range.getBoundingClientRect().left - origin),
+                readMore: Math.round(link.getBoundingClientRect().left - origin),
+              };
+            }),
+        );
+        expect(lefts.length, `${uid} ${width}px: visible coach bios`).toBeGreaterThan(0);
+        for (const [i, left] of lefts.entries()) {
+          expect(
+            left,
+            `${uid} ${width}px: coach ${i + 1}'s bio title and Read More`,
+          ).not.toBeNull();
+          expect(
+            Math.abs(left!.readMore - left!.text),
+            `${uid} ${width}px: coach ${i + 1}'s Read More at ${left!.readMore}px, bio text at ${left!.text}px`,
+          ).toBeLessThanOrEqual(2);
+        }
       }
     },
   );

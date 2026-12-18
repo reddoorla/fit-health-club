@@ -263,6 +263,8 @@
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze-emitted style block (build-time, no user input) -->
   {@html styleTag(darkenOrangeText(useKitSerif(styleCss)) + FROZEN_ENHANCE_CSS)}
   <!-- The serif is FreightText Pro from Reddoor's Adobe Fonts kit (noj4tji). -->
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin="anonymous" />
+  <link rel="preconnect" href="https://p.typekit.net" crossorigin="anonymous" />
   <link rel="stylesheet" href="https://use.typekit.net/noj4tji.css" />
 </svelte:head>
 

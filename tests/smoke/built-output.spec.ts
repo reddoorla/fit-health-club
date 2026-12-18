@@ -65,8 +65,8 @@ const FORBIDDEN: [label: string, pattern: RegExp][] = [
   // path is what is forbidden, not the host name.
   ["a Google Fonts stylesheet", /fonts\.googleapis\.com\/css/i],
   [
-    "a Typekit host other than the kit's two",
-    /\/\/(?!use\.typekit\.net\b|p\.typekit\.net\b)[\w.-]*typekit\.net/i,
+    "a Typekit host other than the kit's two, or another kit on use.typekit.net",
+    /\/\/(?:(?!use\.typekit\.net(?![\w.-])|p\.typekit\.net(?![\w.-]))[\w.-]*typekit\.net|use\.typekit\.net\/(?!noj4tji\.css|af\/)[\w-]+\.css)/i,
   ],
   ["a Google Maps embed", /maps\.googleapis\.com|google\.com\/maps\/embed/i],
 ];
