@@ -50,8 +50,8 @@ test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, as
   expect(got).toEqual({ gutter: "auto", lineHeight: "normal", boxSizing: "content-box" });
 });
 
-// Live's serif lines are FreightText (kit "lstb"); the operator chose Source
-// Serif 4 in its place (12-15), its width tuned so the lines wrap as live's.
+// Live's serif lines are FreightText (kit family "lstb"). The mirror serves
+// FreightText Pro from Reddoor's Adobe Fonts kit as "freight-text-pro" (12-17).
 // The heights of every serif text box, in document order, measured on live
 // 12-15; each is a whole number of lines, so a rewrap changes one.
 const LIVE_SERIF_BOXES: Record<string, Record<number, number[]>> = {
@@ -67,7 +67,7 @@ const LIVE_SERIF_BOXES: Record<string, Record<number, number[]>> = {
   },
 };
 test(
-  "the serif substitute loads and wraps as live's FreightText",
+  "the serif loads from the kit and wraps as live's FreightText",
   { tag: "@smoke" },
   async ({ page }) => {
     for (const [uid, byWidth] of Object.entries(LIVE_SERIF_BOXES)) {
@@ -75,11 +75,11 @@ test(
         await page.setViewportSize({ width: Number(width), height: 900 });
         await page.goto(`/dev/frozen/${uid}`, { waitUntil: "networkidle" });
         const got = await page.evaluate(async () => {
-          await document.fonts.load("400 40px lstb");
+          await document.fonts.load('400 40px "freight-text-pro"');
           await document.fonts.ready;
           const serif = [...document.querySelectorAll<HTMLElement>("#page-content *")].filter(
             (e) =>
-              /lstb/.test(getComputedStyle(e).fontFamily) &&
+              /freight-text-pro/.test(getComputedStyle(e).fontFamily) &&
               [...e.childNodes].some(
                 (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim(),
               ) &&
@@ -87,7 +87,7 @@ test(
           );
           return {
             loaded: [...document.fonts].some(
-              (f) => f.family.includes("lstb") && f.status === "loaded",
+              (f) => f.family.includes("freight-text-pro") && f.status === "loaded",
             ),
             boxes: serif.map((e) => Math.round(e.getBoundingClientRect().height)),
           };

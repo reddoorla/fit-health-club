@@ -157,6 +157,17 @@ export const TEXT_ORANGE = "#c85102";
 export const TEXT_ORANGE_ON_SLATE = "#feb381";
 
 /**
+ * Live names its serif `lstb`, the family its Adobe Fonts kit serves. The
+ * mirror's kit is Reddoor's (noj4tji), which serves FreightText Pro as
+ * "freight-text-pro" (weights 300 to 900; the page's weight is live's, 400 or
+ * 500, unchanged). The frozen CSS stays byte-faithful; only its family name is
+ * swapped here. Decision: home base decisions/2026-12-17-2318-worthe-freight-licence.md.
+ */
+export function useKitSerif(css: string): string {
+  return css.replace(/font-family:\s*lstb\b/g, 'font-family:"freight-text-pro"');
+}
+
+/**
  * Live's orange text (buttons, links, a hover) fails AA wherever it stands:
  * axe's serious `color-contrast` on every page (12-15). Only `color`
  * declarations change, in place, so the stylesheet's cascade is live's; the

@@ -17,6 +17,7 @@ import {
   wireLocationsOverlay,
   linkFooterLocations,
   nameSectionAnchors,
+  useKitSerif,
 } from "./enhance";
 import { substitute } from "./substitute";
 import { readFileSync } from "node:fs";
@@ -336,5 +337,26 @@ describe("the footer links every location (MarkUp 12-17)", () => {
   it("leaves any other plain name alone", () => {
     const html = '<div class="footer0ullia"><u>Somewhere Else</u></div>';
     expect(linkFooterLocations(html)).toBe(html);
+  });
+});
+
+describe("useKitSerif", () => {
+  it("turns live's lstb serif into the kit's FreightText Pro, and leaves other families alone", () => {
+    expect(useKitSerif("p{font-family:lstb,serif}")).toBe(
+      'p{font-family:"freight-text-pro",serif}',
+    );
+    expect(useKitSerif("p{font-family:lstb}")).toBe('p{font-family:"freight-text-pro"}');
+    expect(useKitSerif("p{font-family: lstb ,serif}")).toBe(
+      'p{font-family:"freight-text-pro" ,serif}',
+    );
+    const other = "h1{font-family:Montserrat,sans-serif}.x{font-family:lstbx,serif}";
+    expect(useKitSerif(other)).toBe(other);
+  });
+
+  it.each(UIDS)("leaves no lstb family in %s's committed stylesheet", (uid) => {
+    const styleCss = readFileSync(`src/lib/frozen-page/frozen/${uid}.style.css`, "utf8");
+    expect(styleCss).toMatch(/font-family:lstb/);
+    expect(useKitSerif(styleCss)).not.toMatch(/font-family:\s*lstb\b/);
+    expect(useKitSerif(styleCss)).toMatch(/font-family:"freight-text-pro"/);
   });
 });

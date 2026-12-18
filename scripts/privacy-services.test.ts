@@ -75,7 +75,7 @@ export default { csp: { directives: { ...base } } };`,
 });
 
 describe("the starter itself", () => {
-  it("lists forms, Netlify and the Vimeo its CSP admits, and no GA4 or fonts it never loads", async () => {
+  it("lists forms, Netlify, the Vimeo and Adobe Fonts its CSP admits, and no GA4 or Google Fonts", async () => {
     const starter = join(dirname(fileURLToPath(import.meta.url)), "..");
     expect(await collectBuildServices(starter)).toEqual({
       forms: true,
@@ -85,7 +85,8 @@ describe("the starter itself", () => {
       vimeo: true,
       youtube: false,
       googleFonts: false,
-      adobeFonts: false,
+      // The frozen pages' serif is FreightText Pro from Reddoor's Adobe Fonts kit (12-17).
+      adobeFonts: true,
     });
   });
 });
