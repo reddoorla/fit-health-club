@@ -631,6 +631,38 @@ for (const uid of LOCATION_UIDS) {
 
 for (const uid of LOCATION_UIDS) {
   test(
+    `${uid}: a coach's Read More row lines up with the bio text beside the photo`,
+    // Untagged: it measures boxes, so it is scaffold tier (CLAUDE.md "Tests build").
+    async ({ page }) => {
+      for (const width of [1280, 900, 390]) {
+        await open(page, uid, width);
+        // The bio title is beside the floated photo, so its text starts where
+        // the photo and its margin end; the Read More row sits under the feed.
+        const left = await page.evaluate(() => {
+          const feed = document.querySelector<HTMLElement>(".feed-container");
+          const title = feed?.querySelector<HTMLElement>(".feed-title");
+          const link = feed?.nextElementSibling?.querySelector<HTMLElement>(".feed-read-more");
+          if (!feed || !title || !link) return null;
+          const range = document.createRange();
+          range.selectNodeContents(title);
+          const origin = feed.getBoundingClientRect().left;
+          return {
+            text: Math.round(range.getBoundingClientRect().left - origin),
+            readMore: Math.round(link.getBoundingClientRect().left - origin),
+          };
+        });
+        expect(left, `${uid} ${width}px: bio title and Read More`).not.toBeNull();
+        expect(
+          Math.abs(left!.readMore - left!.text),
+          `${uid} ${width}px: Read More at ${left!.readMore}px, bio text at ${left!.text}px`,
+        ).toBeLessThanOrEqual(2);
+      }
+    },
+  );
+}
+
+for (const uid of LOCATION_UIDS) {
+  test(
     `${uid}: each coach's Contact link mails a real address, not live's raw {{email}}`,
     { tag: "@smoke" },
     async ({ page }) => {

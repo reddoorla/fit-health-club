@@ -295,6 +295,9 @@ export const FROZEN_ENHANCE_CSS = [
   // a 4:5 frame wider than 144px (144 x 1.25 = 180) is clipped. Cap the frame
   // at 144px so the whole photo shows at every width; the 4:5 ratio stays.
   ".feed-container .ib.imgfit{width:144px!important}",
+  // The Read More / Contact row under the feed is frozen at 40% of the feed,
+  // which the 144px photo no longer matches: its margin follows the photo cap.
+  ".feed-container+div{margin-left:min(40%,144px)!important}",
   // The starter's base `html` rule reserves a scrollbar gutter and pads anchor
   // jumps by 100px, and Tailwind's preflight sets `line-height:1.5` on html,
   // which every line box with an inline-block in it inherits. Live has none of
