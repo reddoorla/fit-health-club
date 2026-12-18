@@ -15,7 +15,7 @@
   import { hydrateLocationTabs } from "$lib/frozen-page/tabs";
   import { hydrateReadMore } from "$lib/frozen-page/feeds";
   import { hydrateDeferredPhotos } from "$lib/frozen-page/defer";
-  import { LOCATIONS_OVERLAY_ID } from "$lib/frozen-page/enhance";
+  import { LOCATIONS_OVERLAY_ID, useKitSerif } from "$lib/frozen-page/enhance";
   import * as env from "$app/env/public";
   import { substitute, styleTag, type SlotValue } from "$lib/frozen-page/substitute";
 
@@ -261,7 +261,11 @@
 
 <svelte:head>
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze-emitted style block (build-time, no user input) -->
-  {@html styleTag(darkenOrangeText(styleCss) + FROZEN_ENHANCE_CSS)}
+  {@html styleTag(darkenOrangeText(useKitSerif(styleCss)) + FROZEN_ENHANCE_CSS)}
+  <!-- The serif is FreightText Pro from Reddoor's Adobe Fonts kit (noj4tji). -->
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin="anonymous" />
+  <link rel="preconnect" href="https://p.typekit.net" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://use.typekit.net/noj4tji.css" />
 </svelte:head>
 
 <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze template; tokens substituted for CMS content -->

@@ -58,11 +58,16 @@ const FORBIDDEN: [label: string, pattern: RegExp][] = [
   // decoder script the frozen page does not load: an obfuscated link would
   // reach a visitor as "[email protected]" (scripts/frozen/clean-template.mjs).
   ["a Cloudflare email-protection link", /cdn-cgi|__cf_email__|data-cfemail/i],
-  // Live's fonts come from Typekit and Google Fonts; the frozen page serves
-  // its own. The starter's CSP names fonts.googleapis.com as a host, so the
-  // stylesheet path is what is forbidden, not the host name.
+  // Live's fonts come from Typekit and Google Fonts. The frozen page's serif is
+  // FreightText Pro from Reddoor's own Adobe Fonts kit (use.typekit.net, with
+  // p.typekit.net for its page-view @import); no other Typekit host is allowed.
+  // The starter's CSP names fonts.googleapis.com as a host, so the stylesheet
+  // path is what is forbidden, not the host name.
   ["a Google Fonts stylesheet", /fonts\.googleapis\.com\/css/i],
-  ["a Typekit kit", /use\.typekit\.net|p\.typekit\.net/i],
+  [
+    "a Typekit host other than the kit's two, or another kit on use.typekit.net",
+    /\/\/(?:(?!use\.typekit\.net(?![\w.-])|p\.typekit\.net(?![\w.-]))[\w.-]*typekit\.net|use\.typekit\.net\/(?!noj4tji\.css|af\/)[\w-]+\.css)/i,
+  ],
   ["a Google Maps embed", /maps\.googleapis\.com|google\.com\/maps\/embed/i],
 ];
 

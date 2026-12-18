@@ -50,8 +50,8 @@ test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, as
   expect(got).toEqual({ gutter: "auto", lineHeight: "normal", boxSizing: "content-box" });
 });
 
-// Live's serif lines are FreightText (kit "lstb"); the operator chose Source
-// Serif 4 in its place (12-15), its width tuned so the lines wrap as live's.
+// Live's serif lines are FreightText (kit family "lstb"). The mirror serves
+// FreightText Pro from Reddoor's Adobe Fonts kit as "freight-text-pro" (12-17).
 // The heights of every serif text box, in document order, measured on live
 // 12-15; each is a whole number of lines, so a rewrap changes one.
 const LIVE_SERIF_BOXES: Record<string, Record<number, number[]>> = {
@@ -67,7 +67,7 @@ const LIVE_SERIF_BOXES: Record<string, Record<number, number[]>> = {
   },
 };
 test(
-  "the serif substitute loads and wraps as live's FreightText",
+  "the serif loads from the kit and wraps as live's FreightText",
   { tag: "@smoke" },
   async ({ page }) => {
     for (const [uid, byWidth] of Object.entries(LIVE_SERIF_BOXES)) {
@@ -75,11 +75,11 @@ test(
         await page.setViewportSize({ width: Number(width), height: 900 });
         await page.goto(`/dev/frozen/${uid}`, { waitUntil: "networkidle" });
         const got = await page.evaluate(async () => {
-          await document.fonts.load("400 40px lstb");
+          await document.fonts.load('400 40px "freight-text-pro"');
           await document.fonts.ready;
           const serif = [...document.querySelectorAll<HTMLElement>("#page-content *")].filter(
             (e) =>
-              /lstb/.test(getComputedStyle(e).fontFamily) &&
+              /freight-text-pro/.test(getComputedStyle(e).fontFamily) &&
               [...e.childNodes].some(
                 (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim(),
               ) &&
@@ -87,7 +87,7 @@ test(
           );
           return {
             loaded: [...document.fonts].some(
-              (f) => f.family.includes("lstb") && f.status === "loaded",
+              (f) => f.family.includes("freight-text-pro") && f.status === "loaded",
             ),
             boxes: serif.map((e) => Math.round(e.getBoundingClientRect().height)),
           };
@@ -136,7 +136,7 @@ test(
             const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
             const logo = r(".navigation0h-d .navigation0center .camediaload");
             const first = r('.navigation0h-d a[href="/the-pointe"]');
-            const main = r('.navigation0h-d a[href="/#page-block-8"]');
+            const main = r('.navigation0h-d a[href="/#memberships"]');
             return {
               navTop: Math.round(r("#navigation0").top),
               closeTop: Math.round(r("#navigation0-menu").top),
@@ -390,10 +390,11 @@ for (const uid of LOCATION_UIDS) {
       const hrefs = await page.evaluate(() =>
         [...document.querySelectorAll("a[href]")]
           .map((a) => a.getAttribute("href")!)
-          .filter((h) => h.includes("page-block-")),
+          .filter((h) => /^\/?#(page-block-\d+|locations|memberships|classes|contact)$/.test(h)),
       );
+      // Named since MarkUp 12-17 (enhance.ts nameSectionAnchors).
       expect(hrefs.length).toBeGreaterThan(0);
-      expect(hrefs.filter((h) => !h.startsWith("/#page-block-"))).toEqual([]);
+      expect(hrefs.filter((h) => !h.startsWith("/#"))).toEqual([]);
     },
   );
 }
@@ -403,9 +404,11 @@ test("home's own section links stay on home", { tag: "@smoke" }, async ({ page }
   const footer = await page.evaluate(() =>
     [...document.querySelectorAll("a[href]")]
       .map((a) => a.getAttribute("href")!)
-      .filter((h) => /^#page-block-\d+$/.test(h)),
+      .filter((h) => /^#(locations|memberships|classes|contact)$/.test(h)),
   );
   expect(footer.length).toBeGreaterThan(0);
+  // Each named link lands on a target on this page (MarkUp 12-17).
+  for (const h of new Set(footer)) await expect(page.locator(h)).toBeAttached();
 });
 
 test("a malformed fragment does not break the page", { tag: "@smoke" }, async ({ page }) => {
@@ -595,6 +598,78 @@ test("a coach's Read More opens the bio in place", { tag: "@smoke" }, async ({ p
   await expect(link).toHaveText(more);
   void y;
 });
+
+for (const uid of LOCATION_UIDS) {
+  test(
+    `${uid}: a coach's photo is not cut off by the closed bio, at every width`,
+    // Untagged: it measures boxes, which the @smoke rules keep out of the gate
+    // (CLAUDE.md "Tests build; they don't freeze"). Scaffold tier.
+    async ({ page }) => {
+      for (const width of [1280, 900, 390]) {
+        await open(page, uid, width);
+        // What a visitor sees: the part of the photo inside the closed bio
+        // box (the clipping feed) is the whole photo, not a crop of it.
+        const boxes = await page.evaluate(() => {
+          const feed = document.querySelector<HTMLElement>(".feed-container");
+          const frame = feed?.querySelector<HTMLElement>(":scope > div > .ib.imgfit > .mediaRatio");
+          if (!feed || !frame) return null;
+          const f = frame.getBoundingClientRect();
+          const c = feed.getBoundingClientRect();
+          const w = Math.min(f.right, c.right) - Math.max(f.left, c.left);
+          const h = Math.min(f.bottom, c.bottom) - Math.max(f.top, c.top);
+          return { frame: [f.width, f.height], visible: [w, h] };
+        });
+        expect(boxes, `${uid} ${width}px: a coach photo`).not.toBeNull();
+        const [fw, fh] = boxes!.frame;
+        const [vw, vh] = boxes!.visible;
+        expect(vh, `${uid} ${width}px: visible height of the photo`).toBeGreaterThanOrEqual(fh - 1);
+        expect(vw, `${uid} ${width}px: visible width of the photo`).toBeGreaterThanOrEqual(fw - 1);
+      }
+    },
+  );
+}
+
+for (const uid of LOCATION_UIDS) {
+  test(
+    `${uid}: a coach's Read More row lines up with the bio text beside the photo`,
+    // Untagged: it measures boxes, so it is scaffold tier (CLAUDE.md "Tests build").
+    async ({ page }) => {
+      for (const width of [1280, 900, 390]) {
+        await open(page, uid, width);
+        // The bio title is beside the floated photo, so its text starts where
+        // the photo and its margin end; the Read More row sits under the feed.
+        // Every visible coach on the page, not only the first.
+        const lefts = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>(".feed-container")]
+            .filter((feed) => feed.getBoundingClientRect().width > 0)
+            .map((feed) => {
+              const title = feed.querySelector<HTMLElement>(".feed-title");
+              const link = feed.nextElementSibling?.querySelector<HTMLElement>(".feed-read-more");
+              if (!title || !link) return null;
+              const range = document.createRange();
+              range.selectNodeContents(title);
+              const origin = feed.getBoundingClientRect().left;
+              return {
+                text: Math.round(range.getBoundingClientRect().left - origin),
+                readMore: Math.round(link.getBoundingClientRect().left - origin),
+              };
+            }),
+        );
+        expect(lefts.length, `${uid} ${width}px: visible coach bios`).toBeGreaterThan(0);
+        for (const [i, left] of lefts.entries()) {
+          expect(
+            left,
+            `${uid} ${width}px: coach ${i + 1}'s bio title and Read More`,
+          ).not.toBeNull();
+          expect(
+            Math.abs(left!.readMore - left!.text),
+            `${uid} ${width}px: coach ${i + 1}'s Read More at ${left!.readMore}px, bio text at ${left!.text}px`,
+          ).toBeLessThanOrEqual(2);
+        }
+      }
+    },
+  );
+}
 
 for (const uid of LOCATION_UIDS) {
   test(

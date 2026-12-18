@@ -157,6 +157,17 @@ export const TEXT_ORANGE = "#c85102";
 export const TEXT_ORANGE_ON_SLATE = "#feb381";
 
 /**
+ * Live names its serif `lstb`, the family its Adobe Fonts kit serves. The
+ * mirror's kit is Reddoor's (noj4tji), which serves FreightText Pro as
+ * "freight-text-pro" (weights 300 to 900; the page's weight is live's, 400 or
+ * 500, unchanged). The frozen CSS stays byte-faithful; only its family name is
+ * swapped here. Decision: home base decisions/2026-12-17-2318-worthe-freight-licence.md.
+ */
+export function useKitSerif(css: string): string {
+  return css.replace(/font-family:\s*lstb\b/g, 'font-family:"freight-text-pro"');
+}
+
+/**
  * Live's orange text (buttons, links, a hover) fails AA wherever it stands:
  * axe's serious `color-contrast` on every page (12-15). Only `color`
  * declarations change, in place, so the stylesheet's cascade is live's; the
@@ -193,6 +204,57 @@ export function darkenInlineOrange(html: string): string {
   return html.replace(/style="color: rgb\(253, 128, 44\);"/g, `style="color: ${TEXT_ORANGE};"`);
 }
 
+/**
+ * Home's four linked bands, named (Nicole, MarkUp 12-17: "could you name the
+ * blocks so the URL reads like /memberships ? Rn it goes to #page-block-8").
+ * The names follow the menu's labels; band 8 takes Nicole's word.
+ */
+export const SECTION_NAMES: Readonly<Record<string, string>> = {
+  "page-block-2": "locations",
+  "page-block-8": "memberships",
+  "page-block-10": "classes",
+  "page-block-12": "contact",
+};
+
+/**
+ * Every link to one of home's named bands uses its name (`#memberships`, or
+ * `/#memberships` from a location page), and on home a zero-height target
+ * with that id sits just before the band. The band keeps its own id, so its
+ * stylesheet rules still match, and an old `#page-block-8` link still lands.
+ * Runs after `pointAnchorsHome`, so both forms are named.
+ */
+export function nameSectionAnchors(html: string, home: boolean): string {
+  const named = html.replace(/href="(\/?)#(page-block-\d+)"/g, (link, root: string, id: string) => {
+    const name = SECTION_NAMES[id];
+    return name ? `href="${root}#${name}"` : link;
+  });
+  if (!home) return named;
+  return named.replace(/<section id="(page-block-\d+)"/g, (tag, id: string) => {
+    const name = SECTION_NAMES[id];
+    return name ? `<span id="${name}" class="rd-anchor"></span>${tag}` : tag;
+  });
+}
+
+/** The footer's location names that live left as plain text. */
+const FOOTER_LOCATION_LINKS: ReadonlyArray<[RegExp, string]> = [
+  [/^the pinnacle$/i, "/pinnacle"],
+  [/^media studios$/i, "/media-studios"],
+];
+
+/**
+ * The footer lists the four locations, and live links only the Tower's and
+ * the Pointe's names, to their pages; the Pinnacle's and Media Studios' are
+ * plain underlined text (Nicole, MarkUp 12-17: "links not working for
+ * pinnacle or media studios"). Each becomes a link to its page, as the other
+ * two are. Matched on the substituted name, so a renamed one is left alone.
+ */
+export function linkFooterLocations(html: string): string {
+  return html.replace(/<div class="footer0ullia"><u>([^<]*)<\/u><\/div>/g, (tag, name: string) => {
+    const href = FOOTER_LOCATION_LINKS.find(([re]) => re.test(name.trim()))?.[1];
+    return href ? `<a class="footer0ullia" href="${href}"><u>${name}</u></a>` : tag;
+  });
+}
+
 /** All render-time markup repairs, applied after token substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   fixMenuButton,
@@ -201,6 +263,7 @@ const REPAIRS: ReadonlyArray<(html: string) => string> = [
   wireLocationsOverlay,
   markMainLandmark,
   darkenInlineOrange,
+  linkFooterLocations,
 ];
 
 /** All repairs, then the contact form's wiring (form.ts) on the page that has it. */
@@ -210,7 +273,9 @@ export function enhanceFrozenHtml(
   page: { home?: boolean } = {},
 ): string {
   const repaired = REPAIRS.reduce((out, repair) => repair(out), html);
-  return wireContactForm(page.home === false ? pointAnchorsHome(repaired) : repaired, form);
+  const home = page.home !== false;
+  const anchored = nameSectionAnchors(home ? repaired : pointAnchorsHome(repaired), home);
+  return wireContactForm(anchored, form);
 }
 
 /**
@@ -227,7 +292,23 @@ export const FROZEN_ENHANCE_CSS = [
   ".block-effects.rd-fx-run{opacity:1!important;transform:none!important;transition:opacity .65s cubic-bezier(.2,.55,.88,.95),transform .65s cubic-bezier(.2,.55,.88,.95)!important}",
   // Anchor targets clear the fixed nav, 56px tall at every width (its logo
   // is 200px wide once fixed). Live's script lands each band 8px under it.
-  '[id^="page-block-"]{scroll-margin-top:56px}',
+  '[id^="page-block-"],.rd-anchor{scroll-margin-top:56px}',
+  // A band's named target (nameSectionAnchors) takes no room.
+  ".rd-anchor{display:block;height:0}",
+  // A coach's photo is a portrait (Nicole, MarkUp 12-17: "Could we adjust
+  // this to be more portrait in proportion? The crop is weird"). Live sets
+  // each photo `contain` in a square, so a landscape photo showed as a short
+  // strip with white above and below. My reading: 4:5, filled, framed on the
+  // upper third where the face is.
+  ".feed-container .ib.imgfit{background-size:cover!important;background-position:50% 25%!important}",
+  ".feed-container .ib.imgfit>.mediaRatio{padding-bottom:125%!important}",
+  // The bio's box is cut at 180px tall until Read More (feeds.ts CLOSED), so
+  // a 4:5 frame wider than 144px (144 x 1.25 = 180) is clipped. Cap the frame
+  // at 144px so the whole photo shows at every width; the 4:5 ratio stays.
+  ".feed-container .ib.imgfit{width:144px!important}",
+  // The Read More / Contact row under the feed is frozen at 40% of the feed,
+  // which the 144px photo no longer matches: its margin follows the photo cap.
+  ".feed-container+div{margin-left:min(40%,144px)!important}",
   // The starter's base `html` rule reserves a scrollbar gutter and pads anchor
   // jumps by 100px, and Tailwind's preflight sets `line-height:1.5` on html,
   // which every line box with an inline-block in it inherits. Live has none of
