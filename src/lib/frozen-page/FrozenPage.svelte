@@ -8,6 +8,7 @@
     prepareFrozenTemplate,
   } from "$lib/frozen-page/enhance";
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
+  import { holdSection } from "$lib/frozen-page/hold";
   import { hydrateStrips } from "$lib/frozen-page/strip";
   import { hydrateStickyOverNav } from "$lib/frozen-page/nav";
   import { hydrateContactForm } from "$lib/frozen-page/form-client";
@@ -93,6 +94,10 @@
   // 2. Sliders, the form and the overlay: see the calls below.
   onMount(() => {
     const cleanups: (() => void)[] = [];
+
+    // A link opened straight to a section lands on it (hold.ts). First, so it
+    // sees where the browser put the page before the rest moves anything.
+    cleanups.push(holdSection());
 
     // Mobile menu: the hamburger is a pure-CSS checkbox hack, so without
     // the live site's JS the overlay stays open after tapping an anchor. Close it on
