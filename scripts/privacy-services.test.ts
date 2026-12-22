@@ -75,12 +75,13 @@ export default { csp: { directives: { ...base } } };`,
 });
 
 describe("the starter itself", () => {
-  it("lists forms, Netlify, the Vimeo and Adobe Fonts its CSP admits, and no GA4 or Google Fonts", async () => {
+  it("lists forms, Netlify, the Vimeo and Adobe Fonts its CSP admits, GA4, and no Google Fonts", async () => {
     const starter = join(dirname(fileURLToPath(import.meta.url)), "..");
     expect(await collectBuildServices(starter)).toEqual({
       forms: true,
       newsletter: false,
-      ga4: false,
+      // src/hooks.client.ts starts it (launch, 2026-12-22).
+      ga4: true,
       netlify: true,
       vimeo: true,
       youtube: false,
