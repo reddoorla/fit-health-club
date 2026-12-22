@@ -79,6 +79,23 @@ describe("holdSection", () => {
     expect(aim).toHaveBeenCalledOnce();
   });
 
+  it("aims when the first fonts had already moved the page a little", async () => {
+    open({ top: 114 });
+    page.top = 127;
+    await load();
+    expect(aim).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    [-10, 1],
+    [10, 0],
+  ])("draws the line at half a screen (%ipx past it: %i aims)", async (past, aims) => {
+    open();
+    page.top = 100 + window.innerHeight / 2 + past;
+    await load();
+    expect(aim).toHaveBeenCalledTimes(aims);
+  });
+
   it("counts the page's end as landed, for a section too near it to reach the top", async () => {
     open({ top: 500, height: 5000 + window.innerHeight });
     await load();
@@ -120,7 +137,7 @@ describe("holdSection", () => {
   });
 
   it("leaves a page that was scrolled away before this code arrived", async () => {
-    open({ top: 300 });
+    open({ top: 160 });
     await load();
     expect(aim).not.toHaveBeenCalled();
   });

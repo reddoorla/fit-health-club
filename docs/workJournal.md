@@ -897,6 +897,6 @@ Ported from reddoorla/reddoor-starter#263. Svelte 5 trims whitespace at a block'
 
 **Belief corrected on contact.** This site was the control for the other four: it already jumped at once, and Chromium landed 12 of 12 even with the fonts held back 1.5s, so it was written down as sound. Only Chromium had been measured. A review of the sibling PRs asked for the other two engines, and it failed on the first run.
 
-**Left open.** A page that changes height between the browser's jump and the script's start, in a browser that does not hold its place, is not aimed again: the script cannot tell that from a visitor's scroll. And a visitor who moves the page less than half a screen with no input event before it has loaded is brought back to the section.
+**Left open.** A page that changes height between the browser's jump and the script's start, in a browser that does not hold its place, is not aimed again: the script cannot tell that from a visitor's scroll (up to 48px of it is allowed for). And a visitor who moves the page less than half a screen with no input event before it has loaded is brought back to the section.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe anchor landing), because one session did all six sites.
