@@ -52,6 +52,21 @@ describe("FrozenPage", () => {
     );
   });
 
+  it("listens for a visitor who moves the page while it loads, and only while it is up", () => {
+    // holdSection's own listeners: nothing else here takes a touchstart.
+    const on = vi.spyOn(window, "addEventListener");
+    const off = vi.spyOn(window, "removeEventListener");
+    const touches = (spy: typeof on | typeof off) =>
+      spy.mock.calls.filter(([type]) => type === "touchstart").length;
+    const { unmount } = render(FrozenPage, {
+      props: { template: `<div class="frozen-root"></div>`, styleCss: "", slots: [] },
+    });
+    expect(touches(on)).toBe(1);
+    unmount();
+    expect(touches(off)).toBeGreaterThan(0);
+    vi.restoreAllMocks();
+  });
+
   it("renders missing slots as empty without leaving a raw token", () => {
     const { container } = render(FrozenPage, {
       props: {
