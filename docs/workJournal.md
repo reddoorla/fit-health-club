@@ -890,3 +890,13 @@ Four of Nicole's MarkUp pins. **F1:** links to home's bands read `/#memberships`
 ## 2026-12-19 — The privacy page's Turnstile clause keeps its space ("your message and is used", not "messageand")
 
 Ported from reddoorla/reddoor-starter#263. Svelte 5 trims whitespace at a block's edge, so the line break between `{#if s.turnstile}` and "and" vanished, and with Turnstile on a visitor read "goes to Reddoor with your messageand is used to confirm the form came from a real browser". "message" now sits inside both branches, so the space is inside a text node; the lawyer's wording is otherwise unchanged. The starter's test came with it: it asserts the full phrase with Turnstile on and off, and it fails on the old page (1 of 15 or 16).
+
+## 2026-12-22 — A link opened straight to a section lands on it in Firefox and Safari (#31)
+
+`/#locations` rested 55px too high at 1280 and 900 in Firefox, on 3 of 3 production loads each, and in WebKit with the web fonts held back 1.5s, so the section started under the bar. The browser jumps to a `#section` address early, and the page above still changes height after that; Chromium holds the section in place through it, and WebKit and Firefox do not always. `hold.ts` aims at the section once more after the load event and the fonts, for a visitor who has not moved the page. It is the guard of `glide.ts` on the Pinnacle (reddoorla/the-pinnacle#26), without the glide, because links here jump.
+
+**Belief corrected on contact.** This site was the control for the other four: it already jumped at once, and Chromium landed 12 of 12 even with the fonts held back 1.5s, so it was written down as sound. Only Chromium had been measured. A review of the sibling PRs asked for the other two engines, and it failed on the first run.
+
+**Left open.** A page that changes height between the browser's jump and the script's start, in a browser that does not hold its place, is not aimed again: the script cannot tell that from a visitor's scroll. And a visitor who moves the page less than half a screen with no input event before it has loaded is brought back to the section.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe anchor landing), because one session did all six sites.
