@@ -909,6 +909,14 @@ On the production build answered as `https://tbpfit.com`, with Google intercepte
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22), because one session did all six sites.
 
+## 2026-12-24 — `@reddoorla/maintenance` 0.122.0 to 0.126.0, checked and reviewed (#30)
+
+The first run of the weekly worker for held bumps (reddoorla/reddoor-workspace `briefs/2026-12-24-review-workers/07b-held-maintenance-bumps-continuation.md`, on the operator's Q12 answer). Nothing a visitor or the contact form meets changes: every entry point this site imports, `forms` and `forms/prismic` included, has the same bytes in both published packages. The one thing that does change is a gate: since 0.123.0 the a11y audit fails text that has the colour of its own ground. It passes here, but `reddoor.a11yRoutes` is empty, so it scans only the fixtures. A green run says nothing about such text on the home page.
+
+**Measured.** The preview against production at 1280, 900 and 390, on all five pages of the sitemap and the 404 page: 18 pairs, all pixel-identical, with the same text, asset names, form fields and CSP header. The only extra error on the preview is Turnstile's 110200 on the home page, because the preview's hostname is not on the widget's list; production loads it cleanly. No form was submitted.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-24, held bumps continued), because one session did five repos.
+
 ## 2026-12-24 — A lone backslash in the address answers 404, not 500 (#36, P1-164b)
 
 `https://tbpfit.com/%5C` answered 500, and so did `/foo%5C`, `/preview/%5C` and `/%0A` (measured 12-24); `/a%5Cb` answered 404. `@prismicio/client` escapes `"` but not `\` when it builds a query, so a uid that ends in a backslash breaks the query's string, Prismic refuses it with a ParsingError, and `loadPage` rethrows everything that is not a miss. In `a\b` the backslash happens to make a valid escape, which is why that one looked fine. `loadPage` now answers 404 before it queries when the uid holds a backslash or a `\p{Cc}` control character: the guard from reddoorla/reddoor-starter#262, which reddoorla/julia-johnson took on 12-16 and this site never did.
