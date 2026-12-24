@@ -908,3 +908,13 @@ Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22,
 On the production build answered as `https://tbpfit.com`, with Google intercepted, the loader was requested once per load at 1280, 900 and 390 with no CSP refusal, and never on localhost. The control, with the loader host stripped from the CSP, failed as it should (run on reddoorla/the-pointe-burbank).
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22), because one session did all six sites.
+
+## 2026-12-24 — A lone backslash in the address answers 404, not 500 (P1-164b)
+
+`https://tbpfit.com/%5C` answered 500, and so did `/foo%5C`, `/preview/%5C` and `/%0A` (measured 12-24); `/a%5Cb` answered 404. `@prismicio/client` escapes `"` but not `\` when it builds a query, so a uid that ends in a backslash breaks the query's string, Prismic refuses it with a ParsingError, and `loadPage` rethrows everything that is not a miss. In `a\b` the backslash happens to make a valid escape, which is why that one looked fine. `loadPage` now answers 404 before it queries when the uid holds a backslash or a `\p{Cc}` control character: the guard from reddoorla/reddoor-starter#262, which reddoorla/julia-johnson took on 12-16 and this site never did.
+
+The unit test went red without the guard, and on three mutants of it (no backslash, no control characters, guard after the query). `/%5C` is also in the `@smoke` route contract. On a production build all four addresses answer 404 with the site's own error page.
+
+**Found, not fixed:** the footer of `/privacy` and of the 404 page reads "© 2026 Company Name", the template's default. It is filed as its own issue.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-24), because one session did two sites.

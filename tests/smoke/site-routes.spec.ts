@@ -21,6 +21,8 @@ const routes: [path: string, status: number][] = [
   // live. The dynamic uid route must not answer it either.
   ["/contact", 404],
   ["/this-path-does-not-exist", 404],
+  // A lone backslash: Prismic refuses the query it would make, which was a 500.
+  ["/%5C", 404],
 ];
 
 for (const [path, status] of routes) {
