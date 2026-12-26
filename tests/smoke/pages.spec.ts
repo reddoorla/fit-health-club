@@ -11,6 +11,9 @@ const ALLOWED_CONSOLE_PATTERNS: RegExp[] = [
   /vimeo/i,
   // Turnstile (Cloudflare) telemetry occasionally surfaces in console.
   /turnstile|challenges\.cloudflare/i,
+  // Adobe Fonts not answering. Anchored to the failing resource's URL: a CSP
+  // refusal of the kit names it mid-text, and is this site's own fault.
+  /^https:\/\/(?:use|p)\.typekit\.net\//,
 ];
 
 function attachConsoleWatcher(page: Page, extraAllowed: RegExp[] = []) {

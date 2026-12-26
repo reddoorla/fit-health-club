@@ -53,9 +53,11 @@ const escapeAttr = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // An opening tag whose style carries an image token: every image on the frozen
-// page is a CSS background on a `div`, so it has no `alt` to fill.
+// page is a CSS background on a `div`, so it has no `alt` to fill. Quoted values
+// are stepped over whole on both sides of the style, so a `>` inside one does
+// not end the tag, and `\s` before `style=` keeps `data-style=` out.
 const BG_TAG_RE =
-  /<([a-z][\w-]*)\b((?:[^>"]|"[^"]*")*?\bstyle="[^"]*url\(⟦i:([^⟧]+)⟧\)[^"]*")([^>]*)>/g;
+  /<([a-z][\w-]*)\b((?:[^>"]|"[^"]*")*?\sstyle="[^"]*url\(⟦i:([^⟧]+)⟧\)[^"]*")((?:[^>"]|"[^"]*")*)>/g;
 
 /**
  * Give each background image its alt text (LEDGER "[patch] alt text"). A slot
@@ -70,7 +72,7 @@ export function annotateAlts(template: string, values: Map<string, SlotValue>): 
     (tag, name: string, attrs: string, key: string, rest: string, at: number, whole: string) => {
       const media = MEDIA_RE.exec(tag)?.[1];
       const alt = media && DECORATIVE_MEDIA.has(media) ? "" : values.get(key)?.alt?.trim();
-      if (!alt || /\brole=/.test(tag)) return tag;
+      if (!alt || /\srole=/.test(tag)) return tag;
       // An image is presentational inside, so `role="img"` on an element that
       // holds a link would hide that link (axe `nested-interactive`, the home
       // slider's slides). There the alt labels a group instead.
@@ -84,7 +86,7 @@ const CONTROL_RE = /<(?:a|button|input|select|textarea)\b/i;
 
 // An opening tag whose own background is an image slot.
 const OWN_BG_TAG_RE =
-  /<([a-z][\w-]*)\b((?:[^>"]|"[^"]*")*?\bstyle="[^"]*background-image:url\(⟦i:([^⟧]+)⟧\)[^"]*")([^>]*)>/g;
+  /<([a-z][\w-]*)\b((?:[^>"]|"[^"]*")*?\sstyle="[^"]*background-image:url\(⟦i:([^⟧]+)⟧\)[^"]*")((?:[^>"]|"[^"]*")*)>/g;
 
 /**
  * Mark each element whose own background's slot is deferred with DEFER_ATTR

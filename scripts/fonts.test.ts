@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { brotliDecompressSync } from "node:zlib";
+import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
 // A face declared at one weight never uses its file's weight axis: the browser
@@ -7,7 +7,9 @@ import { describe, expect, it } from "vitest";
 // downloads for nothing. The serif's was 75KB of the 122KB file that held the
 // location pages' Lighthouse LCP under live's (P1-145). Each `@font-face` in
 // src/app.css whose `font-weight` is one value is read here, and its woff2's
-// `fvar` table must list no `wght` axis. Only src/app.css and the top level of
+// `fvar` table must list no `wght` axis. A face declared over a range needs the
+// opposite: a file with a `wght` axis covering it, or bold text in that family
+// renders at the file's one weight and the browser adds no bold of its own. Only src/app.css and the top level of
 // static/fonts are scanned. A face with no `font-weight` is read as 400, though
 // the CSS initial value is `auto`: that only ever adds a face to the check.
 
@@ -113,6 +115,13 @@ const isSingle = (f: Face) =>
   new RegExp(`^${NUMBER}$`).test(f.weight) ||
   (new RegExp(`^${NUMBER} ${NUMBER}$`).test(f.weight) &&
     Number(f.weight.split(" ")[0]) === Number(f.weight.split(" ")[1]));
+/** Whether a font with these axes can draw every weight the face declares. */
+const coversRange = (weight: string, axes: Axis[]) => {
+  const [from, to] = weight.split(" ").map(Number) as [number, number];
+  return axes.some(
+    (a) => a.tag === "wght" && a.min <= Math.min(from, to) && a.max >= Math.max(from, to),
+  );
+};
 const isReadable = (f: Face) => isSingle(f) || new RegExp(`^${NUMBER} ${NUMBER}$`).test(f.weight);
 const shipped = readdirSync("static/fonts")
   .filter((name) => name.endsWith(".woff2"))
@@ -133,6 +142,53 @@ describe("self-hosted font files", () => {
     const axes = woff2Axes(readFileSync("static/fonts/montserrat-latin.woff2"));
     expect(axes.map((a) => a.tag)).toContain("wght");
   });
+
+  it("reads the axes past a transformed hmtx, whose stored length is not its original one", () => {
+    // No font here stores its hmtx transformed, so one is made: hmtx (known tag
+    // 3) in transform 1, 5 bytes stored for an original 300, then an fvar.
+    const fvar = Buffer.alloc(36);
+    fvar.writeUInt16BE(1, 0);
+    fvar.writeUInt16BE(16, 4);
+    fvar.writeUInt16BE(1, 8);
+    fvar.writeUInt16BE(20, 10);
+    fvar.write("wght", 16, "latin1");
+    fvar.writeInt32BE(300 * 65536, 20);
+    fvar.writeInt32BE(400 * 65536, 24);
+    fvar.writeInt32BE(800 * 65536, 28);
+    const base128 = (n: number) => (n < 128 ? [n] : [0x80 | (n >> 7), n & 0x7f]);
+    const directory = Buffer.from([
+      (1 << 6) | KNOWN_TAGS.indexOf("hmtx"),
+      ...base128(300),
+      ...base128(5),
+      KNOWN_TAGS.indexOf("fvar"),
+      ...base128(fvar.length),
+    ]);
+    const data = brotliCompressSync(Buffer.concat([Buffer.alloc(5, 7), fvar]));
+    const header = Buffer.alloc(48);
+    header.write("wOF2", 0, "latin1");
+    header.writeUInt16BE(2, 12);
+    header.writeUInt32BE(data.length, 20);
+    expect(woff2Axes(Buffer.concat([header, directory, data]))).toEqual([
+      { tag: "wght", min: 300, max: 800 },
+    ]);
+  });
+
+  it("a range needs a weight axis that covers it", () => {
+    const wght = { tag: "wght", min: 300, max: 800 };
+    const opsz = { tag: "opsz", min: 8, max: 900 };
+    expect(coversRange("400 700", [opsz, wght])).toBe(true);
+    expect(coversRange("300 800", [wght])).toBe(true);
+    expect(coversRange("400 700", [])).toBe(false);
+    expect(coversRange("400 700", [opsz])).toBe(false);
+    expect(coversRange("200 700", [wght])).toBe(false);
+    expect(coversRange("400 900", [wght])).toBe(false);
+  });
+
+  for (const face of declared.filter((f) => isReadable(f) && !isSingle(f))) {
+    it(`${face.family} (${face.file}), declared over ${face.weight}, ships a weight axis covering it`, () => {
+      expect(coversRange(face.weight, woff2Axes(readFileSync(`static/${face.file}`)))).toBe(true);
+    });
+  }
 
   for (const face of declared.filter(isSingle)) {
     it(`${face.family} (${face.file}), declared at ${face.weight}, ships no weight axis`, () => {

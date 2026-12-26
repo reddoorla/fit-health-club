@@ -1,7 +1,7 @@
 import { frozenSlotsFromDoc, type FrozenRenderSlot } from "./from-doc";
 import { getFrozenPageDoc, type FrozenPageDoc } from "./frozen-page-doc";
 import { frozenArtifacts, type FrozenArtifact } from "./artifacts";
-import { sizeImage } from "./image-widths";
+import { shareWidths, sizeImage } from "./image-widths";
 import { isDeferred } from "./defer";
 
 // Production frozen-page resolution for the shared `[[preview]]` routes. A repo is
@@ -31,15 +31,17 @@ export interface FrozenPageData {
  * width its slot paints (image-widths.ts), and one well below the fold is
  * marked to load as it nears the viewport (defer.ts). */
 export function buildFrozenData(art: FrozenArtifact, doc: FrozenPageDoc): FrozenPageData {
+  const slots = frozenSlotsFromDoc(doc.data.slots);
+  const widths = shareWidths(slots, art.widths);
   return {
     frozen: true,
     template: art.template,
     styleCss: art.styleCss,
-    slots: frozenSlotsFromDoc(doc.data.slots).map((s) =>
+    slots: slots.map((s) =>
       s.kind === "image"
         ? {
             ...s,
-            ...sizeImage(s.url, s.width, art.widths[s.key]),
+            ...sizeImage(s.url, s.width, widths[s.key]),
             defer: isDeferred(art.widths[s.key]?.top),
           }
         : s,

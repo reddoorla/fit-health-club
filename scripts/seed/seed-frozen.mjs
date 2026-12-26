@@ -24,14 +24,15 @@
 //   Migration release, published from the Prismic dashboard. A document is
 //   updated rather than created when it is already published, or when a
 //   previous run recorded its id in scripts/seed/frozen-doc-ids.json (a
-//   Migration-release draft is not visible to the Content API).
+//   Migration-release draft is not visible to the Content API). Each id is
+//   recorded as its document is created, so a run that fails can be re-run.
 //
 // --dry-run uploads nothing and writes no document; --json writes the five
 // documents' `data` to a file (the /dev/frozen fixture surface reads it);
 // --migrate writes the documents. Without --migrate only the images are
 // uploaded, which needs no custom type to exist yet.
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -307,6 +308,30 @@ export function plan(uid, published, recorded) {
   return id ? { action: "update", id } : { action: "create" };
 }
 
+/**
+ * Run the migration, saving each created document's id as soon as the client
+ * has it, so a run that fails partway (or is stopped) leaves every document it
+ * made on record. Until the first publish nothing else can find them, and a
+ * re-run would create each one again. The client sets `document.id` when a
+ * create returns and reports again before its next request, so each report is
+ * the moment to look.
+ * @param {{ migrate: (migration: any, params: any) => Promise<unknown> }} writeClient
+ * @param {any} migration
+ * @param {Array<[string, { document: { id?: string } }]>} created uid → the document being created
+ * @param {Record<string, string>} recorded the ids on record, added to in place
+ * @param {(ids: Record<string, string>) => void} save writes the record, synchronously
+ */
+export async function migrateRecording(writeClient, migration, created, recorded, save) {
+  await writeClient.migrate(migration, {
+    reporter: (/** @type {{ type: string }} */ e) => {
+      const fresh = created.filter(([uid, d]) => d.document.id && recorded[uid] !== d.document.id);
+      for (const [uid, d] of fresh) recorded[uid] = /** @type {string} */ (d.document.id);
+      if (fresh.length) save(recorded);
+      if (e.type.endsWith(":done") || e.type === "end") console.log(e.type);
+    },
+  });
+}
+
 /** @param {string} token */
 async function listAssets(token) {
   /** @type {Asset[]} */
@@ -456,12 +481,9 @@ async function main() {
     else created.push([uid, migration.createDocument(doc, /** @type {any} */ (TITLES)[uid])]);
   }
   if (dryRun) return;
-  await writeClient.migrate(migration, {
-    reporter: (e) =>
-      e.type.endsWith(":done") || e.type === "end" ? console.log(e.type) : undefined,
-  });
-  for (const [uid, d] of created) recorded[uid] = d.document.id;
-  await writeFile(ID_FILE, JSON.stringify(recorded, null, 2) + "\n");
+  await migrateRecording(writeClient, migration, created, recorded, (ids) =>
+    writeFileSync(ID_FILE, JSON.stringify(ids, null, 2) + "\n"),
+  );
   console.log("documents written to the Migration release: publish it in the dashboard");
 }
 

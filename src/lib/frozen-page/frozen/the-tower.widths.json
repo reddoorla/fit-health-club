@@ -16,7 +16,7 @@
   "h.i3": {
     "desktop": 1440,
     "phone": 800,
-    "top": 928
+    "top": 922
   },
   "h.i4": {
     "desktop": 288,
@@ -104,8 +104,8 @@
     "top": 4244
   },
   "h.i21": {
-    "desktop": 228,
-    "phone": 221,
+    "desktop": 180,
+    "phone": 180,
     "top": 4809
   }
 }

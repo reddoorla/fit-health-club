@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 
 import { frozenArtifacts } from "./artifacts";
+import { enhanceFrozenHtml } from "./enhance";
 import { FIELD_NAMES, FORM_ERROR_ID, HONEYPOT, wireContactForm } from "./form";
 
 const home = frozenArtifacts.home!.template;
@@ -10,7 +11,11 @@ const form = (html: string) => parse(html).querySelector<HTMLFormElement>("form.
 describe("the home page's contact form, rewired", () => {
   it("posts to the home page's own action, landing back on its section", () => {
     const f = form(wireContactForm(home, { formTs: 123 }));
-    expect(f.getAttribute("action")).toBe("/#page-block-12");
+    const action = f.getAttribute("action")!;
+    expect(action).toBe("/#contact");
+    // The fragment is a band on the page the visitor lands back on.
+    const page = parse(enhanceFrozenHtml(home));
+    expect(page.getElementById(action.slice(2))?.nextElementSibling?.id).toBe("page-block-12");
     expect(f.getAttribute("method")).toBe("post");
     expect(home).toContain('action="/__post"');
   });

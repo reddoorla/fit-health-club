@@ -940,3 +940,17 @@ The review found the first version of the layout test would go red on ordinary s
 Six mutants (no footer fallback, an empty owner kept, a set owner ignored, structured data unwired, sent on every page, relative logo URL) each turned the new layout test red. The same wiring goes to reddoorla/reddoor-starter.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-26), because one session did two repos.
+
+## 2026-12-26 — Fourteen open issues in one pull request: image widths, the seed's ids, and tests that could not see (#6 to #27)
+
+Part of the fleet's issue cleanup (home base `briefs/2026-12-26-issue-cleanup/`). One pull request, because this site has no `staging`: every merge is a production deploy, and the operator makes it once.
+
+**What a visitor gets.** A photograph placed several times on a page was fetched at each place's width. Its places now share the widest, with one limit: a place shown at load never grows for one further down, so the first load cannot get heavier. On production builds of `main` and the branch, side by side, each location page asks for one photograph fewer at load: the-pointe 257KB to 232KB at 1280, the-tower 336 to 318, media-studios 320 to 297, pinnacle 492 to 454; at 390, 14 to 28KB less. Home is unchanged. At 1280, 900 and 390 the page heights are equal and at most 0.024% of pixels differ by more than 24 of 255. A contact form sent without JavaScript now lands on `/#contact`, not `/#page-block-12`.
+
+**A defect nobody had filed.** `measure-image-widths.mjs` could not run at all: since photographs are held back until they near the viewport (#13), a held one computes `background-image:none` and the script died on it. "Re-run the measure" was the proposed fix of two issues, and neither would have worked. It now releases every held photograph first. The re-run moved the coach photos from 228px to 175 or 180, and nothing else but a few tops, by up to 23px.
+
+**Half of an issue was missing from it.** #27 named one `@smoke` test that needs Adobe Fonts. With `use.typekit.net` made unreachable, the five frozen routes in `pages.spec.ts` went red too, on the browser's failed-resource message. Both are fixed: the load-and-wrap test is nightly, and the console watcher allows a failure of Adobe's own addresses. A refusal by this site's own CSP still fails it, checked by taking the kit's host out of `style-src`.
+
+**The serif, measured.** The handoff said the wrapping matched live, a claim made on Source Serif 4. Compared with the build from before #22, which matched live, FreightText Pro gives the same height for every serif box, every band and the page, on five pages at three widths: 15 of 15.
+
+**Tried and dropped.** The seed first had a `finally` as well as the reporter for saving ids. The client reports after every create and before its next request, so the `finally` never had anything to save, and no mutation of it turned a test red. The new width check cannot see media-studios and pinnacle swapping width files, which #9 names: their files differ by 1px on one slot, so no photograph is too small and there is nothing to catch.

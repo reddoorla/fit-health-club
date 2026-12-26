@@ -15,12 +15,19 @@
 // - phone (800px and narrower): twice its painted width, up to 800 (live sends
 //   a 390 phone at 3x `w:800`).
 // Each rounded up to 100, and never wider than the image itself: imgix's
-// default `fit=clip` scales up.
+// default `fit=clip` scales up. Slots holding the same photograph share its
+// widest rendition (`shareWidths`).
+//
+// The widths hold for photographs of today's shape: a `cover` background is
+// drawn as wide as the photograph's aspect makes it, so a wider one swapped in
+// needs the measure re-run (docs/launch-handoff.md).
 //
 // The desktop URL stays in the element's inline `background-image`; a phone
 // URL that differs rides beside it in `--rd-phone`, which one media rule in
 // FROZEN_ENHANCE_CSS swaps in. Both are in the markup before the first paint,
 // so the browser fetches only the one that applies.
+
+import { isDeferred } from "./defer";
 
 /** A slot's widest painted width in CSS px per tier; 0 where it never paints. */
 export interface PaintedWidths {
@@ -37,6 +44,33 @@ export const PHONE_CAP = 800;
  *  `scripts/frozen/measure-image-widths.mjs` keeps its own copy: change both. */
 export const PHONE_MAX_VIEWPORT = 800;
 const STEP = 100;
+
+/**
+ * `widths` with each photograph's slots agreeing on one size, so a photograph
+ * placed several times on a page is fetched once, at the widest any of them
+ * paints, not once per slot. A slot that waits for the scroll (defer.ts)
+ * matches every slot of its photograph; one that loads at once matches only
+ * the others that do, so the first load never grows for a photograph further
+ * down. A tier a slot never paints in stays 0, and a slot with no measurement
+ * is left to the caps.
+ */
+export function shareWidths(
+  slots: readonly { key: string; url?: string | undefined }[],
+  widths: Readonly<Record<string, PaintedWidths>>,
+): Record<string, PaintedWidths> {
+  const placed = slots.flatMap(({ key, url }) => {
+    const painted = widths[key];
+    return url && painted ? [{ key, url, painted, waits: isDeferred(painted.top) }] : [];
+  });
+  const shared = { ...widths };
+  for (const slot of placed) {
+    const same = placed.filter((o) => o.url === slot.url && (slot.waits || !o.waits));
+    const widest = (tier: "desktop" | "phone") =>
+      slot.painted[tier] > 0 ? Math.max(...same.map((o) => o.painted[tier])) : 0;
+    shared[slot.key] = { ...slot.painted, desktop: widest("desktop"), phone: widest("phone") };
+  }
+  return shared;
+}
 
 const IMGIX_HOST = "images.prismic.io";
 

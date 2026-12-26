@@ -2,8 +2,9 @@ import { describe, it, expect } from "vitest";
 import { NotFoundError } from "@prismicio/client";
 import { buildFrozenData, resolveFrozen } from "./load";
 import { DEFER_BELOW } from "./defer";
-import type { FrozenArtifact } from "./artifacts";
+import { frozenArtifacts, type FrozenArtifact } from "./artifacts";
 import type { FrozenPageDoc } from "./frozen-page-doc";
+import docs from "../../../matching/spec/frozen-docs.json";
 
 const art: FrozenArtifact = {
   template: "<div>⟦t:s0.t0⟧<i style='background-image:url(⟦i:s0.i0⟧)'></i></div>",
@@ -178,5 +179,17 @@ describe("buildFrozenData defers an image well below the fold (defer.ts)", () =>
     expect(deferOf(DEFER_BELOW - 1)).toBe(false);
     expect(deferOf(undefined)).toBe(false);
     expect(buildFrozenData(art, doc).slots.find((s) => s.key === "s0.i0")!.defer).toBe(false);
+  });
+});
+
+describe("a photograph placed several times on a page", () => {
+  it("loads at once at one size, whichever of its places loads at once", () => {
+    // The Tower's opening band and one of its tiles hold the same photograph.
+    const data = (docs as unknown as Record<string, FrozenPageDoc["data"]>)["the-tower"]!;
+    const { slots } = buildFrozenData(frozenArtifacts["the-tower"]!, { uid: "the-tower", data });
+    const [band, tile] = ["h.i3", "h.i5"].map((key) => slots.find((s) => s.key === key)!);
+    expect(new URL(tile!.url!).pathname).toBe(new URL(band!.url!).pathname);
+    expect([band!.defer, tile!.defer]).toEqual([false, false]);
+    expect([tile!.url, tile!.phoneUrl]).toEqual([band!.url, band!.phoneUrl]);
   });
 });

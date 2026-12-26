@@ -226,6 +226,35 @@ describe("substitute — an image behind links", () => {
   });
 });
 
+describe("a tag's other attributes", () => {
+  const slot = vals({ "s0.i0": { url: "https://img/a.jpg", alt: "Lobby", defer: true } });
+  const bg = "background-image:url(⟦i:s0.i0⟧)";
+  const tagOf = (tpl: string) =>
+    new DOMParser().parseFromString(substitute(tpl, slot), "text/html").querySelector("div")!;
+
+  it.each([
+    ["before", `<div title="a > b" style="${bg}"></div>`],
+    ["after", `<div style="${bg}" title="a > b"></div>`],
+  ])("a > in a quoted value %s the style does not end the tag", (_, tpl) => {
+    const el = tagOf(tpl);
+    expect(el.getAttribute("title")).toBe("a > b");
+    expect(el.getAttribute("role")).toBe("img");
+    expect(el.getAttribute("aria-label")).toBe("Lobby");
+    expect(el.hasAttribute(DEFER_ATTR)).toBe(true);
+    expect(el.textContent).toBe("");
+  });
+
+  it("a data-style names no background: it is neither labelled nor held back", () => {
+    const el = tagOf(`<div data-style="${bg}"></div>`);
+    expect(el.hasAttribute("role")).toBe(false);
+    expect(el.hasAttribute(DEFER_ATTR)).toBe(false);
+  });
+
+  it("a data-role is no role: the image is still labelled", () => {
+    expect(tagOf(`<div data-role="x" style="${bg}"></div>`).getAttribute("role")).toBe("img");
+  });
+});
+
 describe("markDeferred (defer.ts)", () => {
   const tpl =
     `<div class="a" style="background-size:cover;background-image:url(⟦i:s0.i0⟧)"><b>x</b></div>` +
