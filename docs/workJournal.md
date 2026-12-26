@@ -935,6 +935,8 @@ Structured data is something the page sends out, so the footer does not read fro
 
 The nav logo is 600x99, and Google's minimum is 112x112, so `fit-health-club-logo-square.png` is the same artwork centred on a white 640x640 canvas. Only search engines are given it. No phone, address or business type is sent; those are facts for the client to confirm.
 
-Four mutants (no footer fallback, structured data unwired, sent on every page, relative logo URL) each turned the new layout test red. The same wiring goes to reddoorla/reddoor-starter.
+The review found the first version of the layout test would go red on ordinary site edits (footer columns, another copyright holder, a more specific organization type), so the test now gives the layout a footer config of its own. An empty `footer.owner` falls back too.
+
+Six mutants (no footer fallback, an empty owner kept, a set owner ignored, structured data unwired, sent on every page, relative logo URL) each turned the new layout test red. The same wiring goes to reddoorla/reddoor-starter.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-26), because one session did two repos.
