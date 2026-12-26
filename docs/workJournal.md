@@ -926,3 +926,15 @@ The unit test went red without the guard, and on three mutants of it (no backsla
 **Found, not fixed:** the footer of `/privacy` and of the 404 page reads "© 2026 Company Name", the template's default. It is filed as #35.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-24), because one session did two sites.
+
+## 2026-12-26 — The footer names FIT Health Club, and the home page describes it to search engines (#35)
+
+The footer on `/privacy` and the 404 page read "© 2026 Company Name". The operator gave the name, "FIT Health Club", and asked whether the starter's structured data could serve for the name and logo. The starter has shipped `organizationJsonLd` and a `jsonLd` prop on `<Seo>` all along, but nothing called them: `tbpfit.com` sent no structured data on 12-26.
+
+Structured data is something the page sends out, so the footer does not read from it. Both read from `src/lib/seo.ts`: the footer falls back to `SITE_NAME` when `footer.owner` is not set, and `siteJsonLd` sends the name, URL and logo as an `Organization` on the home page only, because Google asks for one page, not all.
+
+The nav logo is 600x99, and Google's minimum is 112x112, so `fit-health-club-logo-square.png` is the same artwork centred on a white 640x640 canvas. Only search engines are given it. No phone, address or business type is sent; those are facts for the client to confirm.
+
+Four mutants (no footer fallback, structured data unwired, sent on every page, relative logo URL) each turned the new layout test red. The same wiring goes to reddoorla/reddoor-starter.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-26), because one session did two repos.
