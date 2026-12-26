@@ -33,6 +33,18 @@ describe("loadPage", () => {
     });
   });
 
+  it("answers 404 for a backslash or control character without querying", async () => {
+    let queried = 0;
+    const client = clientThat(async () => {
+      queried++;
+      return doc;
+    });
+    for (const uid of ["\\", "foo\\", '\\"', "a\nb", "a\tb", "a\rb", "a\u0000b", "a\u007fb"]) {
+      await expect(loadPage(client, uid)).rejects.toMatchObject({ status: 404 });
+    }
+    expect(queried).toBe(0);
+  });
+
   // Prismic's own wording, from CI on fit-health-club#5 (12-16), when the
   // repository has never published a `page`.
   it("turns a query on a never-published page type into a 404", async () => {

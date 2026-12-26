@@ -74,7 +74,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`tabs.ts`](../src/lib/frozen-page/tabs.ts) | `SLIDE_MS`, `hydrateLocationTabs` | — | Home's "Four Locations" tabs. On live a custom script makes the four links in the band (`.buttons2` is the current one, `.buttons3` the others) choose the slide of the slider in the band after it: a click moves the underline and slides that location in (500ms, left to right as the tabs run). The slider has no arrows, dots or autoplay of its own, so carousel.ts leaves it alone. LEDGER "[patch] location tabs" |
 | [`index.ts`](../src/lib/index.ts) | — | — | place files you want to import through the `$lib` alias in this folder |
 | [`indexability.ts`](../src/lib/indexability.ts) | `MIRROR_ROBOTS_TAG`, `isNetlifyMirrorHost` | 6 | Which HOST a request arrived on decides whether it may be indexed (#140) |
-| [`page-load.ts`](../src/lib/page-load.ts) | `loadPage` | 7 |  |
+| [`page-load.ts`](../src/lib/page-load.ts) | `loadPage` | 8 |  |
 | [`page-meta.ts`](../src/lib/page-meta.ts) | `pageMeta` | 2 |  |
 | [`prismicio.ts`](../src/lib/prismicio.ts) | `repositoryName`, `isPlaceholderRepo`, `linkResolver`, `createClient` | 4 |  |
 | [`policy.ts`](../src/lib/privacy/policy.ts) | `PRIVACY_POLICY_DRAFT`, `PRIVACY_PATH`, `formatEffectiveDate` | 2 |  |
@@ -95,4 +95,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`richTextHeadings.ts`](../src/lib/utils/richTextHeadings.ts) | `RT_HEADING_CTX`, `defaultLevel`, `buildHeadingLevelMap` | 9 | Editors author arbitrary heading levels inside Prismic rich-text bodies (heading1–6 are all enabled in the slice models). Rendered verbatim, those break the page's heading-order — e.g. a page <h1> title followed by an editor <h3>, or an editor who skips from <h3> to <h5>. axe/Lighthouse flag both |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-74 modules, 563 tests behind them.
+74 modules, 564 tests behind them.

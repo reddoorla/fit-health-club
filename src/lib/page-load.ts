@@ -28,11 +28,17 @@ export type PageClient = {
  *  a 500. A frozen site may never publish one (FIT, 12-16). Only that exact
  *  field is a miss; any other parse error stays loud.
  *
+ *  A uid holding a backslash or a control character is a 404 before any
+ *  query: no Prismic uid can hold one, and @prismicio/client does not escape
+ *  `\` when it builds the query, so `/%5C` (uid `\`) would otherwise throw a
+ *  ParsingError and answer 500. (Ported from reddoorla/reddoor-starter#262.)
+ *
  *  (The route loaders answer 404 themselves on the placeholder repo before
  *  calling this, so an unconfigured clone still builds.) */
 const UNPUBLISHED_PAGE_TYPE = "unexpected field 'my.page.uid'";
 
 export async function loadPage(client: PageClient, uid: string) {
+  if (/[\\\p{Cc}]/u.test(uid)) error(404, "Page not found");
   try {
     const page = withDocumentLinks(await client.getByUID("page", uid), linkResolver);
     return { page, ...pageMeta(page) };
