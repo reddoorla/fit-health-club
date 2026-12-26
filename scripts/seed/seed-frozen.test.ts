@@ -57,8 +57,8 @@ describe("migrateRecording", () => {
   function run(ok: number, onCreate: (n: number) => void = () => {}) {
     let creates = 0;
     const fetch = async (input: string | URL | Request, init?: RequestInit) => {
-      const url = String(input);
-      if (url.includes("migration.prismic.io") && init?.method === "POST") {
+      const { hostname } = new URL(input instanceof Request ? input.url : input);
+      if (hostname === "migration.prismic.io" && init?.method === "POST") {
         creates++;
         onCreate(creates);
         return creates > ok
