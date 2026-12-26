@@ -91,6 +91,12 @@ async function main() {
       for (const el of document.querySelectorAll("[data-rd-defer]"))
         el.removeAttribute("data-rd-defer");
     });
+    // The serif comes from Adobe Fonts, and lines set in the fallback move
+    // everything under them.
+    await page.evaluate(async () => {
+      await document.fonts.load('400 40px "freight-text-pro"');
+      await document.fonts.ready;
+    });
     for (const vw of VIEWPORTS) {
       await page.setViewportSize({ width: vw, height: 900 });
       for (const y of [0, 1500]) {

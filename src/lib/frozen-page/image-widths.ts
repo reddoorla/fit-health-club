@@ -15,8 +15,8 @@
 // - phone (800px and narrower): twice its painted width, up to 800 (live sends
 //   a 390 phone at 3x `w:800`).
 // Each rounded up to 100, and never wider than the image itself: imgix's
-// default `fit=clip` scales up. Slots holding the same photograph share its
-// widest rendition (`shareWidths`).
+// default `fit=clip` scales up. Slots holding the same photograph share a
+// rendition where that does not make the first load heavier (`shareWidths`).
 //
 // The widths hold for photographs of today's shape: a `cover` background is
 // drawn as wide as the photograph's aspect makes it, so a wider one swapped in
@@ -46,13 +46,13 @@ export const PHONE_MAX_VIEWPORT = 800;
 const STEP = 100;
 
 /**
- * `widths` with each photograph's slots agreeing on one size, so a photograph
- * placed several times on a page is fetched once, at the widest any of them
- * paints, not once per slot. A slot that waits for the scroll (defer.ts)
- * matches every slot of its photograph; one that loads at once matches only
- * the others that do, so the first load never grows for a photograph further
- * down. A tier a slot never paints in stays 0, and a slot with no measurement
- * is left to the caps.
+ * `widths` with a photograph's slots agreeing on a size where they can, so one
+ * placed several times on a page is not fetched once per slot. A slot that
+ * waits for the scroll (defer.ts) matches the widest of all its photograph's
+ * slots; one that loads at once matches only the others that do, so the first
+ * load never grows for a photograph further down. A small slot at the top and a
+ * larger one below therefore still fetch two sizes. A tier a slot never paints
+ * in stays 0, and a slot with no measurement is left to the caps.
  */
 export function shareWidths(
   slots: readonly { key: string; url?: string | undefined }[],

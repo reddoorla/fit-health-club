@@ -310,8 +310,8 @@ export function plan(uid, published, recorded) {
 
 /**
  * Run the migration, saving each created document's id as soon as the client
- * has it, so a run that fails partway (or is stopped) leaves every document it
- * made on record. Until the first publish nothing else can find them, and a
+ * has it, so a run that fails partway (or is stopped) leaves on record every
+ * document whose creation Prismic had answered. Until the first publish nothing else can find them, and a
  * re-run would create each one again. The client sets `document.id` when a
  * create returns and reports again before its next request, so each report is
  * the moment to look.

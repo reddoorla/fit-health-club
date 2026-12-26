@@ -54,7 +54,7 @@ function expectSized(requested: string[]) {
 }
 
 /** No placement is fetched at two renditions. (The same photograph in two
- *  slots of different sizes is two placements, as it is on live.) */
+ *  slots is two placements, which may differ: `shareWidths`.) */
 function expectOneRenditionEach(requested: string[], renditions: Renditions[]) {
   const twice = renditions
     .map((r) => [r.desktop, r.phone, r.portrait].filter((u) => u && requested.includes(u)))
@@ -188,7 +188,8 @@ for (const uid of FROZEN_UIDS) {
       await routeImages(page);
       await page.goto(`/dev/frozen/${uid}`);
       await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
-      for (const width of [390, 800, 1280, 1440]) {
+      // 900 is where the location cards, two to a row, paint widest on a desktop.
+      for (const width of [390, 800, 900, 1280, 1440]) {
         await page.setViewportSize({ width, height: 800 });
         // Both read every element whose style names a Prismic image, in order.
         const boxes = await page.evaluate(probe);
