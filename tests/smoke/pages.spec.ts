@@ -11,6 +11,10 @@ const ALLOWED_CONSOLE_PATTERNS: RegExp[] = [
   /vimeo/i,
   // Turnstile (Cloudflare) telemetry occasionally surfaces in console.
   /turnstile|challenges\.cloudflare/i,
+  // Adobe Fonts failing, whatever the reason: the nightly's serif-kit.spec.ts
+  // is what notices a kit that is gone. Anchored to the failing resource's URL:
+  // a CSP refusal of the kit names it mid-text, and still fails here.
+  /^https:\/\/(?:use|p)\.typekit\.net\//,
 ];
 
 function attachConsoleWatcher(page: Page, extraAllowed: RegExp[] = []) {

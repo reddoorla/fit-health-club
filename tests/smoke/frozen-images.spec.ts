@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { frozenPath, HYDRATED, HYDRATION_TIMEOUT } from "./routes";
+import { DENSITY, DESKTOP_CAP, PHONE_CAP } from "../../src/lib/frozen-page/image-widths";
+import { drawnWidth, fileOf, probe } from "../../scripts/frozen/painted.mjs";
+import docs from "../../matching/spec/frozen-docs.json" with { type: "json" };
 
 // Each frozen photograph is fetched once, at the rendition its screen paints
 // (src/lib/frozen-page/image-widths.ts): the desktop one in the inline
@@ -51,7 +54,7 @@ function expectSized(requested: string[]) {
 }
 
 /** No placement is fetched at two renditions. (The same photograph in two
- *  slots of different sizes is two placements, as it is on live.) */
+ *  slots is two placements, which may differ: `shareWidths`.) */
 function expectOneRenditionEach(requested: string[], renditions: Renditions[]) {
   const twice = renditions
     .map((r) => [r.desktop, r.phone, r.portrait].filter((u) => u && requested.includes(u)))
@@ -102,6 +105,27 @@ for (const uid of ["home", "the-pointe"]) {
   );
 }
 
+// Where the phone tier ends. The widths are written out, not taken from
+// PHONE_MAX_VIEWPORT: a test that read the constant would move with it.
+for (const [width, tier, other] of [
+  [800, "phone", "desktop"],
+  [801, "desktop", "phone"],
+] as const) {
+  test(
+    `the-pointe at ${width}: fetches the ${tier} renditions, no ${other} one`,
+    { tag: "@smoke" },
+    async ({ page }) => {
+      const { requested, renditions } = await open(page, "the-pointe", width);
+      const both = renditions.filter((r) => r.phone);
+      const of = (name: "phone" | "desktop") => both.map((r) => r[name]!);
+      await expect
+        .poll(() => requested.filter((u) => of(tier).includes(u)).length)
+        .toBeGreaterThan(0);
+      expect(requested.filter((u) => of(other).includes(u))).toEqual([]);
+    },
+  );
+}
+
 // Photographs well below the fold wait for the page's script and load as they
 // near the viewport (src/lib/frozen-page/defer.ts), as live's loader does. The
 // server marks them `data-rd-defer`; a rule under `@media screen and
@@ -147,6 +171,46 @@ async function routeImages(page: Page) {
 }
 
 const FROZEN_UIDS = ["home", "the-pointe", "the-tower", "media-studios", "pinnacle"];
+
+type ImageSlot = { image?: { url?: string; dimensions?: { width: number; height: number } } };
+
+for (const uid of FROZEN_UIDS) {
+  test(
+    `${uid}: no photograph is asked for smaller than it paints`,
+    { tag: "@smoke" },
+    async ({ page }) => {
+      // The committed documents, whose photographs' own sizes are known here
+      // (a `cover` background is drawn by its aspect).
+      const { slots } = (docs as unknown as Record<string, { slots: ImageSlot[] }>)[uid]!;
+      const own = new Map(
+        slots.flatMap((s) => (s.image?.url ? [[fileOf(s.image.url), s.image.dimensions!]] : [])),
+      );
+      await routeImages(page);
+      await page.goto(`/dev/frozen/${uid}`);
+      await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
+      // 900 is where the location cards, two to a row, paint widest on a desktop.
+      for (const width of [390, 800, 900, 1280, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        // Both read every element whose style names a Prismic image, in order.
+        const boxes = await page.evaluate(probe);
+        const urls = (await placements(page)).map((p) => applicable(p, width));
+        expect(boxes).toHaveLength(urls.length);
+        const painted = boxes.flatMap((box, i) => (box.W ? [{ box, url: urls[i]! }] : []));
+        expect(painted.length).toBeGreaterThan(0);
+        const small = painted.flatMap(({ box, url }) => {
+          const size = own.get(fileOf(url))!;
+          const cap = width <= 800 ? PHONE_CAP : DESKTOP_CAP;
+          const need = Math.min(drawnWidth(box, size) * DENSITY, cap, size.width);
+          const asked = Number(new URL(url).searchParams.get("w"));
+          return asked < need ? [`${fileOf(url)}: w=${asked}, needs ${Math.ceil(need)}`] : [];
+        });
+        expect(small, `${uid} at ${width}: re-run scripts/frozen/measure-image-widths.mjs`).toEqual(
+          [],
+        );
+      }
+    },
+  );
+}
 
 for (const width of [390, 1280]) {
   for (const uid of FROZEN_UIDS) {

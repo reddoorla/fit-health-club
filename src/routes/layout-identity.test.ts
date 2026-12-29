@@ -73,3 +73,21 @@ describe("the site's identity in the root layout", () => {
     expect(organizations()).toEqual([]);
   });
 });
+
+describe("the robots meta in the root layout", () => {
+  const robots = () => document.head.querySelector('meta[name="robots"]')?.getAttribute("content");
+  afterEach(() => {
+    state.page.data = {};
+  });
+
+  it("keeps a page out of search when its route says so", async () => {
+    state.page.data = { noindex: true };
+    await renderAt("/pinnacle");
+    expect(robots()).toContain("noindex");
+  });
+
+  it("says nothing on a page whose route does not", async () => {
+    await renderAt("/pinnacle");
+    expect(robots() ?? "").not.toContain("noindex");
+  });
+});

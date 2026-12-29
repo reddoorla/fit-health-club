@@ -23,6 +23,10 @@ import { substitute } from "./substitute";
 import { readFileSync } from "node:fs";
 import { frozenArtifacts } from "./artifacts";
 import { NAV_IN_FLOW } from "./nav";
+import { frozenSlotsFromDoc, type FrozenDocSlot } from "./from-doc";
+import docs from "../../../matching/spec/frozen-docs.json";
+
+type Doc = { slots: FrozenDocSlot[] };
 
 // Rendered as production renders it: substitution, then the repairs. With no
 // slot values every text and image is empty; the repairs key on markup only.
@@ -321,13 +325,19 @@ describe("home's bands are named in the URL (MarkUp 12-17)", () => {
 });
 
 describe("the footer links every location (MarkUp 12-17)", () => {
-  it("links the Pinnacle and Media Studios to their pages, as production repairs it", () => {
-    const html =
-      '<li class="footer0ulli"><div class="footer0ullia"><u>The Pinnacle</u></div></li>' +
-      '<li class="footer0ulli"><div class="footer0ullia"><u>Media Studios</u></div></li>';
-    const doc = new DOMParser().parseFromString(enhanceFrozenHtml(html), "text/html");
-    const pairs = [...doc.querySelectorAll("a")].map((a) => [
-      a.textContent,
+  // The committed template with its document's own words in it, so a re-freeze
+  // that changes the footer's markup is seen here.
+  it.each(UIDS)("%s links the Pinnacle and Media Studios to their pages", (uid) => {
+    const slots = frozenSlotsFromDoc((docs as unknown as Record<string, Doc>)[uid]!.slots);
+    const html = enhanceFrozenHtml(
+      substitute(
+        prepareFrozenTemplate(frozenArtifacts[uid]!.template),
+        new Map(slots.map((s) => [s.key, s])),
+      ),
+    );
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const pairs = [...doc.querySelectorAll(".footer0ulli a")].map((a) => [
+      a.textContent?.trim(),
       a.getAttribute("href"),
     ]);
     expect(pairs).toContainEqual(["The Pinnacle", "/pinnacle"]);

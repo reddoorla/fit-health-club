@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
-import { renditionWidth, sizeImage, withWidth, DESKTOP_CAP, PHONE_CAP } from "./image-widths";
+import {
+  renditionWidth,
+  shareWidths,
+  sizeImage,
+  withWidth,
+  DESKTOP_CAP,
+  PHONE_CAP,
+} from "./image-widths";
+import { DEFER_BELOW } from "./defer";
 
 const PRISMIC = "https://images.prismic.io/fit-health-club/abc_photo.jpg?auto=format,compress";
 const w = (url: string | undefined) => (url ? new URL(url).searchParams.get("w") : null);
@@ -101,6 +109,43 @@ describe("sizeImage", () => {
     expect(sizeImage("https://cdn/v.mp4", undefined, undefined)).toEqual({
       url: "https://cdn/v.mp4",
     });
+  });
+});
+
+describe("shareWidths", () => {
+  const band = { desktop: 1440, phone: 800, top: 900 };
+  const tile = { desktop: 288, phone: 205, top: 1100 };
+  const below = { desktop: 465, phone: 663, top: DEFER_BELOW + 100 };
+  const share = (widths: Parameters<typeof shareWidths>[1], url = (_key: string) => PRISMIC) =>
+    shareWidths(
+      Object.keys(widths).map((key) => ({ key, url: url(key) })),
+      widths,
+    );
+
+  it("gives a photograph's slots its widest size in each tier", () => {
+    expect(share({ band, tile, below })).toEqual({
+      band,
+      tile: { ...tile, desktop: 1440, phone: 800 },
+      below: { ...below, desktop: 1440, phone: 800 },
+    });
+  });
+
+  it("never widens a slot that loads at once for one that waits", () => {
+    expect(share({ tile, below })).toEqual({ tile, below });
+  });
+
+  it("leaves different photographs apart", () => {
+    const widths = { band, tile };
+    expect(share(widths, (key) => `${PRISMIC}&rect=${key}`)).toEqual(widths);
+  });
+
+  it("keeps a tier a slot never paints in at 0, and a slot with no measurement out", () => {
+    const portrait = { desktop: 0, phone: 590 };
+    const out = shareWidths(
+      ["band", "portrait", "unseen"].map((key) => ({ key, url: PRISMIC })),
+      { band, portrait },
+    );
+    expect(out).toEqual({ band, portrait: { desktop: 0, phone: 800 } });
   });
 });
 

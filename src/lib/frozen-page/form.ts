@@ -72,7 +72,7 @@ export function wireContactForm(html: string, opts: ContactFormOptions = {}): st
 
   let out = html.replace(
     FORM_OPEN_RE,
-    `<form class="forms0-form" data-class="forms0" action="/#page-block-12" method="post" id="form4" style="position: relative;"${ok ? ' data-rd-sent="1"' : ""}>` +
+    `<form class="forms0-form" data-class="forms0" action="/#contact" method="post" id="form4" style="position: relative;"${ok ? ' data-rd-sent="1"' : ""}>` +
       `<input type="hidden" name="ts" value="${escapeHtml(String(ts))}">` +
       (opts.testMode ? '<input type="hidden" name="testMode" value="true">' : ""),
   );

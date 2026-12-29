@@ -21,11 +21,14 @@
 //   node scripts/frozen/measure-image-widths.mjs [http://localhost:4173]
 //
 // Run it against a build whose pages are published (it reads the documents
-// from the Content API). Rerun it when a template changes.
+// from the Content API). Rerun it when a template changes, and when a
+// photograph is swapped for one of another shape: a `cover` background is
+// drawn as wide as the photograph's own aspect makes it.
 
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { drawnWidth, fileOf, probe } from "./painted.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const FROZEN = `${ROOT}src/lib/frozen-page/frozen/`;
@@ -37,16 +40,16 @@ const VIEWPORTS = Array.from({ length: (1440 - 320) / 10 + 1 }, (_, i) => 320 + 
 
 /** The image tags of a template, in order: each one's slot keys and `data-media`. */
 export function templateTags(template) {
-  return [...template.matchAll(/<[a-z][\w-]*\b[^>]*⟦i:[^>]*>/g)].map(([tag]) => ({
-    bg: /background-image:url\(⟦i:([^⟧]+)⟧\)/.exec(tag)?.[1],
-    swap: /--rd-swap-600:url\(⟦i:([^⟧]+)⟧\)/.exec(tag)?.[1],
-    media: /\bdata-media="([^"]+)"/.exec(tag)?.[1],
-    width: Number(/[";]\s*width:\s*(\d+(?:\.\d+)?)px/.exec(tag)?.[1]) || 0,
-  }));
+  const tags = [...template.matchAll(/<[a-z][\w-]*\b(?:[^>"]|"[^"]*")*>/g)].map(([tag]) => tag);
+  return tags
+    .filter((tag) => tag.includes("⟦i:"))
+    .map((tag) => ({
+      bg: /background-image:url\(⟦i:([^⟧]+)⟧\)/.exec(tag)?.[1],
+      swap: /--rd-swap-600:url\(⟦i:([^⟧]+)⟧\)/.exec(tag)?.[1],
+      media: /\bdata-media="([^"]+)"/.exec(tag)?.[1],
+      width: Number(/[";]\s*width:\s*(\d+(?:\.\d+)?)px/.exec(tag)?.[1]) || 0,
+    }));
 }
-
-/** The last path segment of a Prismic image URL: one file per upload. */
-export const fileOf = (url) => (url ? new URL(url).pathname.split("/").pop() : undefined);
 
 async function publishedDocs() {
   const api = await (await fetch(`https://${REPO}.cdn.prismic.io/api/v2`)).json();
@@ -56,50 +59,6 @@ async function publishedDocs() {
     `https://${REPO}.cdn.prismic.io/api/v2/documents/search?ref=${ref}&q=${q}&pageSize=50`,
   );
   return (await res.json()).results;
-}
-
-/** In the page: every element whose inline style names a Prismic image. */
-function probe() {
-  const file = (s) => /images\.prismic\.io\/[^/]+\/([^?'")]+)/.exec(s ?? "")?.[1];
-  const out = [];
-  for (const el of document.querySelectorAll('[style*="images.prismic.io"]')) {
-    const style = el.getAttribute("style");
-    const cs = getComputedStyle(el);
-    let box = el;
-    if (!el.getClientRects().length) {
-      const slide = el.closest(".block-subcontent");
-      const shown =
-        slide && [...slide.parentElement.children].find((c) => c.getClientRects().length);
-      box = shown?.querySelector(`.${el.classList[0]}`) ?? null;
-    }
-    const r = box?.getClientRects().length ? box.getBoundingClientRect() : null;
-    out.push({
-      media: el.getAttribute("data-media"),
-      bgFile: file(/background-image:url\(([^)]*)\)/.exec(style)?.[1]),
-      swapFile: file(/--rd-swap-600:url\(([^)]*)\)/.exec(style)?.[1]),
-      painted: file(cs.backgroundImage),
-      size: cs.backgroundSize.split(",")[0].trim(),
-      W: r?.width ?? 0,
-      H: r?.height ?? 0,
-      top: r ? r.top + window.scrollY : 0,
-    });
-  }
-  return out;
-}
-
-/** The width a background is drawn at, in CSS px. */
-export function drawnWidth({ size, W, H }, own) {
-  const ar = own.width / own.height;
-  if (size === "cover") return Math.max(W, H * ar);
-  if (size === "contain") return Math.min(W, H * ar);
-  const [a, b = "auto"] = size.split(/\s+/);
-  const len = (p, ref) =>
-    p.endsWith("%") ? (parseFloat(p) / 100) * ref : p.endsWith("px") ? parseFloat(p) : null;
-  const w = len(a, W);
-  const h = len(b, H);
-  if (w != null) return w;
-  if (h != null) return h * ar;
-  return own.width;
 }
 
 async function main() {
@@ -125,6 +84,18 @@ async function main() {
     // round 1). With transitions and animations off, each reading is settled.
     await page.addStyleTag({
       content: "*,*::before,*::after{transition:none!important;animation:none!important}",
+    });
+    // A photograph held back until it nears the viewport (defer.ts) computes no
+    // background at all, so every one is let go before anything is read.
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll("[data-rd-defer]"))
+        el.removeAttribute("data-rd-defer");
+    });
+    // The serif comes from Adobe Fonts, and lines set in the fallback move
+    // everything under them.
+    await page.evaluate(async () => {
+      await document.fonts.load('400 40px "freight-text-pro"');
+      await document.fonts.ready;
     });
     for (const vw of VIEWPORTS) {
       await page.setViewportSize({ width: vw, height: 900 });
