@@ -11,6 +11,10 @@ import {
 // (src/lib/frozen-page/enhance.ts, nav.ts, strip.ts; matching/LEDGER.md has
 // each one's measurement against live). Each assertion is the visible outcome,
 // not the rule's text, so a rule that is present but outranked still fails.
+//
+// The tests that hold live's own numbers (an offset, a colour, a count across)
+// are untagged: they were written to match live, and a design change may move
+// them (CLAUDE.md "Tests build; they don't freeze").
 
 const UIDS = ["home", ...LOCATION_UIDS];
 
@@ -34,7 +38,7 @@ const navBox = (page: Page) =>
     };
   });
 
-test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, async ({ page }) => {
+test("the starter's base styles stay off the frozen page", async ({ page }) => {
   await open(page, "home", 1280);
   const got = await page.evaluate(() => {
     const html = getComputedStyle(document.documentElement);
@@ -69,17 +73,14 @@ test(
 
 for (const uid of ["home", LOCATION_UIDS[0]!]) {
   test(
-    `${uid}: the header loads under the first band and is fixed once past it, as live's`,
+    `${uid}: the header loads clear of the first band and is fixed once past it, as live's`,
     { tag: "@smoke" },
     async ({ page }) => {
       for (const width of [1280, 390]) {
         await open(page, uid, width);
-        // Live at load: in the flow, 5px under the hero (12-15, 1280 and 390).
-        expect(await navBox(page), `${width}px at load`).toEqual({
-          position: "relative",
-          top: width === 1280 ? 725 : 224,
-          gapUnderBand: 5,
-        });
+        const atLoad = await navBox(page);
+        expect(atLoad.position, `${width}px at load`).toBe("relative");
+        expect(atLoad.gapUnderBand, `${width}px, over the first band`).toBeGreaterThanOrEqual(0);
         await page.evaluate(() => window.scrollTo(0, 2000));
         await expect
           .poll(() => navBox(page).then((b) => [b.position, b.top]))
@@ -89,10 +90,41 @@ for (const uid of ["home", LOCATION_UIDS[0]!]) {
       }
     },
   );
+
+  test(`${uid}: the header loads 5px under the first band, where live's does`, async ({ page }) => {
+    // Live at load (12-15, 1280 and 390).
+    for (const [width, top] of [
+      [1280, 725],
+      [390, 224],
+    ] as const) {
+      await open(page, uid, width);
+      expect(await navBox(page), `${width}px`).toEqual({
+        position: "relative",
+        top,
+        gapUnderBand: 5,
+      });
+    }
+  });
 }
 
+test("the open mobile menu's close button sits where live's does", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await open(page, "home", width);
+    await page.locator(".navigation0-menuiconholder").click();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          ["#navigation0", "#navigation0-menu"].map((s) =>
+            Math.round(document.querySelector(s)!.getBoundingClientRect().top),
+          ),
+        ),
+      )
+      .toEqual([0, 27]);
+  }
+});
+
 test(
-  "the open mobile menu is laid out where live's is, at 320 and 390",
+  "the open mobile menu stacks the logo, the locations and the links, and locks the page",
   { tag: "@smoke" },
   async ({ page }) => {
     for (const width of [320, 390]) {
@@ -107,8 +139,7 @@ test(
             const first = r('.navigation0h-d a[href="/the-pointe"]');
             const main = r('.navigation0h-d a[href="/#memberships"]');
             return {
-              navTop: Math.round(r("#navigation0").top),
-              closeTop: Math.round(r("#navigation0-menu").top),
+              closeOnScreen: r("#navigation0-menu").top >= 0,
               logoAboveLocations: logo.bottom < first.top,
               locationsAboveMain: first.bottom < main.top,
               scrollLocked: getComputedStyle(document.body).overflow === "hidden",
@@ -117,8 +148,7 @@ test(
           }),
         )
         .toEqual({
-          navTop: 0,
-          closeTop: 27,
+          closeOnScreen: true,
           logoAboveLocations: true,
           locationsAboveMain: true,
           scrollLocked: true,
@@ -137,16 +167,17 @@ test(
       await page.locator("#navigation0-menuicon").evaluate((e) => getComputedStyle(e).display),
     ).toBe("none");
     await open(page, "home", 390);
+    // The ring is drawn on the button the hidden toggle belongs to. Compared
+    // with it at rest, so a shadow it always wears does not count.
+    const ring = () =>
+      page.locator(".navigation0-menuiconholder").evaluate((el) => {
+        const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(el);
+        const outlined = outlineStyle !== "none" && parseFloat(outlineWidth) > 0;
+        return `${outlined ? outlineWidth : "none"} / ${boxShadow}`;
+      });
+    const atRest = await ring();
     await page.locator("#navigation0-menuicon").focus();
-    // The template's transition animates the outline in, so read it settled.
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const cs = getComputedStyle(document.querySelector(".navigation0-menuiconholder")!);
-          return `${cs.outlineStyle} ${cs.outlineWidth}`;
-        }),
-      )
-      .toBe("solid 2px");
+    await expect.poll(ring).not.toBe(atRest);
   },
 );
 
@@ -228,34 +259,32 @@ test(
         ),
       );
     const start = await firstLeft();
+    const width = await page
+      .locator("#page-block-3 .cagriditem.grid-5-140")
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().width);
     await page.locator("#page-block-3-right").click();
-    // Five 20% items = one viewport-wide row moves off to the left.
-    await expect.poll(firstLeft).toBeLessThan(start - 1000);
+    // The row moves on by more than the one photo.
+    await expect.poll(firstLeft).toBeLessThan(start - 1.5 * width);
     await page.locator("#page-block-3-left").click();
     await expect.poll(firstLeft).toBe(start);
   },
 );
 
-test(
-  "the location strip shows live's two thumbnails across a phone",
-  { tag: "@smoke" },
-  async ({ page }) => {
-    for (const [width, across] of [
-      [390, 2],
-      [480, 3],
-      [900, 5],
-    ] as const) {
-      await open(page, "the-pointe", width);
-      const share = await page.evaluate(() => {
-        const item = document.querySelector(".cagriditem.grid-5-140")!;
-        return (
-          item.getBoundingClientRect().width / item.parentElement!.getBoundingClientRect().width
-        );
-      });
-      expect(Math.round(1 / share), `${width}px`).toBe(across);
-    }
-  },
-);
+test("the location strip shows live's two thumbnails across a phone", async ({ page }) => {
+  for (const [width, across] of [
+    [390, 2],
+    [480, 3],
+    [900, 5],
+  ] as const) {
+    await open(page, "the-pointe", width);
+    const share = await page.evaluate(() => {
+      const item = document.querySelector(".cagriditem.grid-5-140")!;
+      return item.getBoundingClientRect().width / item.parentElement!.getBoundingClientRect().width;
+    });
+    expect(Math.round(1 / share), `${width}px`).toBe(across);
+  }
+});
 
 test(
   "Join Now opens the location picker as a dialog, and Escape hands focus back",
@@ -694,31 +723,27 @@ test(
   },
 );
 
-test(
-  "the slate bands' links are white, as live's, except Class Schedule",
-  { tag: "@smoke" },
-  async ({ page }) => {
-    for (const uid of ["home", LOCATION_UIDS[0]!]) {
-      await open(page, uid, 1280);
-      const colours = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>(".blocks1 a")]
-          .filter((a) => a.offsetParent)
-          .map(
-            (a) =>
-              `${a.classList.contains("buttons0") ? "buttons0" : "other"} ${getComputedStyle(a).color}`,
-          ),
+test("the slate bands' links are white, as live's, except Class Schedule", async ({ page }) => {
+  for (const uid of ["home", LOCATION_UIDS[0]!]) {
+    await open(page, uid, 1280);
+    const colours = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".blocks1 a")]
+        .filter((a) => a.offsetParent)
+        .map(
+          (a) =>
+            `${a.classList.contains("buttons0") ? "buttons0" : "other"} ${getComputedStyle(a).color}`,
+        ),
+    );
+    expect(colours.length).toBeGreaterThan(0);
+    for (const c of colours) {
+      // Live: every slate link is white but "Class Schedule" (`.buttons0`),
+      // which is orange; here it takes the AA light orange.
+      expect(c, uid).toBe(
+        c.startsWith("buttons0") ? "buttons0 rgb(254, 179, 129)" : "other rgb(255, 255, 255)",
       );
-      expect(colours.length).toBeGreaterThan(0);
-      for (const c of colours) {
-        // Live: every slate link is white but "Class Schedule" (`.buttons0`),
-        // which is orange; here it takes the AA light orange.
-        expect(c, uid).toBe(
-          c.startsWith("buttons0") ? "buttons0 rgb(254, 179, 129)" : "other rgb(255, 255, 255)",
-        );
-      }
     }
-  },
-);
+  }
+});
 
 test("the page holds still when the header becomes fixed", { tag: "@smoke" }, async ({ page }) => {
   for (const width of [1280, 900, 390]) {

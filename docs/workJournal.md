@@ -976,3 +976,9 @@ The site sends Google Analytics one `generate_lead` event for each stored form f
 ## 2027-01-01: the privacy page is dated January 4
 
 The operator merges on Monday, January 4, 2027, so the effective date moves from January 1 to that day. The policy promises a new effective date with each change, and the date has to be the day it goes live. If reddoorla/fit-health-club#41 slips past January 4, the date moves again first.
+
+## 2027-01-01: A merge gate without live's pixel values (`fix/gate-without-live-pixels`)
+
+Five tests in `frozen-layout.spec.ts` held live's own numbers under `@smoke`, so a deliberate design change would have blocked a merge: the header 725px and 224px down, the menu's close button at 27px, the starter's base styles, the location strip's thumbnails across, the slate bands' link colours. They stay, untagged, in the scaffold suite. Two others judged by a fixed number and now judge by the page itself: focus must change how the menu button looks (it had to be a 2px solid outline), and the photo strip must move on by more than one photo (it had to be 1000px).
+
+The gate still holds what a visitor would notice broken: the header clears the first band and stays in view once past it, and the open menu stacks its parts, keeps its close button on screen and locks the page. The serif test stays in the gate as #27 settled it.
