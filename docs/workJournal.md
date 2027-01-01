@@ -972,3 +972,7 @@ Lands on `main`; this site has no `staging`.
 ## 2026-12-30 — The privacy page says Google Analytics counts sent forms
 
 The site sends Google Analytics one `generate_lead` event for each stored form from 0.127.0. The privacy page now says so where it describes Google Analytics: "It also counts when a contact form is sent, but not what you write in it." The effective date moves to today. The operator approved the sentence for every site that sends the event (reddoorla/reddoor-workspace `decisions/2026-12-29-2145-julia-privacy-lead-event.md`).
+
+## 2027-01-01: the privacy page is dated January 4
+
+The operator merges on Monday, January 4, 2027, so the effective date moves from January 1 to that day. The policy promises a new effective date with each change, and the date has to be the day it goes live. If reddoorla/fit-health-club#41 slips past January 4, the date moves again first.
