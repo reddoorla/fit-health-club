@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   frozenPath,
   HYDRATED,
@@ -11,6 +11,10 @@ import {
 // (src/lib/frozen-page/enhance.ts, nav.ts, strip.ts; matching/LEDGER.md has
 // each one's measurement against live). Each assertion is the visible outcome,
 // not the rule's text, so a rule that is present but outranked still fails.
+//
+// The tests that hold live's own measurements (an offset, a colour, a count
+// across) are untagged: they were written to match live, and a design change may move
+// them (CLAUDE.md "Tests build; they don't freeze").
 
 const UIDS = ["home", ...LOCATION_UIDS];
 
@@ -31,10 +35,11 @@ const navBox = (page: Page) =>
       position: getComputedStyle(nav).position,
       top: Math.round(r.top),
       gapUnderBand: Math.round(r.top - band.bottom),
+      coversBand: r.top < band.bottom - 1 && r.bottom > band.top + 1,
     };
   });
 
-test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, async ({ page }) => {
+test("the starter's base styles stay off the frozen page", async ({ page }) => {
   await open(page, "home", 1280);
   const got = await page.evaluate(() => {
     const html = getComputedStyle(document.documentElement);
@@ -69,17 +74,14 @@ test(
 
 for (const uid of ["home", LOCATION_UIDS[0]!]) {
   test(
-    `${uid}: the header loads under the first band and is fixed once past it, as live's`,
+    `${uid}: the header loads clear of the first band and is fixed once past it, as live's`,
     { tag: "@smoke" },
     async ({ page }) => {
       for (const width of [1280, 390]) {
         await open(page, uid, width);
-        // Live at load: in the flow, 5px under the hero (12-15, 1280 and 390).
-        expect(await navBox(page), `${width}px at load`).toEqual({
-          position: "relative",
-          top: width === 1280 ? 725 : 224,
-          gapUnderBand: 5,
-        });
+        const atLoad = await navBox(page);
+        expect(atLoad.position, `${width}px at load`).toBe("relative");
+        expect(atLoad.coversBand, `${width}px, over the first band`).toBe(false);
         await page.evaluate(() => window.scrollTo(0, 2000));
         await expect
           .poll(() => navBox(page).then((b) => [b.position, b.top]))
@@ -89,10 +91,42 @@ for (const uid of ["home", LOCATION_UIDS[0]!]) {
       }
     },
   );
+
+  test(`${uid}: the header loads 5px under the first band, where live's does`, async ({ page }) => {
+    // Live at load (12-15, 1280 and 390).
+    for (const [width, top] of [
+      [1280, 725],
+      [390, 224],
+    ] as const) {
+      await open(page, uid, width);
+      expect(await navBox(page), `${width}px`).toEqual({
+        position: "relative",
+        top,
+        gapUnderBand: 5,
+        coversBand: false,
+      });
+    }
+  });
 }
 
+test("the open mobile menu's close button sits where live's does", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await open(page, "home", width);
+    await page.locator(".navigation0-menuiconholder").click();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          ["#navigation0", "#navigation0-menu"].map((s) =>
+            Math.round(document.querySelector(s)!.getBoundingClientRect().top),
+          ),
+        ),
+      )
+      .toEqual([0, 27]);
+  }
+});
+
 test(
-  "the open mobile menu is laid out where live's is, at 320 and 390",
+  "the open mobile menu stacks the logo, the locations and the links, and locks the page",
   { tag: "@smoke" },
   async ({ page }) => {
     for (const width of [320, 390]) {
@@ -103,12 +137,23 @@ test(
         .poll(() =>
           page.evaluate(() => {
             const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+            const onScreen = (b: DOMRect) =>
+              b.width > 0 &&
+              b.top >= 0 &&
+              b.left >= 0 &&
+              b.bottom <= window.innerHeight &&
+              b.right <= window.innerWidth;
             const logo = r(".navigation0h-d .navigation0center .camediaload");
             const first = r('.navigation0h-d a[href="/the-pointe"]');
             const main = r('.navigation0h-d a[href="/#memberships"]');
             return {
-              navTop: Math.round(r("#navigation0").top),
-              closeTop: Math.round(r("#navigation0-menu").top),
+              closeOnScreen: onScreen(r("#navigation0-menu")),
+              // Else the page shows round an open menu, and cannot be scrolled.
+              coversScreen: [20, window.innerHeight - 20].every((y) =>
+                [2, window.innerWidth / 2, window.innerWidth - 2].every(
+                  (x) => !!document.elementFromPoint(x, y)?.closest("#navigation0"),
+                ),
+              ),
               logoAboveLocations: logo.bottom < first.top,
               locationsAboveMain: first.bottom < main.top,
               scrollLocked: getComputedStyle(document.body).overflow === "hidden",
@@ -117,8 +162,8 @@ test(
           }),
         )
         .toEqual({
-          navTop: 0,
-          closeTop: 27,
+          closeOnScreen: true,
+          coversScreen: true,
           logoAboveLocations: true,
           locationsAboveMain: true,
           scrollLocked: true,
@@ -127,6 +172,30 @@ test(
     }
   },
 );
+
+// What a visitor could see of a button's focus ring: the outline and shadow
+// colours that stand out from white by 3:1 (WCAG 1.4.11), once any transition
+// has ended. A white ring alone would vanish on a light ground.
+const ring = (button: Locator) =>
+  button.evaluate(async (el) => {
+    const cs = getComputedStyle(el);
+    void cs.outlineColor;
+    await Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {})));
+    const outlined = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
+    const colours = [
+      ...(outlined ? [cs.outlineColor] : []),
+      ...(cs.boxShadow.match(/rgba?\([^)]+\)/g) ?? []),
+    ];
+    return colours
+      .filter((colour) => {
+        const [r = 0, g = 0, b = 0, alpha = 1] = colour.match(/[\d.]+/g)!.map(Number);
+        const [lr, lg, lb] = [r, g, b].map((v) =>
+          v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+        ) as [number, number, number];
+        return alpha > 0.5 && 1.05 / (0.2126 * lr + 0.7152 * lg + 0.0722 * lb + 0.05) >= 3;
+      })
+      .join(" ");
+  });
 
 test(
   "keyboard focus shows on the menu toggle, and it is no Tab stop above 800px",
@@ -137,16 +206,14 @@ test(
       await page.locator("#navigation0-menuicon").evaluate((e) => getComputedStyle(e).display),
     ).toBe("none");
     await open(page, "home", 390);
+    // The ring is drawn on the button the hidden toggle belongs to.
+    const button = page.locator(".navigation0-menuiconholder");
+    const atRest = await ring(button);
     await page.locator("#navigation0-menuicon").focus();
-    // The template's transition animates the outline in, so read it settled.
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const cs = getComputedStyle(document.querySelector(".navigation0-menuiconholder")!);
-          return `${cs.outlineStyle} ${cs.outlineWidth}`;
-        }),
-      )
-      .toBe("solid 2px");
+    const focused = await ring(button);
+    expect(focused).not.toBe("");
+    // Compared with the button at rest, so a shadow it always wears does not count.
+    expect(focused).not.toBe(atRest);
   },
 );
 
@@ -216,46 +283,48 @@ test("no page scrolls sideways from 320 to 1440px", { tag: "@smoke" }, async ({ 
 });
 
 test(
-  "media-studios: the photo strip pages by five with its arrows, as live's",
+  "media-studios: the photo strip's arrow brings on a page of new photos, and back",
   { tag: "@smoke" },
   async ({ page }) => {
     await open(page, "media-studios", 1280);
-    const firstLeft = () =>
+    const inView = () =>
       page.evaluate(() =>
-        Math.round(
-          document.querySelector("#page-block-3 .cagriditem.grid-5-140")!.getBoundingClientRect()
-            .left,
-        ),
+        [...document.querySelectorAll("#page-block-3 .cagriditem.grid-5-140")]
+          .map((el, i) => {
+            const { left, right } = el.getBoundingClientRect();
+            return right > 2 && left < window.innerWidth - 2 ? i : -1;
+          })
+          .filter((i) => i >= 0),
       );
-    const start = await firstLeft();
+    const start = await inView();
+    expect(start.length).toBeGreaterThan(0);
     await page.locator("#page-block-3-right").click();
-    // Five 20% items = one viewport-wide row moves off to the left.
-    await expect.poll(firstLeft).toBeLessThan(start - 1000);
+    // A whole page on: some photos in view, none of them seen before.
+    await expect
+      .poll(async () => {
+        const now = await inView();
+        return now.length > 0 && now.every((i) => !start.includes(i));
+      })
+      .toBe(true);
     await page.locator("#page-block-3-left").click();
-    await expect.poll(firstLeft).toBe(start);
+    await expect.poll(inView).toEqual(start);
   },
 );
 
-test(
-  "the location strip shows live's two thumbnails across a phone",
-  { tag: "@smoke" },
-  async ({ page }) => {
-    for (const [width, across] of [
-      [390, 2],
-      [480, 3],
-      [900, 5],
-    ] as const) {
-      await open(page, "the-pointe", width);
-      const share = await page.evaluate(() => {
-        const item = document.querySelector(".cagriditem.grid-5-140")!;
-        return (
-          item.getBoundingClientRect().width / item.parentElement!.getBoundingClientRect().width
-        );
-      });
-      expect(Math.round(1 / share), `${width}px`).toBe(across);
-    }
-  },
-);
+test("the location strip shows live's two thumbnails across a phone", async ({ page }) => {
+  for (const [width, across] of [
+    [390, 2],
+    [480, 3],
+    [900, 5],
+  ] as const) {
+    await open(page, "the-pointe", width);
+    const share = await page.evaluate(() => {
+      const item = document.querySelector(".cagriditem.grid-5-140")!;
+      return item.getBoundingClientRect().width / item.parentElement!.getBoundingClientRect().width;
+    });
+    expect(Math.round(1 / share), `${width}px`).toBe(across);
+  }
+});
 
 test(
   "Join Now opens the location picker as a dialog, and Escape hands focus back",
@@ -695,30 +764,67 @@ test(
 );
 
 test(
-  "the slate bands' links are white, as live's, except Class Schedule",
+  "the slate bands' links can be read: AA contrast against their band",
   { tag: "@smoke" },
   async ({ page }) => {
     for (const uid of ["home", LOCATION_UIDS[0]!]) {
       await open(page, uid, 1280);
-      const colours = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>(".blocks1 a")]
-          .filter((a) => a.offsetParent)
-          .map(
-            (a) =>
-              `${a.classList.contains("buttons0") ? "buttons0" : "other"} ${getComputedStyle(a).color}`,
-          ),
-      );
-      expect(colours.length).toBeGreaterThan(0);
-      for (const c of colours) {
-        // Live: every slate link is white but "Class Schedule" (`.buttons0`),
-        // which is orange; here it takes the AA light orange.
-        expect(c, uid).toBe(
-          c.startsWith("buttons0") ? "buttons0 rgb(254, 179, 129)" : "other rgb(255, 255, 255)",
-        );
-      }
+      const links = await page.evaluate(() => {
+        const rgba = (v: string) => (v.match(/[\d.]+/g) ?? []).map(Number);
+        const luminance = (v: string) => {
+          const [r, g, b] = rgba(v).map((c) => {
+            const u = c / 255;
+            return u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+        const behind = (el: Element | null): string => {
+          if (!el) return "rgb(255, 255, 255)";
+          const colour = getComputedStyle(el).backgroundColor;
+          return (rgba(colour)[3] ?? 1) > 0 ? colour : behind(el.parentElement);
+        };
+        return [...document.querySelectorAll<HTMLElement>(".blocks1 a")]
+          .filter((a) => a.offsetParent && a.textContent!.trim())
+          .map((a) => {
+            const [hi, lo] = [luminance(getComputedStyle(a).color), luminance(behind(a))].sort(
+              (x, y) => y - x,
+            );
+            return {
+              text: a.textContent!.trim(),
+              ratio: Math.round(((hi! + 0.05) / (lo! + 0.05)) * 100) / 100,
+            };
+          });
+      });
+      expect(links.length).toBeGreaterThan(0);
+      expect(
+        links.filter((l) => l.ratio < 4.5),
+        uid,
+      ).toEqual([]);
     }
   },
 );
+
+test("the slate bands' links are white, as live's, except Class Schedule", async ({ page }) => {
+  for (const uid of ["home", LOCATION_UIDS[0]!]) {
+    await open(page, uid, 1280);
+    const colours = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".blocks1 a")]
+        .filter((a) => a.offsetParent)
+        .map(
+          (a) =>
+            `${a.classList.contains("buttons0") ? "buttons0" : "other"} ${getComputedStyle(a).color}`,
+        ),
+    );
+    expect(colours.length).toBeGreaterThan(0);
+    for (const c of colours) {
+      // Live: every slate link is white but "Class Schedule" (`.buttons0`),
+      // which is orange; here it takes the AA light orange.
+      expect(c, uid).toBe(
+        c.startsWith("buttons0") ? "buttons0 rgb(254, 179, 129)" : "other rgb(255, 255, 255)",
+      );
+    }
+  }
+});
 
 test("the page holds still when the header becomes fixed", { tag: "@smoke" }, async ({ page }) => {
   for (const width of [1280, 900, 390]) {

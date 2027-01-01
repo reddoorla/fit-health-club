@@ -956,3 +956,33 @@ Part of the fleet's issue cleanup (home base `briefs/2026-12-26-issue-cleanup/`)
 **Tried and dropped.** The seed first had a `finally` as well as the reporter for saving ids. The client reports after every create and before its next request, so the `finally` never had anything to save, and no mutation of it turned a test red. The new width check cannot see media-studios and pinnacle swapping width files, which #9 names: their painted widths differ by 1px on one slot, so no photograph is too small and there is nothing to catch.
 
 **Review.** One round, three lenses, minors only. The useful one: the width check read 390, 800, 1280 and 1440, and the location cards paint widest at 900, two to a row, so a card's entry cut from 466 to 319 passed. 900 is in the list now, and that cut turns it red.
+
+## 2026-12-30 — Maintenance tools 0.127.0, and a contact form that does not wait on a hung Prismic
+
+The confirmation email's wording is read from Prismic while a visitor's form is being sent. If Prismic accepted the connection and then went quiet, that read had no time limit, so the visitor waited until the function was killed (reddoorla/hedloc#88). `@reddoorla/maintenance` 0.127.0 gives each read a limit and falls back to its own wording. `reply-copy.ts` now also passes the package's abort signal to Prismic's client. Without that the limit frees the form but not the request: the client shares one in-flight request per URL, so a hung one would hold up later page loads as well.
+
+`reply-copy.test.ts` pins both reads passing the signal on. It fails on the old file, and dropping either argument fails one test.
+
+With this version a stored enquiry sends Google Analytics one `generate_lead` event, with the form's type and no visitor details.
+
+The prerendered pages are the same HTML before and after.
+
+Lands on `main`; this site has no `staging`.
+
+## 2026-12-30 — The privacy page says Google Analytics counts sent forms
+
+The site sends Google Analytics one `generate_lead` event for each stored form from 0.127.0. The privacy page now says so where it describes Google Analytics: "It also counts when a contact form is sent, but not what you write in it." The effective date moves to today. The operator approved the sentence for every site that sends the event (reddoorla/reddoor-workspace `decisions/2026-12-29-2145-julia-privacy-lead-event.md`).
+
+## 2027-01-01: the privacy page is dated January 4
+
+The operator merges on Monday, January 4, 2027, so the effective date moves from January 1 to that day. The policy promises a new effective date with each change, and the date has to be the day it goes live. If reddoorla/fit-health-club#41 slips past January 4, the date moves again first.
+
+## 2027-01-01: A merge gate without live's pixel values (`fix/gate-without-live-pixels`)
+
+Five tests in `frozen-layout.spec.ts` held live's own numbers under `@smoke`, so a deliberate design change would have blocked a merge: the header 725px and 224px down, the menu's close button at 27px, the starter's base styles, the location strip's thumbnails across, the slate bands' link colours. They stay, untagged, in the scaffold suite. Two others judged by a fixed number and now judge by the page itself: focus must draw a ring on the menu button that it does not wear at rest (it had to be a 2px solid outline), and the photo strip's arrow must bring on a page of photos not yet seen (the strip had to move 1000px).
+
+The gate still holds what a visitor would notice broken: the header does not cover the first band and stays in view once past it, the open menu covers the screen, stacks its parts, keeps its close button on screen and locks the page, and the slate bands' links meet AA contrast. The serif test stays in the gate as #27 settled it.
+
+**The focus check was too easy, and is tighter now (2027-01-01).** The review of reddoorla/the-tower-burbank#47 found that it accepted any change of outline or shadow, so a white ring alone passed, and that vanishes on a light ground. It now waits for the transition to end and asks for a ring colour that stands out from white by 3:1. Broken on purpose with a white ring, it goes red.
+
+**vitest 4 to 5 (2027-01-01).** The same 100 files and 896 tests run and pass on 4.1.12 and 5.1.2, with no config or test change (reddoorla/reddoor-maintenance#1949).
