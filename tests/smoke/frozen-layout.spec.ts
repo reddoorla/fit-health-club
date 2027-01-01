@@ -12,8 +12,8 @@ import {
 // each one's measurement against live). Each assertion is the visible outcome,
 // not the rule's text, so a rule that is present but outranked still fails.
 //
-// The tests that hold live's own numbers (an offset, a colour, a count across)
-// are untagged: they were written to match live, and a design change may move
+// The tests that hold live's own measurements (an offset, a colour, a count
+// across) are untagged: they were written to match live, and a design change may move
 // them (CLAUDE.md "Tests build; they don't freeze").
 
 const UIDS = ["home", ...LOCATION_UIDS];
@@ -35,6 +35,7 @@ const navBox = (page: Page) =>
       position: getComputedStyle(nav).position,
       top: Math.round(r.top),
       gapUnderBand: Math.round(r.top - band.bottom),
+      coversBand: r.top < band.bottom - 1 && r.bottom > band.top + 1,
     };
   });
 
@@ -80,7 +81,7 @@ for (const uid of ["home", LOCATION_UIDS[0]!]) {
         await open(page, uid, width);
         const atLoad = await navBox(page);
         expect(atLoad.position, `${width}px at load`).toBe("relative");
-        expect(atLoad.gapUnderBand, `${width}px, over the first band`).toBeGreaterThanOrEqual(0);
+        expect(atLoad.coversBand, `${width}px, over the first band`).toBe(false);
         await page.evaluate(() => window.scrollTo(0, 2000));
         await expect
           .poll(() => navBox(page).then((b) => [b.position, b.top]))
@@ -102,6 +103,7 @@ for (const uid of ["home", LOCATION_UIDS[0]!]) {
         position: "relative",
         top,
         gapUnderBand: 5,
+        coversBand: false,
       });
     }
   });
@@ -135,11 +137,22 @@ test(
         .poll(() =>
           page.evaluate(() => {
             const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+            const onScreen = (b: DOMRect) =>
+              b.width > 0 &&
+              b.top >= 0 &&
+              b.left >= 0 &&
+              b.bottom <= window.innerHeight &&
+              b.right <= window.innerWidth;
             const logo = r(".navigation0h-d .navigation0center .camediaload");
             const first = r('.navigation0h-d a[href="/the-pointe"]');
             const main = r('.navigation0h-d a[href="/#memberships"]');
             return {
-              closeOnScreen: r("#navigation0-menu").top >= 0,
+              closeOnScreen: onScreen(r("#navigation0-menu")),
+              // Else the page shows round an open menu, and cannot be scrolled.
+              coversScreen: [20, window.innerHeight - 20].every(
+                (y) =>
+                  !!document.elementFromPoint(window.innerWidth / 2, y)?.closest("#navigation0"),
+              ),
               logoAboveLocations: logo.bottom < first.top,
               locationsAboveMain: first.bottom < main.top,
               scrollLocked: getComputedStyle(document.body).overflow === "hidden",
@@ -149,6 +162,7 @@ test(
         )
         .toEqual({
           closeOnScreen: true,
+          coversScreen: true,
           logoAboveLocations: true,
           locationsAboveMain: true,
           scrollLocked: true,
@@ -171,8 +185,11 @@ test(
     // with it at rest, so a shadow it always wears does not count.
     const ring = () =>
       page.locator(".navigation0-menuiconholder").evaluate((el) => {
-        const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(el);
-        const outlined = outlineStyle !== "none" && parseFloat(outlineWidth) > 0;
+        const { outlineStyle, outlineWidth, outlineColor, boxShadow } = getComputedStyle(el);
+        const outlined =
+          outlineStyle !== "none" &&
+          parseFloat(outlineWidth) > 0 &&
+          outlineColor !== "rgba(0, 0, 0, 0)";
         return `${outlined ? outlineWidth : "none"} / ${boxShadow}`;
       });
     const atRest = await ring();
@@ -247,27 +264,31 @@ test("no page scrolls sideways from 320 to 1440px", { tag: "@smoke" }, async ({ 
 });
 
 test(
-  "media-studios: the photo strip pages by five with its arrows, as live's",
+  "media-studios: the photo strip's arrow brings on a page of new photos, and back",
   { tag: "@smoke" },
   async ({ page }) => {
     await open(page, "media-studios", 1280);
-    const firstLeft = () =>
+    const inView = () =>
       page.evaluate(() =>
-        Math.round(
-          document.querySelector("#page-block-3 .cagriditem.grid-5-140")!.getBoundingClientRect()
-            .left,
-        ),
+        [...document.querySelectorAll("#page-block-3 .cagriditem.grid-5-140")]
+          .map((el, i) => {
+            const { left, right } = el.getBoundingClientRect();
+            return right > 2 && left < window.innerWidth - 2 ? i : -1;
+          })
+          .filter((i) => i >= 0),
       );
-    const start = await firstLeft();
-    const width = await page
-      .locator("#page-block-3 .cagriditem.grid-5-140")
-      .first()
-      .evaluate((el) => el.getBoundingClientRect().width);
+    const start = await inView();
+    expect(start.length).toBeGreaterThan(0);
     await page.locator("#page-block-3-right").click();
-    // The row moves on by more than the one photo.
-    await expect.poll(firstLeft).toBeLessThan(start - 1.5 * width);
+    // A whole page on: some photos in view, none of them seen before.
+    await expect
+      .poll(async () => {
+        const now = await inView();
+        return now.length > 0 && now.every((i) => !start.includes(i));
+      })
+      .toBe(true);
     await page.locator("#page-block-3-left").click();
-    await expect.poll(firstLeft).toBe(start);
+    await expect.poll(inView).toEqual(start);
   },
 );
 
@@ -719,6 +740,47 @@ test(
           .map((el) => el.textContent!.trim());
       });
       expect(covered, `${width}px`).toEqual([]);
+    }
+  },
+);
+
+test(
+  "the slate bands' links can be read: AA contrast against their band",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    for (const uid of ["home", LOCATION_UIDS[0]!]) {
+      await open(page, uid, 1280);
+      const links = await page.evaluate(() => {
+        const rgba = (v: string) => (v.match(/[\d.]+/g) ?? []).map(Number);
+        const luminance = (v: string) => {
+          const [r, g, b] = rgba(v).map((c) => {
+            const u = c / 255;
+            return u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+        const behind = (el: Element | null): string => {
+          if (!el) return "rgb(255, 255, 255)";
+          const colour = getComputedStyle(el).backgroundColor;
+          return (rgba(colour)[3] ?? 1) > 0 ? colour : behind(el.parentElement);
+        };
+        return [...document.querySelectorAll<HTMLElement>(".blocks1 a")]
+          .filter((a) => a.offsetParent && a.textContent!.trim())
+          .map((a) => {
+            const [hi, lo] = [luminance(getComputedStyle(a).color), luminance(behind(a))].sort(
+              (x, y) => y - x,
+            );
+            return {
+              text: a.textContent!.trim(),
+              ratio: Math.round(((hi! + 0.05) / (lo! + 0.05)) * 100) / 100,
+            };
+          });
+      });
+      expect(links.length).toBeGreaterThan(0);
+      expect(
+        links.filter((l) => l.ratio < 4.5),
+        uid,
+      ).toEqual([]);
     }
   },
 );
