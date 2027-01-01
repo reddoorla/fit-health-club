@@ -149,9 +149,10 @@ test(
             return {
               closeOnScreen: onScreen(r("#navigation0-menu")),
               // Else the page shows round an open menu, and cannot be scrolled.
-              coversScreen: [20, window.innerHeight - 20].every(
-                (y) =>
-                  !!document.elementFromPoint(window.innerWidth / 2, y)?.closest("#navigation0"),
+              coversScreen: [20, window.innerHeight - 20].every((y) =>
+                [2, window.innerWidth / 2, window.innerWidth - 2].every(
+                  (x) => !!document.elementFromPoint(x, y)?.closest("#navigation0"),
+                ),
               ),
               logoAboveLocations: logo.bottom < first.top,
               locationsAboveMain: first.bottom < main.top,
@@ -187,9 +188,7 @@ test(
       page.locator(".navigation0-menuiconholder").evaluate((el) => {
         const { outlineStyle, outlineWidth, outlineColor, boxShadow } = getComputedStyle(el);
         const outlined =
-          outlineStyle !== "none" &&
-          parseFloat(outlineWidth) > 0 &&
-          outlineColor !== "rgba(0, 0, 0, 0)";
+          outlineStyle !== "none" && parseFloat(outlineWidth) > 0 && !/, 0\)$/.test(outlineColor);
         return `${outlined ? outlineWidth : "none"} / ${boxShadow}`;
       });
     const atRest = await ring();
