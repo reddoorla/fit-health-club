@@ -984,3 +984,5 @@ Five tests in `frozen-layout.spec.ts` held live's own numbers under `@smoke`, so
 The gate still holds what a visitor would notice broken: the header does not cover the first band and stays in view once past it, the open menu covers the screen, stacks its parts, keeps its close button on screen and locks the page, and the slate bands' links meet AA contrast. The serif test stays in the gate as #27 settled it.
 
 **The focus check was too easy, and is tighter now (2027-01-01).** The review of reddoorla/the-tower-burbank#47 found that it accepted any change of outline or shadow, so a white ring alone passed, and that vanishes on a light ground. It now waits for the transition to end and asks for a ring colour that stands out from white by 3:1. Broken on purpose with a white ring, it goes red.
+
+**vitest 4 to 5 (2027-01-01).** The same 100 files and 896 tests run and pass on 4.1.12 and 5.1.2, with no config or test change (reddoorla/reddoor-maintenance#1949).
