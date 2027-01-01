@@ -956,3 +956,23 @@ Part of the fleet's issue cleanup (home base `briefs/2026-12-26-issue-cleanup/`)
 **Tried and dropped.** The seed first had a `finally` as well as the reporter for saving ids. The client reports after every create and before its next request, so the `finally` never had anything to save, and no mutation of it turned a test red. The new width check cannot see media-studios and pinnacle swapping width files, which #9 names: their painted widths differ by 1px on one slot, so no photograph is too small and there is nothing to catch.
 
 **Review.** One round, three lenses, minors only. The useful one: the width check read 390, 800, 1280 and 1440, and the location cards paint widest at 900, two to a row, so a card's entry cut from 466 to 319 passed. 900 is in the list now, and that cut turns it red.
+
+## 2026-12-30 — Maintenance tools 0.127.0, and a contact form that does not wait on a hung Prismic
+
+The confirmation email's wording is read from Prismic while a visitor's form is being sent. If Prismic accepted the connection and then went quiet, that read had no time limit, so the visitor waited until the function was killed (reddoorla/hedloc#88). `@reddoorla/maintenance` 0.127.0 gives each read a limit and falls back to its own wording. `reply-copy.ts` now also passes the package's abort signal to Prismic's client. Without that the limit frees the form but not the request: the client shares one in-flight request per URL, so a hung one would hold up later page loads as well.
+
+`reply-copy.test.ts` pins both reads passing the signal on. It fails on the old file, and dropping either argument fails one test.
+
+With this version a stored enquiry sends Google Analytics one `generate_lead` event, with the form's type and no visitor details.
+
+The prerendered pages are the same HTML before and after.
+
+Lands on `main`; this site has no `staging`.
+
+## 2026-12-30 — The privacy page says Google Analytics counts sent forms
+
+The site sends Google Analytics one `generate_lead` event for each stored form from 0.127.0. The privacy page now says so where it describes Google Analytics: "It also counts when a contact form is sent, but not what you write in it." The effective date moves to today. The operator approved the sentence for every site that sends the event (reddoorla/reddoor-workspace `decisions/2026-12-29-2145-julia-privacy-lead-event.md`).
+
+## 2027-01-01: the privacy page is dated January 4
+
+The operator merges on Monday, January 4, 2027, so the effective date moves from January 1 to that day. The policy promises a new effective date with each change, and the date has to be the day it goes live. If reddoorla/fit-health-club#41 slips past January 4, the date moves again first.
