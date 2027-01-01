@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   frozenPath,
   HYDRATED,
@@ -173,6 +173,30 @@ test(
   },
 );
 
+// What a visitor could see of a button's focus ring: the outline and shadow
+// colours that stand out from white by 3:1 (WCAG 1.4.11), once any transition
+// has ended. A white ring alone would vanish on a light ground.
+const ring = (button: Locator) =>
+  button.evaluate(async (el) => {
+    const cs = getComputedStyle(el);
+    void cs.outlineColor;
+    await Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {})));
+    const outlined = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
+    const colours = [
+      ...(outlined ? [cs.outlineColor] : []),
+      ...(cs.boxShadow.match(/rgba?\([^)]+\)/g) ?? []),
+    ];
+    return colours
+      .filter((colour) => {
+        const [r = 0, g = 0, b = 0, alpha = 1] = colour.match(/[\d.]+/g)!.map(Number);
+        const [lr, lg, lb] = [r, g, b].map((v) =>
+          v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+        ) as [number, number, number];
+        return alpha > 0.5 && 1.05 / (0.2126 * lr + 0.7152 * lg + 0.0722 * lb + 0.05) >= 3;
+      })
+      .join(" ");
+  });
+
 test(
   "keyboard focus shows on the menu toggle, and it is no Tab stop above 800px",
   { tag: "@smoke" },
@@ -182,18 +206,14 @@ test(
       await page.locator("#navigation0-menuicon").evaluate((e) => getComputedStyle(e).display),
     ).toBe("none");
     await open(page, "home", 390);
-    // The ring is drawn on the button the hidden toggle belongs to. Compared
-    // with it at rest, so a shadow it always wears does not count.
-    const ring = () =>
-      page.locator(".navigation0-menuiconholder").evaluate((el) => {
-        const { outlineStyle, outlineWidth, outlineColor, boxShadow } = getComputedStyle(el);
-        const outlined =
-          outlineStyle !== "none" && parseFloat(outlineWidth) > 0 && !/, 0\)$/.test(outlineColor);
-        return `${outlined ? outlineWidth : "none"} / ${boxShadow}`;
-      });
-    const atRest = await ring();
+    // The ring is drawn on the button the hidden toggle belongs to.
+    const button = page.locator(".navigation0-menuiconholder");
+    const atRest = await ring(button);
     await page.locator("#navigation0-menuicon").focus();
-    await expect.poll(ring).not.toBe(atRest);
+    const focused = await ring(button);
+    expect(focused).not.toBe("");
+    // Compared with the button at rest, so a shadow it always wears does not count.
+    expect(focused).not.toBe(atRest);
   },
 );
 
